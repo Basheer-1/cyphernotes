@@ -2,7 +2,8 @@
 
 This guide explains the current v1 project. Start with PRODUCTION.md for the
 current URLs, deployed versions, test evidence and remaining release gates.
-Protected deployments exist, but public launch has not been approved.
+Milestone 9: Development Complete — Pending Independent Security Review.
+Protected deployments exist; public launch has not been approved.
 
 ## How the website works
 
@@ -168,4 +169,5 @@ Read the current reports and distinguish passed local tests from pending hosted
 checks. Automated accessibility scans are helpful but are not a full WCAG audit.
 After deployment, record the exact URL, source commit, migration/Edge versions,
 real Turnstile results, screenshots/manual checks, Lighthouse samples, known
-limits and owner acceptance. Only then mark Milestone 9 complete.
+limits and owner acceptance. Development handoff is complete; independent review and public launch are
+separate decisions. See DEVELOPER-HANDOFF.md for the review plan.

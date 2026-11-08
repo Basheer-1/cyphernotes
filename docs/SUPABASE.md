@@ -1,5 +1,16 @@
 # Supabase database and Storage foundation
 
+## Current handoff schema
+
+The current schema includes eight public application tables: `staff_members`,
+`departments`, `subjects`, `notes`, `note_files`, `note_renders`, `note_pages` and
+`contact_messages`. Both private counter tables (`contact_rate_limits` and
+`viewer_rate_limits`) also have RLS. Ten migrations apply in order; the final
+production-security migration restricts contact submission to its Edge writer.
+Both `notes` (original PDFs) and `note-pages` (converted WebP) are private buckets.
+VIEWER.md, CONTACT.md and DEVELOPER-HANDOFF.md cover their later-stage behavior.
+The foundation description below is retained where compatible with those updates.
+
 ## Model
 
 - `staff_members`: Auth user ID and admin/contributor role. Members can read their

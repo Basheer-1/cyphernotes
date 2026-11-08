@@ -123,16 +123,20 @@ storage and the write-only public submission capability; existing note/Storage
 security and design remain. See CONTACT.md for implementation, verification,
 limits and acceptance. Stop here; Milestone 9 deployment has not started.
 
-## Milestone 9: production preparation in progress
+## Milestone 9: Development Complete — Pending Independent Security Review
 
-The user reports all 12 Milestone 8 manual tests passed and explicitly approves
-Milestone 9. Security hardening, Turnstile integration, durable viewer budgets,
-release gate, CI, accessibility/performance measurements and beginner owner
-notes are prepared. See PRODUCTION.md and OWNER-GUIDE.md. The production migration
-`20261108154646_production_security` and both Edge Functions are deployed. Private
-GitHub source and a protected Vercel build are ready. Hosted invalid CAPTCHA,
-anonymous RPC denial, private Storage, real signed URL expiry and persistent
-counter checks passed. The owner confirmed production Auth settings and passed real CAPTCHA submission
-and Admin Inbox receipt. Final protected-target accessibility/performance review
-and public-launch approval remain pending. Public launch is NOT
-approved and Milestone 9 is NOT complete. No v2/v3 features were implemented.
+Owner authorized development handoff without optional inaccessible hosted audits.
+Current v1 source, security hardening, private GitHub, protected Vercel build,
+complete documentation, reproducible tests and verified ZIP are delivered.
+Real protected Contact/Turnstile/Admin Inbox acceptance passed after configuration
+correction. Local and hosted security evidence is itemized in TEST-REPORT.md.
+
+Protected-target Lighthouse, real-widget assistive-technology checks, cross-browser
+acceptance and independent penetration testing are Not Verified and explicitly
+assigned to the developer reviewer. No certification or public launch is claimed.
+Production and Preview project launch variables remain false; Vercel protection
+is enabled. Existing immutable private review deployments retain their recorded
+test environment behind Vercel Authentication. No bearer link is created.
+
+Stop at this development handoff. No paid access, Buy Me a Chai, access keys or
+other future-version work was implemented. Public launch needs separate approval.

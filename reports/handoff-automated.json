@@ -1,0 +1,117 @@
+{
+  "scope": "local application and isolated fixtures; no hosted writes",
+  "results": [
+    {
+      "command": "npm run lint",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 7.6,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 lint\n> eslint\n\n"
+    },
+    {
+      "command": "npm run typecheck",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 4.9,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 typecheck\n> tsc --noEmit\n\n"
+    },
+    {
+      "command": "npm run typecheck:edge",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 1.6,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 typecheck:edge\n> tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --lib es2022,dom supabase/functions/note-media/index.ts supabase/functions/note-media/runtime-check.d.ts supabase/functions/contact-intake/index.ts supabase/functions/contact-intake/runtime-check.d.ts\n\n"
+    },
+    {
+      "command": "npm run test:security",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 3.6,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 test:security\n> node scripts/test-database.mjs\n\nPASS migrations/20261108093544_initial_schema.sql\nPASS migrations/20261108093558_private_storage.sql\nPASS migrations/20261108093813_consolidate_rls_policies.sql\nPASS migrations/20261108103242_draft_uploads.sql\nPASS migrations/20261108111339_secure_page_viewer.sql\nPASS migrations/20261108112436_bind_render_publication.sql\nPASS migrations/20261108125557_public_note_search.sql\nPASS migrations/20261108140404_full_text_note_search.sql\nPASS migrations/20261108142648_contact_inbox.sql\nPASS migrations/20261108154646_production_security.sql\nPASS tests/rls.sql\nPASS tests/search.sql\nPASS tests/contact.sql\nPASS tests/production.sql\n"
+    },
+    {
+      "command": "npm run test:auth",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 0.9,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 test:auth\n> node --import tsx --test tests/auth.test.mjs\n\n\u2714 anonymous and invalid users never query membership (1.014076ms)\n\u2714 user-editable admin metadata cannot grant staff access (0.425388ms)\n\u2714 missing, revoked, unknown or unreadable membership fails closed (0.263756ms)\n\u2714 verified staff receives only the current database role (0.33873ms)\n\u2714 credentials reject malformed, missing and oversized values (0.710238ms)\n\u2714 email is trimmed, password whitespace is preserved (0.961389ms)\n\u2714 public configuration rejects accidental privileged keys (3.822965ms)\n\u2714 real Supabase SSR session validation reads the clock inside __loadSession (182.651714ms)\n\u2139 tests 8\n\u2139 suites 0\n\u2139 pass 8\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 560.139339\n"
+    },
+    {
+      "command": "npm run test:notes",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 0.6,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 test:notes\n> node --import tsx --test tests/notes.test.mjs\n\n\u2714 draft metadata rejects invalid subjects and oversized fields (2.329531ms)\n\u2714 catalogue validation constrains slugs, semesters, department IDs and codes (0.506542ms)\n\u2714 PDF format checks require a supported header, trailer and bounded content (0.449576ms)\n\u2714 tags normalize safely and reject oversized or controlled values (0.269016ms)\n\u2139 tests 4\n\u2139 suites 0\n\u2139 pass 4\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 305.355759\n"
+    },
+    {
+      "command": "npm run test:browse",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 0.9,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 test:browse\n> node --import tsx --test tests/browse.test.mjs\n\n\u2714 search syntax survives URL encoding without becoming filter syntax (1.806762ms)\n\u2714 invalid or repeated filters fail closed instead of broadening search (0.50423ms)\n\u2714 GET form defaults reset pagination and whitespace is trimmed (0.159533ms)\n\u2714 note cards link to the reader without prefetching signed media (189.135846ms)\n\u2714 search defaults to relevance and paging preserves an explicit recent order (0.295696ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 519.340682\n"
+    },
+    {
+      "command": "npm run test:contact",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 0.4,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 test:contact\n> node --import tsx --test tests/contact.test.mjs\n\n\u2714 contact input normalizes names/email but keeps message text as text (3.055738ms)\n\u2714 contact validation rejects forged, oversized and controlled fields (0.658579ms)\n\u2714 honeypot has no database side effects; stale/fast forms fail before submission (0.688939ms)\n\u2139 tests 3\n\u2139 suites 0\n\u2139 pass 3\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 189.402164\n"
+    },
+    {
+      "command": "npm run test:media",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 0.6,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 test:media\n> node --import tsx --test tests/media.test.mjs\n\n\u2714 viewer allows published notes but keeps drafts owner/admin only (1.132369ms)\n\u2714 WebP verification rejects nonimages and huge dimensions (2.356908ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 335.938942\n"
+    },
+    {
+      "command": "npm run test:conversion",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 2.6,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 test:conversion\n> node --import tsx --test tests/conversion.test.mjs\n\n\u2714 actual PDF.js renders every fixture page and produces bounded WebP images (1377.64969ms)\n\u2139 tests 1\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 2305.862662\n"
+    },
+    {
+      "command": "npm run test:production",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 0.5,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 test:production\n> node --import tsx --test tests/production.test.mjs\n\n\u2714 Turnstile requires successful single-use provider result, expected host and action (8.177501ms)\n\u2714 streamed body cap rejects missing/forged length headers and Unicode byte overflow (10.031892ms)\n\u2714 verifier keeps provider codes on HTTP errors without logging credentials (2.654994ms)\n\u2139 tests 3\n\u2139 suites 0\n\u2139 pass 3\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 212.325992\n"
+    },
+    {
+      "command": "npm run build",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 26.9,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 prebuild\n> node scripts/sync-pdf-assets.mjs\n\nSynced pinned PDF.js assets.\n\n> cyphernotes@0.1.0 build\n> next build\n\n\u25b2 Next.js 16.4.5 (Turbopack)\n- Environments: .env.local\n\u2713 Running next.config.ts took 93ms\n- Cache Components enabled\n- Partial Prefetching enabled\n- Experiments (use with caution):\n  \u2a2f turbopackFileSystemCacheForBuild\n  \u2a2f turbopackFileSystemCacheForDev\n\n  Creating an optimized production build ...\n\u2713 Compiled successfully in 20.0s\n  Running TypeScript ...\n  Finished TypeScript in 2.7s ...\n  Collecting page data using 8 workers ...\n  Generating static pages using 8 workers (0/19) ...\n  Generating static pages using 8 workers (4/19) \n  Generating static pages using 8 workers (9/19) \n  Generating static pages using 8 workers (14/19) \n\u2713 Generating static pages using 8 workers (19/19) in 1145ms\n  Finalizing page optimization ...\n\nRoute (app)\n\u250c \u25d0 /\n\u251c \u25cb /_not-found\n\u251c \u25cb /about\n\u251c \u25d0 /admin\n\u251c \u25d0 /admin/catalogue\n\u251c \u25d0 /admin/messages\n\u251c \u0192 /api/notes/[id]/pages/[page]\n\u251c \u0192 /api/staff/notes/[id]/pages/[page]\n\u251c \u25d0 /browse\n\u251c   /browse/[mode]\n\u2502 \u2514 \u25d0 /browse/[mode]\n\u251c \u25d0 /contact\n\u251c \u25cb /disclaimer\n\u251c \u25d0 /login\n\u251c   /notes/[id]\n\u2502 \u2514 \u25d0 /notes/[id]\n\u251c \u25cb /privacy\n\u251c \u25d0 /staff\n\u251c   /staff/notes/[id]\n\u2502 \u2514 \u25d0 /staff/notes/[id]\n\u251c   /staff/notes/[id]/preview\n\u2502 \u2514 \u25d0 /staff/notes/[id]/preview\n\u2514 \u25d0 /staff/notes/new\n\n\n\u0192 Proxy (Middleware)\n\n\u25cb  (Static)             prerendered as static content\n\u25d0  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content\n\u0192  (Dynamic)            server-rendered on demand\n\n"
+    },
+    {
+      "command": "npm run test:launch",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 1.0,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 test:launch\n> node scripts/test-launch-gate.mjs\n\nPASS production launch gate stays closed by default\n"
+    },
+    {
+      "command": "npm run test:auth:http",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 37.9,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 test:auth:http\n> node scripts/test-auth-http.mjs\n\nPASS /staff: anonymous denied\nPASS /admin: anonymous denied\nPASS /admin/catalogue: anonymous denied\nPASS /admin/messages: anonymous denied\nPASS /staff/notes/new: anonymous denied\nPASS /staff/notes/40000000-0000-4000-8000-000000000001/preview: anonymous denied\nPASS /api/staff/notes/40000000-0000-4000-8000-000000000001/pages/1: anonymous denied\nPASS /staff/notes/40000000-0000-4000-8000-000000000001: anonymous denied\nPASS /staff: forged cookie denied\nPASS /admin: forged cookie denied\nPASS /admin/catalogue: forged cookie denied\nPASS /admin/messages: forged cookie denied\nPASS /staff/notes/new: forged cookie denied\nPASS /staff/notes/40000000-0000-4000-8000-000000000001/preview: forged cookie denied\nPASS /api/staff/notes/40000000-0000-4000-8000-000000000001/pages/1: forged cookie denied\nPASS /staff/notes/40000000-0000-4000-8000-000000000001: forged cookie denied\nPASS public /\nPASS public /about\nPASS public /contact\nPASS public /disclaimer\nPASS public /privacy\nPASS public /browse\nPASS public /browse/semester\nPASS public /browse/department\nPASS public /browse/subject\nPASS public /browse?q=cyphernotes-no-match-3f18ab\nPASS public /browse?q=the%20and\nPASS public /browse?q=%25%25%25\nPASS public /browse?semester=9\nPASS public /browse?q=a&q=b\nPASS public /browse?page=9999\nPASS unknown directory and escaped literal search\nPASS login form renders without privileged keys\nPASS pinned PDF worker served locally\nPASS viewer rejects malformed IDs and page numbers\n"
+    },
+    {
+      "command": "npm run audit:secrets",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 0.6,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\n\n> cyphernotes@0.1.0 audit:secrets\n> node scripts/audit-secrets.mjs\n\n{\"result\":\"PASS\",\"flaggedPaths\":[],\"scope\":\"source/export and current static bundle; known privileged key patterns\",\"gitIndex\":\"checked\"}\n"
+    },
+    {
+      "command": "npm audit --audit-level=moderate",
+      "status": "Passed",
+      "exit_code": 0,
+      "seconds": 7.8,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm.\nfound 0 vulnerabilities\n"
+    }
+  ]
+}

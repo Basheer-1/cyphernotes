@@ -1,7 +1,7 @@
 # CypherNotes production readiness — 8 November 2026
 
-**Protected deployments exist. Public launch is disabled and not approved.
-Milestone 9 remains open until the final review and approved release.**
+**Milestone 9: Development Complete — Pending Independent Security Review.
+Protected deployments exist; public launch is disabled and not approved.**
 
 ## Current deployment record
 
@@ -17,10 +17,11 @@ Milestone 9 remains open until the final review and approved release.**
 | Deployment protection | Vercel Authentication, all except custom domains; no public custom domain added |
 | Supabase | `qwfofzydcypusgylukdr`, existing Free project in Singapore |
 | Database | Ten migrations; latest `20261108154646_production_security` |
-| Edge Functions | `contact-intake` v5; `note-media` v5, ACTIVE |
+| Edge Functions | `contact-intake` v7; `note-media` v8, ACTIVE (same reviewed bundle hashes) |
 
-Preview-only `CYPHERNOTES_PUBLIC_LAUNCH=true` permits private testing behind Vercel
-Authentication. Production stays `false`. Never remove preview protection or add
+Both Production and Preview project variables are `false`. Historical immutable
+private review deployments captured a preview-only `true` value behind Vercel
+Authentication; they remain protected. Production stays `false`. Never remove preview protection or add
 a public custom domain to it. This preview setting is not owner launch approval.
 The Vercel REST API names the Preview target `staging`.
 
@@ -61,7 +62,7 @@ is not certified. No service credential is put in Next.js or exported ZIPs.
 | `NEXT_PUBLIC_SUPABASE_URL` | Vercel Production/Preview | Public project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Vercel Production/Preview | Public API key; RLS enforces access |
 | `TURNSTILE_SITE_KEY` | Vercel Production/Preview | Public Cloudflare widget key |
-| `CYPHERNOTES_PUBLIC_LAUNCH` | Vercel | Production=false; protected review Preview=true |
+| `CYPHERNOTES_PUBLIC_LAUNCH` | Vercel | Production=false; Preview=false |
 | `TURNSTILE_SECRET_KEY` | Supabase Edge secrets only | Private Siteverify credential |
 | `TURNSTILE_ALLOWED_HOSTNAMES` | Supabase Edge secrets | Exact comma-separated approved hostnames |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Built-in Supabase Edge environment | Privileged server runtime only |
@@ -199,3 +200,22 @@ hosted acceptance checks. The owner may run them in their authenticated browser
 and provide reports, without granting any additional access. A 90 score is a
 performance acceptance target, not a security-control guarantee; accessibility
 keyboard/form failures should be fixed before public launch.
+
+## Final development handoff boundary
+
+Owner explicitly authorized completion of development handoff while deferring
+inaccessible optional hosted audits. Milestone 9 is Development Complete — Pending
+Independent Security Review. The remaining release sequence describes a future
+owner-approved public launch, not unfinished development deliverables. No public
+launch is authorized. DEVELOPER-HANDOFF.md, TEST-REPORT.md and SECURITY-REVIEW.md
+are the entry points; historical milestone acceptance sections remain history.
+
+## Handoff verification update
+
+Fresh final verification passed all 16 executable checks plus full isolated
+Chromium regressions. Fresh local Lighthouse: Home 73, Browse 98, About 97, Contact 95;
+all accessibility/best-practices 100. Dedicated sequential Home repeats 96/96;
+the cause of the first sample slowdown is unproven and all evidence is retained.
+See TEST-REPORT.md and reports/handoff-*.json. No claim of uniform 90+ hosted
+performance or full WCAG conformance is made. The variable timing alone does not
+justify changing the approved interface or disabling checks.

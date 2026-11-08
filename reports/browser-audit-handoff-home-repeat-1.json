@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-08T18:32:18.922Z",
+  "environment": "local production server; real Supabase metadata; live Turnstile widget not configured in this local audit process",
+  "results": [
+    {
+      "path": "/",
+      "mobileLighthouse": {
+        "performance": 96,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "first-contentful-paint": 816.646,
+        "largest-contentful-paint": 2530.292,
+        "total-blocking-time": 140.5,
+        "cumulative-layout-shift": 0,
+        "server-response-time": 182
+      }
+    }
+  ]
+}

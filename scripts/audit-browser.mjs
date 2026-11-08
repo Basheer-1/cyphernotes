@@ -136,7 +136,7 @@ try {
       {
         date: new Date().toISOString(),
         environment:
-          "local production server; real Supabase metadata; Turnstile credentials not yet configured",
+          "local production server; real Supabase metadata; live Turnstile widget not configured in this local audit process",
         results,
       },
       null,

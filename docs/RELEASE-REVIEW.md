@@ -1,6 +1,6 @@
 # Milestone 9 release review
 
-Status: ready for final protected-target audit; public launch NOT approved.
+Status: Development Complete — Pending Independent Security Review. Public launch NOT approved.
 
 ## Accepted behavior
 
@@ -55,3 +55,7 @@ fully prevented. Database/Storage backups are separate from the source ZIP.
 The checkpoint ZIP includes full source, generated PDF.js assets, SQL, tests,
 reports and owner/deployment/security documentation. It excludes dependencies,
 Next output, Git metadata and local secrets. It is not a completed public release.
+
+Owner-approved development handoff proceeds with the verification gaps documented,
+without requesting a bearer link or public access. See DEVELOPER-HANDOFF.md and
+TEST-REPORT.md. Independent audit and release approval are separate next steps.

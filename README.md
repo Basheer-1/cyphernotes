@@ -4,15 +4,19 @@ Free educational notes for SMIU students. Next.js 16 App Router, TypeScript,
 Tailwind CSS v4, Supabase PostgreSQL/Auth/private Storage; intended Vercel hosting.
 Visitors do not log in. The original dark/light liquid-glass design is preserved.
 
-## Production status
+## Handoff status
 
-Milestone 9 has a protected Vercel readiness deployment; **public launch is closed**.
-The production-security migration and both Edge Functions are deployed. Real
-Turnstile configuration is saved; invalid-token rejection and anonymous-RPC denial
-passed. The owner passed real CAPTCHA submission and Admin Inbox acceptance. Final
-protected-target accessibility/performance review and launch approval remain. Read [PRODUCTION.md](docs/PRODUCTION.md) before release.
-[OWNER-GUIDE.md](docs/OWNER-GUIDE.md) explains the complete v1 architecture and
-normal maintenance in beginner-friendly language.
+**Milestone 9: Development Complete — Pending Independent Security Review.**
+Public launch is disabled. Production and Preview project launch variables are
+closed; Vercel deployment protection remains enabled. No public bypass link or
+paid service is part of this delivery.
+
+Start with [Developer handoff](docs/DEVELOPER-HANDOFF.md),
+[Final test report](docs/TEST-REPORT.md), [Independent security review](docs/SECURITY-REVIEW.md),
+[Production record](docs/PRODUCTION.md) and [Owner guide](docs/OWNER-GUIDE.md).
+The real protected Contact/Turnstile/Admin Inbox test passed. Inaccessible hosted
+Lighthouse/assistive-technology and independent penetration tests are explicitly
+Not Verified; they do not block this owner-authorized development handoff.
 
 ## Development
 

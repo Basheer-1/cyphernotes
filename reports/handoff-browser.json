@@ -1,0 +1,7 @@
+{
+  "scope": "isolated Chromium, real Next Server Actions, local Auth/REST/CAPTCHA fixtures",
+  "status": "Passed",
+  "exit_code": 0,
+  "seconds": 61.0,
+  "output": "PASS static pages and anonymous contact Server Action\nPASS all five routes reject anonymous access\nPASS admin inbox, escaped content, mark-read and confirmed delete\nPASS authenticated /admin\nPASS authenticated /staff\nPASS authenticated /staff/notes/new\nPASS authenticated /staff/notes/40000000-0000-4000-8000-000000000001\nPASS authenticated /staff/notes/40000000-0000-4000-8000-000000000001/preview\nPASS tags normalize and persist through the real draft Server Action\nPASS login/logout, contributor admin denial and peer ownership denial\nPASS full-text query controls, relevance selection, tags and narrow results layout\nPASS shared metadata, narrow layout, hydration and blocking-route checks\n"
+}
