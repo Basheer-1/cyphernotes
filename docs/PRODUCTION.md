@@ -229,3 +229,21 @@ Deployment `dpl_G8GqVw7GKGGPb2h7xCP5NFh1dktR` uses source commit
 `22a370f2ee67b3fb5289dcb799129a038c8b1cff` and picks up the configured Production
 site key. Public launch remains false. Final build status is recorded separately
 in reports/readiness.json. No real CAPTCHA success is claimed by negative tests.
+
+## Protected acceptance preview
+
+The owner confirmed production Auth URL/signup/redirect settings on 8 November
+2026. This is owner confirmation, not independent inspection of dashboard-only
+settings. A separate protected preview is building:
+
+- Deployment: `dpl_jDYPsDtGnR1BNLd7fbu4nCr7nWPZ`
+- Commit: `eb78efc9438665df4f0393224ba4ab3064fab972`
+- Host: `cyphernotes-innnhc0e7-muhammadbasheer600-1622.vercel.app`
+- Vercel API target `staging` is the preview target; `preview` is not accepted by
+  this REST endpoint.
+- The preview-only launch variable is true to permit private acceptance behind
+  Vercel Authentication. Production stays false. Never remove protection or add
+  a public custom domain to this preview. No public launch was approved.
+- Public site key is scoped to Production and Preview; private Cloudflare secret
+  remains only in Supabase. Add the exact preview hostname in the Cloudflare
+  widget and server allowed-host list before real human CAPTCHA acceptance.
