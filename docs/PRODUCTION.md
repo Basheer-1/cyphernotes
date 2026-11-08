@@ -176,3 +176,26 @@ starts a loopback-only production child and opens its gate only inside that chil
 Run performance audits without a parallel build/dev job. Hosted audits never
 save signed URLs/tokens. Source ZIP includes scripts, reports and docs; excludes
 Git metadata, local env files, node_modules, Next output and private credentials.
+
+## Authenticated audit attempt after share-link refusal
+
+Owner declined bearer-link creation. The cloud browser has no existing Vercel
+session and reaches its sign-in page. CLI is not installed, and credential/OIDC
+availability checks found none. Connector URL-fetch tools use bearer share links
+and were not called. No access boundary was broadened and no authentication
+credentials were requested or read. See reports/protected-audit-access.json.
+
+Production launch remains false. Preview environment was restored to false for
+future builds at the owner request. Existing Vercel deployments capture their own
+environment; the accepted immutable private preview retains its earlier testing
+value and is still protected by Vercel Authentication. No deployment was made or
+protection removed in this audit attempt. Future private testing requires a
+reviewed environment setup; do not casually reopen the production gate.
+
+Remaining hosted checks: mobile Lighthouse for Home/Browse/About/Contact, real
+widget accessibility/keyboard behavior, both-theme contrast/layout and deployed
+console/hydration review. Local/fixture scores do not substitute for these final
+hosted acceptance checks. The owner may run them in their authenticated browser
+and provide reports, without granting any additional access. A 90 score is a
+performance acceptance target, not a security-control guarantee; accessibility
+keyboard/form failures should be fixed before public launch.
