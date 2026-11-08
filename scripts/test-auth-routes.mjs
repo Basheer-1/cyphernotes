@@ -392,7 +392,7 @@ try {
     await page.getByRole("alert").filter({ hasText: "Verification expired or failed" }).waitFor();
     assert.equal(await page.getByLabel("Name", { exact: true }).inputValue(), "Visitor <script>");
     assert.equal(await page.getByLabel("Email", { exact: true }).inputValue(), "visitor@example.test");
-    assert.equal(await page.getByLabel("Message", { exact: true }).inputValue(), 'Private contact fixture <script>alert("x")</script>.');
+    assert.equal(await page.locator('textarea[name="message"]').inputValue(), 'Private contact fixture <script>alert("x")</script>.');
     assert.equal(contactMessages.length, 0);
     await page.getByRole("button", { name: "Send message", exact: true }).click();
     await page
