@@ -13,9 +13,11 @@ declare global {
 export function Turnstile({
   siteKey,
   resetKey,
+  onVerified,
 }: {
   siteKey: string;
   resetKey: object;
+  onVerified: (verified: boolean) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false),
@@ -29,6 +31,7 @@ export function Turnstile({
     const render = () => {
       if (id) api.remove(id);
       setToken("");
+      onVerified(false);
       id = api.render(container.current!, {
         sitekey: siteKey,
         action: "contact",
@@ -39,11 +42,15 @@ export function Turnstile({
         "response-field": false,
         callback: (value: string) => {
           setToken(value);
+          onVerified(Boolean(value));
           setError(false);
         },
-        "expired-callback": () => setToken(""),
+        "refresh-expired": "auto",
+        "expired-callback": () => { setToken(""); onVerified(false); },
+        "timeout-callback": () => { setToken(""); onVerified(false); },
         "error-callback": () => {
           setToken("");
+          onVerified(false);
           setError(true);
         },
       });
@@ -58,7 +65,7 @@ export function Turnstile({
       observer.disconnect();
       if (id) api.remove(id);
     };
-  }, [ready, siteKey, resetKey]);
+  }, [ready, siteKey, resetKey, onVerified]);
   return (
     <>
       <Script

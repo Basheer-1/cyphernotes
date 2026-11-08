@@ -1,8 +1,17 @@
+export type VerificationDiagnostic = {
+  reason: string;
+  httpStatus?: number;
+  errorCodes?: string[];
+  hostname?: string;
+  action?: string;
+  allowedHosts?: string[];
+};
 export async function verifyTurnstile(
   token: unknown,
   secret: string,
   hosts: string[],
   fetcher: typeof fetch = fetch,
+  report: (diagnostic: VerificationDiagnostic) => void = () => {},
 ) {
   if (
     typeof token !== "string" ||
@@ -24,15 +33,23 @@ export async function verifyTurnstile(
         signal: AbortSignal.timeout(10000),
       },
     );
-    if (!response.ok) return false;
     const data = await response.json();
-    return (
-      data.success === true &&
-      data.action === "contact" &&
-      typeof data.hostname === "string" &&
-      hosts.includes(data.hostname.toLowerCase())
-    );
+    const codes = new Set(["missing-input-secret", "invalid-input-secret", "missing-input-response", "invalid-input-response", "bad-request", "timeout-or-duplicate", "internal-error"]);
+    if (!response.ok || data.success !== true) {
+      report({ reason: "provider_rejected", httpStatus: response.status, errorCodes: Array.isArray(data["error-codes"])
+        ? data["error-codes"].filter((code: unknown): code is string => typeof code === "string" && codes.has(code)) : [] });
+      return false;
+    }
+    const hostname = typeof data.hostname === "string" ? data.hostname.toLowerCase() : "";
+    if (data.action !== "contact" || !hosts.includes(hostname)) {
+      report({ reason: data.action !== "contact" ? "action_mismatch" : "hostname_mismatch",
+        hostname: /^[a-z0-9.-]{1,253}$/.test(hostname) ? hostname : "invalid",
+        action: data.action === "contact" ? "contact" : "unexpected", allowedHosts: hosts });
+      return false;
+    }
+    return true;
   } catch {
+    report({ reason: "provider_unavailable" });
     return false;
   }
 }

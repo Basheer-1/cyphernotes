@@ -247,3 +247,24 @@ settings. A separate protected preview is building:
 - Public site key is scoped to Production and Preview; private Cloudflare secret
   remains only in Supabase. Add the exact preview hostname in the Cloudflare
   widget and server allowed-host list before real human CAPTCHA acceptance.
+
+## Contact verification incident — 8 November 2026
+
+Owner reported repeated verified-widget submissions rejected403 with no inbox row.
+Edge request logs confirmed those failures before database writes. Old code erased
+Siteverify details; new safe diagnostics captured Cloudflare HTTP400 with
+`invalid-input-secret`. This is the confirmed configuration blocker, not proof
+of token expiry or hostname failure. The current secret must be replaced in
+Supabase with the current secret of the same widget whose public site key is in
+Vercel. Do not read, paste, log or commit the secret. Whitespace is trimmed.
+
+The UI now retains controlled form fields after failed actions, disables sending
+until a current token exists, clears readiness on expiry/error/interaction timeout,
+and remounts verification after each failed action. Provider codes on non-2xx
+responses are retained in restricted logs; invalid-secret/provider outage is503,
+not a misleading visitor-token403. No CAPTCHA bypass or host-check relaxation.
+
+Remote browser request replay via bearer share-link creation was rejected by
+automatic approval review. No alternate bearer link was created to bypass that
+restriction. Existing Edge request logs plus isolated browser regression tests
+were used. Positive hosted acceptance remains pending credential correction.

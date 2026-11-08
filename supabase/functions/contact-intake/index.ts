@@ -25,15 +25,21 @@ Deno.serve(async (req: Request) => {
       body.elapsedMs > 86400000
     )
       return reply({ error: "Invalid request" }, 400);
-    const secret = Deno.env.get("TURNSTILE_SECRET_KEY") ?? "";
+    const secret = (Deno.env.get("TURNSTILE_SECRET_KEY") ?? "").trim();
     const hosts = (Deno.env.get("TURNSTILE_ALLOWED_HOSTNAMES") ?? "")
       .split(",")
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean);
     if (!secret || !hosts.length)
       return reply({ error: "Contact unavailable" }, 503);
-    if (!(await verifyTurnstile(body.token, secret, hosts)))
-      return reply({ error: "Verification failed" }, 403);
+    let verifierUnavailable = false;
+    const verified = await verifyTurnstile(body.token, secret, hosts, fetch, (diagnostic) => {
+      verifierUnavailable = diagnostic.reason === "provider_unavailable" ||
+        diagnostic.errorCodes?.some(code => ["invalid-input-secret", "missing-input-secret", "internal-error"].includes(code)) === true;
+      // Public hostnames and provider codes only; no credentials or visitor contents.
+      console.warn(JSON.stringify({ event: "contact_verification_failed", ...diagnostic, allowedHosts: hosts }));
+    });
+    if (!verified) return reply({ error: verifierUnavailable ? "Contact unavailable" : "Verification failed" }, verifierUnavailable ? 503 : 403);
     const db = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,

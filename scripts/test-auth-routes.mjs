@@ -55,6 +55,7 @@ const users = Object.fromEntries(
 const sessions = new Map();
 const searches = [];
 const contactMessages = [];
+let rejectFirstContact = true;
 let logouts = 0;
 function session(role) {
   const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -118,6 +119,7 @@ const fixture = createServer(async (req, res) => {
     let body = "";
     for await (const chunk of req) body += chunk;
     const input = JSON.parse(body);
+    if (rejectFirstContact) { rejectFirstContact = false; return json({ error: "Verification failed" }, 403); }
     if (input.elapsedMs < 3000) return json("invalid");
     if (contactMessages.filter((m) => m.email === input.email).length >= 3)
       return json({ result: "rate_limited" });
@@ -387,6 +389,12 @@ try {
     await page
       .getByRole("button", { name: "Send message", exact: true })
       .click();
+    await page.getByRole("alert").filter({ hasText: "Verification expired or failed" }).waitFor();
+    assert.equal(await page.getByLabel("Name", { exact: true }).inputValue(), "Visitor <script>");
+    assert.equal(await page.getByLabel("Email", { exact: true }).inputValue(), "visitor@example.test");
+    assert.equal(await page.getByLabel("Message", { exact: true }).inputValue(), 'Private contact fixture <script>alert("x")</script>.');
+    assert.equal(contactMessages.length, 0);
+    await page.getByRole("button", { name: "Send message", exact: true }).click();
     await page
       .getByText("Your message has been received. Thank you.", { exact: true })
       .waitFor();

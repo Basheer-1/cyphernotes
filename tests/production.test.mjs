@@ -76,3 +76,17 @@ test("streamed body cap rejects missing/forged length headers and Unicode byte o
     /body_limit/,
   );
 });
+
+test("verifier keeps provider codes on HTTP errors without logging credentials", async () => {
+  const diagnostics = [];
+  assert.equal(await verifyTurnstile("private-token", secret, hosts,
+    upstream({success:false, "error-codes":["invalid-input-secret", "untrusted-extra"]},400),
+    value => diagnostics.push(value)), false);
+  assert.deepEqual(diagnostics, [{reason:"provider_rejected",httpStatus:400,errorCodes:["invalid-input-secret"]}]);
+  assert.ok(!JSON.stringify(diagnostics).includes(secret));
+  assert.ok(!JSON.stringify(diagnostics).includes("private-token"));
+  for (const code of ["timeout-or-duplicate", "invalid-input-response"]) {
+    assert.equal(await verifyTurnstile("token", secret, hosts,
+      upstream({success:false,"error-codes":[code]})), false);
+  }
+});
