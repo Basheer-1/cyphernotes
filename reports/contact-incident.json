@@ -1,0 +1,22 @@
+{
+  "confirmed_causes": [
+    "Cloudflare Siteverify HTTP400 invalid-input-secret",
+    "Supabase allowed-host preview entry contains literal backslash-n and copy instructions; exact hostname mismatch"
+  ],
+  "edge_function_version": 5,
+  "protected_deployment": "dpl_E7vqpHR1HEAdgBCTLkoGVyoaWHhi",
+  "commit": "95033cddc2a507e56b0f64b1627faec35bd94a4a",
+  "status": "build deployed; unauthenticated visitors redirected to Vercel sign-in; live positive test blocked on credential/hostname correction",
+  "checks_passed": [
+    "ESLint",
+    "app TypeScript",
+    "Edge TypeScript",
+    "production build local and Vercel",
+    "contact and verification unit tests",
+    "SQL/RLS regression",
+    "known-key secret scan",
+    "anonymous development route guards"
+  ],
+  "remote_browser": "bearer-share creation blocked by automatic approval review; Edge logs used instead",
+  "production_launch": false
+}
