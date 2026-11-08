@@ -6,7 +6,7 @@
   "edge_function_version": 5,
   "protected_deployment": "dpl_E7vqpHR1HEAdgBCTLkoGVyoaWHhi",
   "commit": "95033cddc2a507e56b0f64b1627faec35bd94a4a",
-  "status": "build deployed; unauthenticated visitors redirected to Vercel sign-in; live positive test blocked on credential/hostname correction",
+  "status": "resolved: owner corrected secret and hostname; real protected submission and Admin Inbox receipt confirmed",
   "checks_passed": [
     "ESLint",
     "app TypeScript",
@@ -19,5 +19,6 @@
   ],
   "remote_browser": "bearer-share creation blocked by automatic approval review; Edge logs used instead",
   "production_launch": false,
-  "browser_contact_regression": "PASS: rejected first send retained name/email/message; fresh token retry saved exactly one fixture message"
+  "browser_contact_regression": "PASS: rejected first send retained name/email/message; fresh token retry saved exactly one fixture message",
+  "owner_live_acceptance": true
 }

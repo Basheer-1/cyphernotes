@@ -12,22 +12,34 @@
   "production_migration": "20261108154646_production_security applied",
   "hosted_migrations_applied": 10,
   "local_migrations_tested": 10,
-  "turnstile": "owner configured; invalid token rejected403; valid human challenge pending",
+  "turnstile": "owner confirmed successful real challenge, submission and Admin Inbox receipt; hosted invalid token403/direct RPC401 passed after correction",
   "viewer_limiter": "note-media v5 deployed; persistent counters observed",
   "launch_gate": "Vercel authenticated HTTP fetch confirmed 503/private no-store/noindex on deployed build",
   "github": "private Basheer-1/cyphernotes uploaded; Vercel GitHub installation verified",
-  "vercel": "Hobby; Node24; Singapore; dpl_G8GqVw7GKGGPb2h7xCP5NFh1dktR READY with configured Production site key",
-  "production_acceptance": "pending real configuration, protected target tests and explicit public launch approval",
+  "vercel": "Production candidate dpl_7RzMDvFa3vK2LhcGKVe6vMQscsV4 READY; Node24 Singapore; launch closed",
+  "production_acceptance": "pending final protected-target accessibility/performance review and explicit public launch approval",
   "deployment_url": "https://cyphernotes.vercel.app",
-  "deployment_commit": "22a370f2ee67b3fb5289dcb799129a038c8b1cff",
-  "contact_intake": "v1 active; direct anonymous RPC denied401",
+  "deployment_commit": "95033cddc2a507e56b0f64b1627faec35bd94a4a",
+  "contact_intake": "v5 ACTIVE; provider codes logged without credentials, invalid-secret503, public direct RPC denied",
   "auth_settings": "owner confirmed production Site URL, signup disabled and approved redirect URLs",
   "protected_preview": {
-    "id": "dpl_jDYPsDtGnR1BNLd7fbu4nCr7nWPZ",
-    "host": "cyphernotes-innnhc0e7-muhammadbasheer600-1622.vercel.app",
-    "status": "building",
+    "id": "dpl_E7vqpHR1HEAdgBCTLkoGVyoaWHhi",
+    "host": "cyphernotes-nr5k7vhmv-muhammadbasheer600-1622.vercel.app",
+    "commit": "95033cddc2a507e56b0f64b1627faec35bd94a4a",
+    "status": "READY; owner live Contact/Inbox acceptance passed",
     "production_launch": false,
-    "preview_only_launch": true,
-    "requires": "Vercel Authentication and explicit Turnstile hostname allowlist"
-  }
+    "preview_only_launch": true
+  },
+  "security_advisors": "one WARN: leaked-password protection disabled; no RLS advisor findings",
+  "live_submission_evidence": "Edge POST200 at 2026-11-08T18:06:44Z; owner confirmed inbox delivery. Current inbox count0; no message contents retrieved.",
+  "local_mobile_lighthouse_latest": {
+    "home": 97,
+    "browse": 97,
+    "about": 97,
+    "contact": 93,
+    "accessibility_all": 100,
+    "best_practices_all": 100,
+    "scope": "local production build; not protected remote deployment or real widget"
+  },
+  "local_axe_latest": "7 public routes in both themes; zero WCAG A/AA violations; no page errors"
 }

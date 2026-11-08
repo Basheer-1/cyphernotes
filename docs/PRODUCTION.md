@@ -1,278 +1,178 @@
-# Milestone 9 — production readiness and release gate
+# CypherNotes production readiness — 8 November 2026
 
-**Status: protected readiness build deployed; public launch not approved.**
-Milestone 8 passed all 12 owner tests and was approved. This is a preparation
-checkpoint, not final deployment acceptance. No v2/v3 feature has been added.
+**Protected deployments exist. Public launch is disabled and not approved.
+Milestone 9 remains open until the final review and approved release.**
 
-## Completed preparation
+## Current deployment record
 
-- Dependency audit: zero npm advisories in the installed locked dependency tree.
-- Hosted inspection: all eight application tables have RLS; both Storage buckets
-  are private. Original PDFs are 20 MiB maximum, page images 1 MiB each. One
-  confirmed Auth user has the admin role. Existing ownership and publication
-  rules are retained; contributors read their own originals for draft conversion.
-- Known-key pattern scan covers source, exported files and the current static
-  client bundle. No privileged credential found. No prior project Git history
-  was present in the supplied workspace; remote history is not certified.
-- Turnstile client and server verification are implemented, including expected
-  hostname/action and fail-closed behavior. Owner configured live widget credentials; valid human acceptance is pending.
-- The deployed migration closes the old direct anonymous contact-RPC path and grants
-  submission only to the Edge Function's service credential after CAPTCHA checks.
-- Persistent viewer budgets are deployed: global 60 manifests/240 page requests per
-  minute, half those amounts per note, and 5,000 reads total per day. Counters are
-  transactional/database-backed, not process memory or browser-only limits.
-- Streamed request bodies are byte-bounded in both Edge Functions. Viewer TTL is
-  fixed at 60 seconds, with no arbitrary bucket/path/expiry input.
-- Production launch defaults off. Proxy returns 503/no-store/noindex until the
-  owner explicitly authorizes `CYPHERNOTES_PUBLIC_LAUNCH=true`. It does not protect
-  already existing direct Supabase endpoints, which retain RLS/Edge checks.
-- Baseline security headers, iframe denial, no-sniff, referrer policy, HSTS and
-  browser permission restrictions are configured. Production CSP has no eval.
-- White-on-purple small buttons use a darker fill within the existing palette.
-  Layout, glass styling, text accents and dark/light theme remain.
-- Browse filters/results now stream independently with reserved loading space.
-  No private data or note results were moved into a shared cache.
-- GitHub verification workflow uses read-only permissions and pinned action SHAs;
-  it runs audits, type checks, database/unit tests and a build, not auto-release.
+| Component | Verified state |
+| --- | --- |
+| Source | Private `Basheer-1/cyphernotes` repository |
+| Tested application commit | `95033cddc2a507e56b0f64b1627faec35bd94a4a` |
+| Protected preview | https://cyphernotes-nr5k7vhmv-muhammadbasheer600-1622.vercel.app |
+| Preview deployment | `dpl_E7vqpHR1HEAdgBCTLkoGVyoaWHhi`, READY |
+| Intended production URL | https://cyphernotes.vercel.app — launch gate closed |
+| Production candidate | `dpl_7RzMDvFa3vK2LhcGKVe6vMQscsV4`, same application commit; see readiness report for final state |
+| Hosting | Vercel Hobby confirmed by owner and API; Node 24, Functions Singapore |
+| Deployment protection | Vercel Authentication, all except custom domains; no public custom domain added |
+| Supabase | `qwfofzydcypusgylukdr`, existing Free project in Singapore |
+| Database | Ten migrations; latest `20261108154646_production_security` |
+| Edge Functions | `contact-intake` v5; `note-media` v5, ACTIVE |
 
-## Current external state
+Preview-only `CYPHERNOTES_PUBLIC_LAUNCH=true` permits private testing behind Vercel
+Authentication. Production stays `false`. Never remove preview protection or add
+a public custom domain to it. This preview setting is not owner launch approval.
+The Vercel REST API names the Preview target `staging`.
 
-- GitHub: the owner created the empty private `Basheer-1/cyphernotes` repository.
-  Private visibility and administrator/push access were verified through GitHub.
-  Source uploaded and verified at commit `ca108caefc145a94797b908f73b031f43832f1dc`.
-  No automatic public release is configured.
-- Vercel: empty `cyphernotes` project, ID
-  `prj_wvB0XnUm1BThDbIBUDYNBjLH3RIQ`, account/team
-  `team_dGnuiSHOgZpGDAr9oJ7LAi7z`. Owner confirmed team consent; settings update
-  succeeded. Node 24.x and Singapore (`sin1`) are configured. Deployment protection
-  remains enabled (`all_except_custom_domains`). The launch gate remains closed.
-- Existing Supabase project remains `qwfofzydcypusgylukdr`, named CypherNotes
-  Development. Ten migrations are applied, including
-  `20261108154646_production_security`. `contact-intake` version 1 and `note-media`
-  version 5 are ACTIVE. Both validate their own access with verify_jwt=false.
-- Live negative contact checks passed: invalid token HTTP 403; anonymous direct
-  contact RPC HTTP 401. Both buckets remain private, signed WebP TTL/real expiry
-  passed, and the page request created persistent viewer counters. A valid human
-  challenge and replay/hostname/action acceptance are still pending.
-- Owner saved Turnstile credentials directly. Vercel site key is Production-only.
-  Secret values were not read. Never place the secret in Vercel or the repository.
+## Completed evidence and its limits
 
-### Owner confirmation and protected deployment
+- Dependency audit: zero known npm advisories in the locked installed tree.
+- ESLint, app/Edge TypeScript, production builds, SQL migrations/RLS/search/contact
+  regressions, verification policy tests, auth/notes/browse/media/conversion tests
+  and secret-pattern checks passed during this milestone.
+- Isolated Chromium regression passed real Next Server Actions: login/logout,
+  admin/contributor/peer authorization, all five authenticated routes, private
+  inbox controls, search, responsive cards and no hydration/blocking-route errors.
+- Contact retry regression rejects the first send, retains name/email/message,
+  refreshes verification, then saves exactly one fixture message. No real
+  credentials or production message contents are used by this fixture suite.
+- Owner corrected Cloudflare/Supabase settings and passed a real protected-page
+  submission and Admin Inbox receipt. Edge logs record POST200 on 8 November.
+  A later aggregate query found an empty inbox; receipt is owner-confirmed, not
+  an independent current-row content inspection. No message contents were read.
+- Hosted invalid-token403 and anonymous direct contact-RPC401 checks now pass.
+  The service-only writer removes the old direct anonymous CAPTCHA bypass.
+- Both buckets remain private. Hosted anonymous private-table reads are denied or
+  empty; original PDF public access is denied. A real WebP signed URL fetched
+  successfully, had a 60-second TTL and failed after actual expiry.
+- Viewer minute/day counters persist in PostgreSQL and were observed after an
+  actual page-signing request. They are global/per-note, not per-person limits.
+- Supabase security advisor has one known warning: leaked-password protection
+  disabled. No RLS advisor finding remains. Do not claim every warning cleared.
 
-The owner and Vercel API confirmed Hobby on 8 November 2026. The Vercel GitHub
-installation for `Basheer-1` is now verified with restricted repository access.
-The first protected deployment was READY from commit
-`781dfbd33b49f83f596a24eb0133329571010ed1`:
+Known-pattern scans cover source, Git index and current static client bundle.
+No older project Git history existed in the supplied workspace; unseen history
+is not certified. No service credential is put in Next.js or exported ZIPs.
 
-- Deployment: `dpl_3cepLkBD6VMqnejvQda3zZossZKH`
-- URL: https://cyphernotes-cgsz9qvqe-muhammadbasheer600-1622.vercel.app
-- Production alias: https://cyphernotes.vercel.app
-- Additional alias: https://cyphernotes-muhammadbasheer600-1622.vercel.app
-- Node 24, Functions in Singapore, Vercel Authentication protection retained.
-- Public launch remains false. Authenticated deployment fetch returned HTTP 503,
-  `private, no-store`, and `noindex, nofollow`; no site content was served.
-  This is not a public launch or final acceptance.
+## Environment variables
 
-## Environment map — never paste secrets into chat or Git
-
-| Variable | Location | Visibility / purpose |
+| Variable | Location | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Vercel Preview/Production | Public project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Vercel Preview/Production | Public API key; RLS controls access |
-| `TURNSTILE_SITE_KEY` | Vercel Preview/Production | Public widget key, passed to the browser |
-| `CYPHERNOTES_PUBLIC_LAUNCH` | Vercel | Non-secret; keep `false` until explicit launch approval |
-| `TURNSTILE_SECRET_KEY` | Supabase Edge Function secrets only | Private Cloudflare Siteverify credential |
-| `TURNSTILE_ALLOWED_HOSTNAMES` | Supabase Edge secrets | Comma-separated exact approved hostnames, without scheme/path/port |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase built-in Edge environment | Built-in privileged runtime values; never copy into Next.js |
+| `NEXT_PUBLIC_SUPABASE_URL` | Vercel Production/Preview | Public project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Vercel Production/Preview | Public API key; RLS enforces access |
+| `TURNSTILE_SITE_KEY` | Vercel Production/Preview | Public Cloudflare widget key |
+| `CYPHERNOTES_PUBLIC_LAUNCH` | Vercel | Production=false; protected review Preview=true |
+| `TURNSTILE_SECRET_KEY` | Supabase Edge secrets only | Private Siteverify credential |
+| `TURNSTILE_ALLOWED_HOSTNAMES` | Supabase Edge secrets | Exact comma-separated approved hostnames |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Built-in Supabase Edge environment | Privileged server runtime only |
 
-Do not prefix any private key with NEXT_PUBLIC_. Do not use Cloudflare dummy keys
-in production. There is no request-header/test-token bypass in the deployed
-contact verifier. Unit/browser tests inject their upstream fixtures separately.
+Never paste secrets in chat, Git, docs or the browser. Never prefix a private
+credential with NEXT_PUBLIC_. Vercel environment changes require a fresh build.
+Supabase Edge secrets are separate and do not belong in Vercel.
 
-## Cloudflare setup
+## Auth, Storage and publishing
 
-1. Sign in at https://dash.cloudflare.com/ and open Turnstile. Choose its Free
-   plan and create a managed widget for CypherNotes.
-2. Once the intended Vercel hostname is known, add the exact hostname. A normal
-   Vercel subdomain is sufficient; no paid domain or Cloudflare DNS migration is
-   required. Use a separate testing widget for localhost rather than expanding a
-   production widget's hostname permissions unnecessarily.
-3. Put the **site key** in Vercel `TURNSTILE_SITE_KEY`. Put the **secret key** only
-   in Supabase → Edge Functions → Secrets, together with the exact hostname list.
-4. On a protected test deployment verify a legitimate message, invalid token,
-   expired/replayed token, wrong hostname/action and provider outage. Confirm
-   direct anonymous database submission is denied after the new migration.
+Owner confirmed Site URL `https://cyphernotes.vercel.app`, public email signup
+disabled and redirect allowlist restricted to approved addresses. These are
+dashboard-only owner confirmations, not an independent management-API read.
+Staff passwords should be strong; operator-provision accounts and assign exact
+Auth UUIDs in `staff_members`. Roles are never taken from editable user metadata.
+The app verifies getUser plus current database membership on protected operations.
 
-Cloudflare tokens are single-use and expire after five minutes. The widget resets
-when a submission fails and when the theme changes. It loads after form focus to
-avoid loading third-party code before a visitor starts contacting the team.
-Without configuration, contact submission is disabled, rather than bypassing
-verification. The earlier Milestone 8 ZIP remains the accepted local baseline.
+Original bucket `notes` allows PDFs up to 20 MiB; `note-pages` holds WebP pages up
+to 1 MiB. Contributors read their own originals for conversion; public readers do
+not. Page signing requires published status or authorized draft ownership/admin.
+Admins publish the exact reviewed ready render. Keep all existing RLS restrictions.
 
-## Supabase production settings to review in the dashboard
+## Contact incident and recovery
 
-Some management settings are not available through the connected database tools.
-These items must be verified after the final URL is assigned:
+The confirmed failures were Cloudflare HTTP400 `invalid-input-secret` and a
+malformed server allowed-host entry containing literal backslash-n/instruction
+text. Both were corrected by the owner; live contact/inbox acceptance passed.
+Details: reports/contact-incident.json. Managed mode can verify without a checkbox.
 
-- Site URL is the intended HTTPS production origin. Redirect allowlist contains
-  only approved origins/paths, with no blanket wildcard preview permission.
-- Public email signup remains disabled; staff are operator-provisioned.
-- Staff account email is confirmed; passwords are strong (prefer at least 12
-  characters). Verify session/JWT lifetimes and Auth brute-force limits.
-- Staff roles live in staff_members, never editable user_metadata. Test revocation
-  using an isolated account; do not remove the real administrator during testing.
-- Leaked-password protection warning remains a known Free-plan limitation; do not
-  upgrade or claim it enabled without owner authorization.
-- Buckets `notes` and `note-pages` remain private. No public raw PDF URLs or new
-  Storage SELECT grants for page images. Signed links can be captured until they
-  expire; the system cannot prevent screenshots or all copying.
-- Contact messages are admin-only. Ordinary contributors cannot read/update/delete
-  the inbox; originals/drafts follow the approved owner/admin conversion model.
+The verifier requires provider success, action=contact and an exact allowed
+hostname. Tokens expire after five minutes and are single-use. UI readiness clears
+on expiry/error/interaction timeout; failed actions refresh the widget and keep
+entered fields. Invalid secret/provider outage fails closed with 503; a rejected
+visitor token is 403. Restricted logs contain safe provider codes/public hostnames,
+never tokens, secrets, names, email addresses or message contents.
 
-## Release sequence and approval
+For future credential rotation, use site/secret from the same Cloudflare widget.
+Copy only comma-separated hostnames into the server allowlist, without scheme,
+path, quotes or explanatory text. Add the same exact host in Cloudflare. Test a
+real send, invalid token, repeated/expired token and inbox authorization afterward.
+Do not bypass CAPTCHA or broaden hostname matching to make a test pass.
 
-1. Finish all local tests and save current reports. Create/connect the private
-   GitHub repository, inspect its actual history, and require verification checks.
-2. Confirm the intended Vercel account uses Hobby without a paid trial/upgrade.
-   Configure Node 24, Singapore region and environment variables; keep launch off.
-3. Configure real Cloudflare credentials directly in the provider dashboards.
-4. Stage a gated/protected deployment for hostname/environment testing. A default
-   launch-off production deployment responds with 503 and reveals no site pages.
-   Do not change launch to true on an unprotected Internet deployment for testing.
-5. Coordinate migration + both Edge Functions while the website is gated:
-   - apply `20261108154646_production_security.sql`; if applying with MCP, rename
-     the local version to the returned hosted migration version;
-   - deploy `contact-intake` and updated `note-media`, including `_shared` files;
-   - both use verify_jwt=false because they perform their own authorization;
-     contact requires verified CAPTCHA, media requires published/owner/admin rules.
-   Verify the service-only submission and viewer-budget RPC grants.
-6. Re-run real Turnstile, authenticated workflows, direct Storage/RLS/TTL tests,
-   WCAG manual/automated checks and mobile Lighthouse on the protected target.
-   Check URL scope and exact commit/build. Review screenshots without saving
-   personal account/session data as public artifacts.
-7. Present the exact deployment URL, commit, reports, remaining limitations and
-   resource plan to the owner, and **ask for explicit public-launch approval**.
-8. Only after approval set launch true and promote the tested production build.
-   Verify public Home/Browse/reader/contact, staff sign-in/out, inbox isolation,
-   headers, error logs and provider usage. Update docs with actual URLs/versions.
-9. Save final ZIP and final documentation; mark Milestone 9 complete and stop.
+## Accessibility and performance
 
-Step 4 has a gated build; real credentials and coordinated backend rollout remain
-pending. No public launch is authorized.
+Local axe WCAG A/AA checks sampled seven public routes in both themes with zero
+violations. Isolated Chromium checks covered narrow layout and hydration errors.
+Latest local mobile Lighthouse samples: Home 97, Browse 97, About 97, Contact 93.
+All four scored 100 accessibility and best practices. Earlier Contact
+varied 82–94 across runs. All reports are retained. Current repeat measurements
+are saved separately rather than replacing earlier samples.
 
-## Accessibility, Lighthouse and residual limits
+These are local measurements, not a 90+ production guarantee or WCAG certification.
+Final protected-target Lighthouse/accessibility checks with real Turnstile remain
+pending. A bearer share-link request for remote browser access was rejected by
+automatic approval review because anyone holding it could access the preview.
+No workaround was used. Scoped owner approval or owner-supplied audit results
+are needed to complete that protected-target review. Public launch is not a
+prerequisite and must not be enabled to make auditing easier.
 
-Reports are under `reports/`. Automated axe WCAG A/AA checks found no violations
-on sampled public pages in both themes before the final performance refinements.
-This is not a full WCAG certification: keyboard-only/assistive technology and the
-real Cloudflare widget still need final review on the protected deployment.
+Baseline CSP permits Next inline hydration scripts/styles to preserve Cache
+Components/PPR; it is not a strict nonce CSP. No production eval, object embeds
+or framing allowed. React escapes user content. Buttons use a darker purple fill
+for small white text contrast; the approved design and shared theme remain.
 
-Mobile Lighthouse samples vary with machine load and live backend latency.
-The latest post-refinement local samples were Home 97, Browse 94, About 97 and
-Contact 91. Contact ranged 82–94 during earlier runs; all samples are retained
-in reports rather than presenting the best number as a guarantee. Accessibility/best-practices were 100 after the
-heading fix; unfiltered Browse SEO was 90. Filtered query URLs intentionally use
-noindex, so their SEO score is not a public landing-page target. Do not claim a
-90+ launch pass until final repeatable target measurements include real Turnstile.
+## Limits and resource plan
 
-CSP permits Next's inline hydration scripts/styles to preserve Cache Components
-and partial prerendering; it is a baseline origin restriction, not strict nonce
-CSP. Dynamic nonces cannot simply be stamped on a cached static shell. React
-escapes user content; no submitted HTML is rendered as HTML. This tradeoff is
-recorded for the owner's launch review, not hidden by a score or disabled check.
+Free tiers reviewed 8 November 2026: Supabase 500 MB database, 1 GB Storage and 500,000
+Edge invocations/month; inspected database about 12.3 MB. PDF conversion runs on
+staff devices and uploads bypass Vercel request-body limits. Watch Storage and
+cached/uncached egress as notes grow. No paid service or upgrade was selected.
+Vercel Hobby is for personal/non-commercial use; this v1 remains free. Turnstile
+Managed Free requires no paid domain or Cloudflare DNS migration.
 
-Viewer budgets are global/per-note, not per-person identity tracking. They bound
-signing/database work but cannot stop all denial-of-service traffic or guarantee
-monthly quota compliance. Edge invocations count even when rejected. Monitor
-usage. Contact retains the existing three-per-email/60-site-wide hourly accepted
-message cap after CAPTCHA verification. Counters survive deletion of messages.
+Viewer budgets:60 manifest/240 page requests per minute globally, half per note,
+5,000 reads/day. Contact accepts 3/email and 60 site-wide/hour after CAPTCHA. Database
+counters survive deletion of messages. These bounds cannot guarantee monthly
+quota compliance; rejected Edge requests still count. Monitor provider usage.
 
-## Free tiers reviewed (8 November 2026, PKT)
+Signed page URLs remain reusable until expiry. Screenshots/network capture and
+all copying cannot be prevented. Free backups/retention are limited: plan a
+secure database export and separate Storage backup. No backup is created by ZIP.
 
-Supabase Free: 500 MB database, 1 GB files, 500,000 Edge invocations/month; current
-inspected DB size about 12.3 MB. Files and image egress remain the main growth
-cost. PDF rendering happens on staff devices; uploads bypass Vercel request-body
-limits. Monitor uncached/cached egress and delete unused renders through guarded
-Storage APIs, never direct storage.objects SQL deletion.
+Sources: https://supabase.com/pricing ; https://supabase.com/docs/guides/functions/pricing ;
+https://developers.cloudflare.com/turnstile/plans/ ;
+https://developers.cloudflare.com/turnstile/get-started/server-side-validation/ ;
+https://vercel.com/docs/plans/hobby ; https://vercel.com/docs/deployment-protection ;
+https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection .
 
-Turnstile Free supports managed verification; no paid CAPTCHA was selected.
-Vercel Hobby is for personal/non-commercial usage, subject to its quotas and
-current deployment retention limits. This v1 remains free; no paid access,
-payment verification, MCQs or past-paper features have been implemented.
+## Remaining release sequence
 
-Sources: https://supabase.com/pricing,
-https://supabase.com/docs/guides/functions/pricing,
-https://developers.cloudflare.com/turnstile/plans/,
-https://developers.cloudflare.com/turnstile/get-started/server-side-validation/,
-https://vercel.com/docs/plans/hobby,
-https://vercel.com/docs/deployment-protection.
+1. Complete protected-target accessibility/mobile Lighthouse and manual keyboard
+   acceptance. Record actual source commit, URLs and residual limitations.
+2. Present the release evidence and ask the owner for explicit public-launch
+   approval. Current contact-test acceptance is not launch approval.
+3. Only after approval open the Production launch gate and configure intended
+   public access. Environment changes require a build; do not imply promoting
+   an old gated build changes its captured environment. Keep preview protected.
+4. Verify public Home/Browse/reader/contact and staff login/logout/inbox isolation,
+   headers, runtime errors and provider usage on the actual release.
+5. Update final docs/ZIP, mark Milestone 9 complete and stop. No v2/v3 features.
 
-## Reproducing the optional browser audits
+If a release fails, close the production gate and redeploy or roll back to an
+approved build. Web rollback does not reverse SQL/Edge changes. Never restore
+an old anonymous contact writer or weaken RLS to recover availability.
 
-Install the audit tools in a separate tools directory, not the application's
-production dependencies. The measured setup used Playwright 1.56.1 / Chromium 141,
-axe 4.11.0 and Lighthouse 13.0.1. After installing the matching Chromium binary,
-set `CYPHERNOTES_PLAYWRIGHT_MODULE`, `CYPHERNOTES_AXE_MODULE` and
-`CYPHERNOTES_LIGHTHOUSE_MODULE` to their absolute module entry paths, then run
-`node scripts/audit-browser.mjs` after a build. The script binds loopback only and
-sets launch=true only inside its local child process. Run performance audits
-without a simultaneous build/dev server or CPU-heavy test job. Do not infer a
-production performance SLA from local samples. `audit-hosted-security.mjs` is a
-read-only check using public configuration and never saves signed URLs/tokens.
+## Reproducing checks
 
-The local verification reports and owner guide are included in the readiness
-checkpoint ZIP. They are not final post-deployment documentation or approval.
-
-## Turnstile configuration rebuild
-
-Deployment `dpl_G8GqVw7GKGGPb2h7xCP5NFh1dktR` uses source commit
-`22a370f2ee67b3fb5289dcb799129a038c8b1cff` and picks up the configured Production
-site key. Public launch remains false. Final build status is recorded separately
-in reports/readiness.json. No real CAPTCHA success is claimed by negative tests.
-
-## Protected acceptance preview
-
-The owner confirmed production Auth URL/signup/redirect settings on 8 November
-2026. This is owner confirmation, not independent inspection of dashboard-only
-settings. A separate protected preview is building:
-
-- Deployment: `dpl_jDYPsDtGnR1BNLd7fbu4nCr7nWPZ`
-- Commit: `eb78efc9438665df4f0393224ba4ab3064fab972`
-- Host: `cyphernotes-innnhc0e7-muhammadbasheer600-1622.vercel.app`
-- Vercel API target `staging` is the preview target; `preview` is not accepted by
-  this REST endpoint.
-- The preview-only launch variable is true to permit private acceptance behind
-  Vercel Authentication. Production stays false. Never remove protection or add
-  a public custom domain to this preview. No public launch was approved.
-- Public site key is scoped to Production and Preview; private Cloudflare secret
-  remains only in Supabase. Add the exact preview hostname in the Cloudflare
-  widget and server allowed-host list before real human CAPTCHA acceptance.
-
-## Contact verification incident — 8 November 2026
-
-Owner reported repeated verified-widget submissions rejected403 with no inbox row.
-Edge request logs confirmed those failures before database writes. Old code erased
-Siteverify details; new safe diagnostics captured Cloudflare HTTP400 with
-`invalid-input-secret`. This is the confirmed configuration blocker, not proof
-of token expiry or hostname failure. The current secret must be replaced in
-Supabase with the current secret of the same widget whose public site key is in
-Vercel. Do not read, paste, log or commit the secret. Whitespace is trimmed.
-
-The UI now retains controlled form fields after failed actions, disables sending
-until a current token exists, clears readiness on expiry/error/interaction timeout,
-and remounts verification after each failed action. Provider codes on non-2xx
-responses are retained in restricted logs; invalid-secret/provider outage is503,
-not a misleading visitor-token403. No CAPTCHA bypass or host-check relaxation.
-
-Remote browser request replay via bearer share-link creation was rejected by
-automatic approval review. No alternate bearer link was created to bypass that
-restriction. Existing Edge request logs plus isolated browser regression tests
-were used. Positive hosted acceptance remains pending credential correction.
-
-The second confirmed configuration defect is an allowed-host entry containing
-literal `\n copy both hostnames` text. Exact comparison correctly rejects it.
-Replace the entire variable with only comma-separated hostnames. For the updated
-preview use `cyphernotes-nr5k7vhmv-muhammadbasheer600-1622.vercel.app`; add that exact
-host in Cloudflare as well. Preview deployment `dpl_E7vqpHR1HEAdgBCTLkoGVyoaWHhi`
-was built from `95033cddc2a507e56b0f64b1627faec35bd94a4a`; Vercel protection was
-verified with a fresh unauthenticated request redirecting to Vercel sign-in.
+Use Node 24 and npm ci. README and OWNER-GUIDE list commands; DIAGNOSTICS explains
+the isolated browser fixture runner. Optional Playwright 1.56.1/Chromium 141, axe 4.11
+and Lighthouse 13 live outside production dependencies. scripts/audit-browser.mjs
+starts a loopback-only production child and opens its gate only inside that child.
+Run performance audits without a parallel build/dev job. Hosted audits never
+save signed URLs/tokens. Source ZIP includes scripts, reports and docs; excludes
+Git metadata, local env files, node_modules, Next output and private credentials.

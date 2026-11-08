@@ -132,6 +132,7 @@ notes are prepared. See PRODUCTION.md and OWNER-GUIDE.md. The production migrati
 `20261108154646_production_security` and both Edge Functions are deployed. Private
 GitHub source and a protected Vercel build are ready. Hosted invalid CAPTCHA,
 anonymous RPC denial, private Storage, real signed URL expiry and persistent
-counter checks passed. Valid human CAPTCHA, production Auth settings and final
-hosted accessibility/performance acceptance remain pending. Public launch is NOT
+counter checks passed. The owner confirmed production Auth settings and passed real CAPTCHA submission
+and Admin Inbox receipt. Final protected-target accessibility/performance review
+and public-launch approval remain pending. Public launch is NOT
 approved and Milestone 9 is NOT complete. No v2/v3 features were implemented.

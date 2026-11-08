@@ -1,8 +1,8 @@
 # CypherNotes owner guide
 
-This guide explains the current v1 project. Start with PRODUCTION.md: Milestone 9
-is still in preparation, not deployed. Actual release URLs and hosted versions
-must be filled in after the owner authorizes launch and deployment is verified.
+This guide explains the current v1 project. Start with PRODUCTION.md for the
+current URLs, deployed versions, test evidence and remaining release gates.
+Protected deployments exist, but public launch has not been approved.
 
 ## How the website works
 

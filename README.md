@@ -9,8 +9,8 @@ Visitors do not log in. The original dark/light liquid-glass design is preserved
 Milestone 9 has a protected Vercel readiness deployment; **public launch is closed**.
 The production-security migration and both Edge Functions are deployed. Real
 Turnstile configuration is saved; invalid-token rejection and anonymous-RPC denial
-passed. A valid human CAPTCHA, final authenticated hosted acceptance and launch
-approval remain pending. Read [PRODUCTION.md](docs/PRODUCTION.md) before release.
+passed. The owner passed real CAPTCHA submission and Admin Inbox acceptance. Final
+protected-target accessibility/performance review and launch approval remain. Read [PRODUCTION.md](docs/PRODUCTION.md) before release.
 [OWNER-GUIDE.md](docs/OWNER-GUIDE.md) explains the complete v1 architecture and
 normal maintenance in beginner-friendly language.
 
