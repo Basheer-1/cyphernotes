@@ -268,3 +268,11 @@ Remote browser request replay via bearer share-link creation was rejected by
 automatic approval review. No alternate bearer link was created to bypass that
 restriction. Existing Edge request logs plus isolated browser regression tests
 were used. Positive hosted acceptance remains pending credential correction.
+
+The second confirmed configuration defect is an allowed-host entry containing
+literal `\n copy both hostnames` text. Exact comparison correctly rejects it.
+Replace the entire variable with only comma-separated hostnames. For the updated
+preview use `cyphernotes-nr5k7vhmv-muhammadbasheer600-1622.vercel.app`; add that exact
+host in Cloudflare as well. Preview deployment `dpl_E7vqpHR1HEAdgBCTLkoGVyoaWHhi`
+was built from `95033cddc2a507e56b0f64b1627faec35bd94a4a`; Vercel protection was
+verified with a fresh unauthenticated request redirecting to Vercel sign-in.
