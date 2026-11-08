@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-08T15:48:42.199Z",
+  "results": [
+    {
+      "check": "invalid Turnstile token",
+      "status": 403
+    },
+    {
+      "check": "anonymous direct RPC",
+      "status": 401
+    }
+  ]
+}

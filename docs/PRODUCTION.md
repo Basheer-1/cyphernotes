@@ -15,10 +15,10 @@ checkpoint, not final deployment acceptance. No v2/v3 feature has been added.
   client bundle. No privileged credential found. No prior project Git history
   was present in the supplied workspace; remote history is not certified.
 - Turnstile client and server verification are implemented, including expected
-  hostname/action and fail-closed behavior. Live widget credentials are pending.
-- A staged migration closes the old direct anonymous contact-RPC path and grants
+  hostname/action and fail-closed behavior. Owner configured live widget credentials; valid human acceptance is pending.
+- The deployed migration closes the old direct anonymous contact-RPC path and grants
   submission only to the Edge Function's service credential after CAPTCHA checks.
-- Persistent viewer budgets are staged: global 60 manifests/240 page requests per
+- Persistent viewer budgets are deployed: global 60 manifests/240 page requests per
   minute, half those amounts per note, and 5,000 reads total per day. Counters are
   transactional/database-backed, not process memory or browser-only limits.
 - Streamed request bodies are byte-bounded in both Edge Functions. Viewer TTL is
@@ -47,15 +47,21 @@ checkpoint, not final deployment acceptance. No v2/v3 feature has been added.
   succeeded. Node 24.x and Singapore (`sin1`) are configured. Deployment protection
   remains enabled (`all_except_custom_domains`). The launch gate remains closed.
 - Existing Supabase project remains `qwfofzydcypusgylukdr`, named CypherNotes
-  Development. Nine migrations remain applied there. The tenth local migration
-  and updated/new Edge Functions are **not applied/deployed yet**. This preserves
-  the accepted Milestone 8 backend while release configuration is incomplete.
+  Development. Ten migrations are applied, including
+  `20261108154646_production_security`. `contact-intake` version 1 and `note-media`
+  version 5 are ACTIVE. Both validate their own access with verify_jwt=false.
+- Live negative contact checks passed: invalid token HTTP 403; anonymous direct
+  contact RPC HTTP 401. Both buckets remain private, signed WebP TTL/real expiry
+  passed, and the page request created persistent viewer counters. A valid human
+  challenge and replay/hostname/action acceptance are still pending.
+- Owner saved Turnstile credentials directly. Vercel site key is Production-only.
+  Secret values were not read. Never place the secret in Vercel or the repository.
 
 ### Owner confirmation and protected deployment
 
 The owner and Vercel API confirmed Hobby on 8 November 2026. The Vercel GitHub
 installation for `Basheer-1` is now verified with restricted repository access.
-The initial protected deployment is READY from commit
+The first protected deployment was READY from commit
 `781dfbd33b49f83f596a24eb0133329571010ed1`:
 
 - Deployment: `dpl_3cepLkBD6VMqnejvQda3zZossZKH`
@@ -134,7 +140,7 @@ These items must be verified after the final URL is assigned:
    launch-off production deployment responds with 503 and reveals no site pages.
    Do not change launch to true on an unprotected Internet deployment for testing.
 5. Coordinate migration + both Edge Functions while the website is gated:
-   - apply `20261108144201_production_security.sql`; if applying with MCP, rename
+   - apply `20261108154646_production_security.sql`; if applying with MCP, rename
      the local version to the returned hosted migration version;
    - deploy `contact-intake` and updated `note-media`, including `_shared` files;
    - both use verify_jwt=false because they perform their own authorization;
@@ -216,3 +222,10 @@ read-only check using public configuration and never saves signed URLs/tokens.
 
 The local verification reports and owner guide are included in the readiness
 checkpoint ZIP. They are not final post-deployment documentation or approval.
+
+## Turnstile configuration rebuild
+
+Deployment `dpl_G8GqVw7GKGGPb2h7xCP5NFh1dktR` uses source commit
+`22a370f2ee67b3fb5289dcb799129a038c8b1cff` and picks up the configured Production
+site key. Public launch remains false. Final build status is recorded separately
+in reports/readiness.json. No real CAPTCHA success is claimed by negative tests.

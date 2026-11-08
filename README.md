@@ -6,10 +6,11 @@ Visitors do not log in. The original dark/light liquid-glass design is preserved
 
 ## Production status
 
-Milestone 9 is in preparation, **not deployed**. The default production launch
-is closed. Read [PRODUCTION.md](docs/PRODUCTION.md) before deploying this snapshot:
-the staged SQL and Edge changes must be coordinated with real Turnstile keys.
-The prior Milestone 8 backend remains unchanged until that release sequence.
+Milestone 9 has a protected Vercel readiness deployment; **public launch is closed**.
+The production-security migration and both Edge Functions are deployed. Real
+Turnstile configuration is saved; invalid-token rejection and anonymous-RPC denial
+passed. A valid human CAPTCHA, final authenticated hosted acceptance and launch
+approval remain pending. Read [PRODUCTION.md](docs/PRODUCTION.md) before release.
 [OWNER-GUIDE.md](docs/OWNER-GUIDE.md) explains the complete v1 architecture and
 normal maintenance in beginner-friendly language.
 

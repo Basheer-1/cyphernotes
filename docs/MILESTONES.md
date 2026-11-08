@@ -128,8 +128,10 @@ limits and acceptance. Stop here; Milestone 9 deployment has not started.
 The user reports all 12 Milestone 8 manual tests passed and explicitly approves
 Milestone 9. Security hardening, Turnstile integration, durable viewer budgets,
 release gate, CI, accessibility/performance measurements and beginner owner
-notes are prepared. See PRODUCTION.md and OWNER-GUIDE.md. The new migration and
-Edge Functions remain staged, not deployed. An empty Vercel project exists but
-has no deployment. Team consent, a private source repository, real Turnstile
-configuration and final hosted checks are still required. Public launch is NOT
+notes are prepared. See PRODUCTION.md and OWNER-GUIDE.md. The production migration
+`20261108154646_production_security` and both Edge Functions are deployed. Private
+GitHub source and a protected Vercel build are ready. Hosted invalid CAPTCHA,
+anonymous RPC denial, private Storage, real signed URL expiry and persistent
+counter checks passed. Valid human CAPTCHA, production Auth settings and final
+hosted accessibility/performance acceptance remain pending. Public launch is NOT
 approved and Milestone 9 is NOT complete. No v2/v3 features were implemented.

@@ -9,15 +9,16 @@
   ],
   "hosted_originals": "public access denied",
   "hosted_signed_page": "60-second TTL, successful WebP fetch, actual expiry confirmed",
-  "production_migration": "20261108144201_production_security staged only",
-  "hosted_migrations_applied": 9,
+  "production_migration": "20261108154646_production_security applied",
+  "hosted_migrations_applied": 10,
   "local_migrations_tested": 10,
-  "turnstile": "code and mocked verifier/widget tests; live credentials/hostname acceptance pending",
-  "viewer_limiter": "persistent SQL budgets tested locally; Edge/migration not deployed",
+  "turnstile": "owner configured; invalid token rejected403; valid human challenge pending",
+  "viewer_limiter": "note-media v5 deployed; persistent counters observed",
   "launch_gate": "Vercel authenticated HTTP fetch confirmed 503/private no-store/noindex on deployed build",
   "github": "private Basheer-1/cyphernotes uploaded; Vercel GitHub installation verified",
-  "vercel": "Hobby; Node24; Singapore; dpl_3cepLkBD6VMqnejvQda3zZossZKH READY",
+  "vercel": "Hobby; Node24; Singapore; dpl_G8GqVw7GKGGPb2h7xCP5NFh1dktR READY with configured Production site key",
   "production_acceptance": "pending real configuration, protected target tests and explicit public launch approval",
   "deployment_url": "https://cyphernotes.vercel.app",
-  "deployment_commit": "781dfbd33b49f83f596a24eb0133329571010ed1"
+  "deployment_commit": "22a370f2ee67b3fb5289dcb799129a038c8b1cff",
+  "contact_intake": "v1 active; direct anonymous RPC denied401"
 }
