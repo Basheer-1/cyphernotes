@@ -18,5 +18,6 @@
     "anonymous development route guards"
   ],
   "remote_browser": "bearer-share creation blocked by automatic approval review; Edge logs used instead",
-  "production_launch": false
+  "production_launch": false,
+  "browser_contact_regression": "PASS: rejected first send retained name/email/message; fresh token retry saved exactly one fixture message"
 }
