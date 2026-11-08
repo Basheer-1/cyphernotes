@@ -20,5 +20,14 @@
   "production_acceptance": "pending real configuration, protected target tests and explicit public launch approval",
   "deployment_url": "https://cyphernotes.vercel.app",
   "deployment_commit": "22a370f2ee67b3fb5289dcb799129a038c8b1cff",
-  "contact_intake": "v1 active; direct anonymous RPC denied401"
+  "contact_intake": "v1 active; direct anonymous RPC denied401",
+  "auth_settings": "owner confirmed production Site URL, signup disabled and approved redirect URLs",
+  "protected_preview": {
+    "id": "dpl_jDYPsDtGnR1BNLd7fbu4nCr7nWPZ",
+    "host": "cyphernotes-innnhc0e7-muhammadbasheer600-1622.vercel.app",
+    "status": "building",
+    "production_launch": false,
+    "preview_only_launch": true,
+    "requires": "Vercel Authentication and explicit Turnstile hostname allowlist"
+  }
 }
