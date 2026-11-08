@@ -1,0 +1,73 @@
+# CypherNotes
+
+Free educational notes for SMIU students. Next.js 16 App Router, TypeScript,
+Tailwind CSS v4, Supabase PostgreSQL/Auth/private Storage; intended Vercel hosting.
+Visitors do not log in. The original dark/light liquid-glass design is preserved.
+
+## Production status
+
+Milestone 9 is in preparation, **not deployed**. The default production launch
+is closed. Read [PRODUCTION.md](docs/PRODUCTION.md) before deploying this snapshot:
+the staged SQL and Edge changes must be coordinated with real Turnstile keys.
+The prior Milestone 8 backend remains unchanged until that release sequence.
+[OWNER-GUIDE.md](docs/OWNER-GUIDE.md) explains the complete v1 architecture and
+normal maintenance in beginner-friendly language.
+
+## Development
+
+Use Node.js 24 and npm (`.nvmrc` is included). Run `npm ci`, then `npm run dev`.
+The public home and browse pages use Supabase public development configuration. A fresh local `npm ci` safely prepares public development configuration when no
+local environment file exists; `npm run setup` also performs this step. Existing
+configuration is preserved, and CI/Vercel/production setup is skipped. Run
+`npm run dev` and open `/login`; a provisioned staff account is required.
+
+## Checks and documentation
+
+Run `npm run lint`, `npm run typecheck`, `npm run build`, and
+`npm run test:security`, `npm run test:auth`, `npm run test:notes`, `npm run test:browse`, `npm run test:media`, `npm run test:conversion`,
+`npm run typecheck:edge`, and (after build)
+`npm run test:auth:http` and `npm run test:contact`. After build, `npm run test:auth:routes` tests authenticated
+development flows with local upstream fixtures (optional Chromium mode is in
+docs/DIAGNOSTICS.md). Audit production dependencies with
+`npm audit --omit=dev --audit-level=high`.
+
+- [Milestone verification and approval boundary](docs/MILESTONES.md)
+- [Database setup, permissions and security tests](docs/SUPABASE.md)
+- [Hosted development validation and remaining checks](docs/HOSTED-VALIDATION.md)
+- [Staff authentication, configuration and acceptance checks](docs/AUTH.md)
+- [Catalogue and draft-upload foundation](docs/NOTES.md)
+- [Milestone 5 converted pages, publishing, viewer and free-tier review](docs/VIEWER.md)
+- [Milestone 6 public home, browsing, search and acceptance](docs/BROWSE.md)
+- [Milestone 7 full-text search, tags and acceptance](docs/SEARCH.md)
+- [Milestone 8 Contact, privacy, admin inbox and acceptance](docs/CONTACT.md)
+- [Development overlay investigation](docs/DIAGNOSTICS.md)
+
+Do not commit `.env` files, private keys, database passwords or service-role keys.
+Keep `.env.example` empty of secret credentials; only public project values belong there. Build output and dependencies are ignored.
+
+## Read and publish existing notes
+
+Open an uploaded draft in `/staff`, convert its PDF to pages, preview all pages,
+then publish as admin. Visitors use `/notes/<UUID>` without signing in. Originals
+remain private; the reader displays watermarked WebP canvases with 60-second URLs.
+No download/print controls are included. Copying deterrents cannot prevent
+screenshots or network capture. Use Home or `/browse` to find published notes by title, course code, department,
+semester and subject. See docs/BROWSE.md for the acceptance checklist.
+
+
+## Search
+
+Use `/browse` for weighted full-text search across titles, descriptions, tags,
+subjects and course codes. Try `loops`, `"loop patterns"`, or `iteration OR homework`.
+Best match is the default; Recent and Title remain available. Staff edit optional
+comma-separated tags on drafts. Only published notes appear in public results.
+See docs/SEARCH.md for the Milestone 7 acceptance checklist and current limits.
+
+
+## Contact and inbox
+
+Visitors can submit `/contact` without login. Administrators use `/admin/messages`
+from the dashboard to review, mark read/unread and delete messages. About,
+Disclaimer and Privacy links now work. The public contact email is still unset;
+no admin email is used as a public address. No SMTP configuration is required.
+See docs/CONTACT.md for spam limits, privacy details and the acceptance checklist.
