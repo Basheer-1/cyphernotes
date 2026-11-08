@@ -39,7 +39,8 @@ checkpoint, not final deployment acceptance. No v2/v3 feature has been added.
 
 - GitHub: the owner created the empty private `Basheer-1/cyphernotes` repository.
   Private visibility and administrator/push access were verified through GitHub.
-  Source upload is in progress; no automatic public release is configured.
+  Source uploaded and verified at commit `ca108caefc145a94797b908f73b031f43832f1dc`.
+  No automatic public release is configured.
 - Vercel: empty `cyphernotes` project, ID
   `prj_wvB0XnUm1BThDbIBUDYNBjLH3RIQ`, account/team
   `team_dGnuiSHOgZpGDAr9oJ7LAi7z`. Owner confirmed team consent; settings update
@@ -49,6 +50,16 @@ checkpoint, not final deployment acceptance. No v2/v3 feature has been added.
   Development. Nine migrations remain applied there. The tenth local migration
   and updated/new Edge Functions are **not applied/deployed yet**. This preserves
   the accepted Milestone 8 backend while release configuration is incomplete.
+
+### Owner confirmation and deployment access
+
+The owner confirmed Hobby on 8 November 2026. The protected Git-source deployment
+attempt was rejected by Vercel with `incorrect_git_source_info`: the private
+repository cannot be found by Vercel. GitHub access through ChatGPT is separate
+from the Vercel GitHub App installation. The owner must grant that app access to
+`Basheer-1/cyphernotes` in GitHub Settings → Applications → Installed GitHub Apps.
+No deployment was created by this failed request. Do not make the repository
+public, grant all-repository access unnecessarily, or use tokens in chat.
 
 ## Environment map — never paste secrets into chat or Git
 
