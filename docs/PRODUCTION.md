@@ -1,6 +1,6 @@
 # Milestone 9 — production readiness and release gate
 
-**Status: in progress, not deployed, public launch not approved.**
+**Status: protected readiness build deployed; public launch not approved.**
 Milestone 8 passed all 12 owner tests and was approved. This is a preparation
 checkpoint, not final deployment acceptance. No v2/v3 feature has been added.
 
@@ -45,21 +45,27 @@ checkpoint, not final deployment acceptance. No v2/v3 feature has been added.
   `prj_wvB0XnUm1BThDbIBUDYNBjLH3RIQ`, account/team
   `team_dGnuiSHOgZpGDAr9oJ7LAi7z`. Owner confirmed team consent; settings update
   succeeded. Node 24.x and Singapore (`sin1`) are configured. Deployment protection
-  remains enabled (`all_except_custom_domains`), live=false, no deployment/domain.
+  remains enabled (`all_except_custom_domains`). The launch gate remains closed.
 - Existing Supabase project remains `qwfofzydcypusgylukdr`, named CypherNotes
   Development. Nine migrations remain applied there. The tenth local migration
   and updated/new Edge Functions are **not applied/deployed yet**. This preserves
   the accepted Milestone 8 backend while release configuration is incomplete.
 
-### Owner confirmation and deployment access
+### Owner confirmation and protected deployment
 
-The owner confirmed Hobby on 8 November 2026. The protected Git-source deployment
-attempt was rejected by Vercel with `incorrect_git_source_info`: the private
-repository cannot be found by Vercel. GitHub access through ChatGPT is separate
-from the Vercel GitHub App installation. The owner must grant that app access to
-`Basheer-1/cyphernotes` in GitHub Settings → Applications → Installed GitHub Apps.
-No deployment was created by this failed request. Do not make the repository
-public, grant all-repository access unnecessarily, or use tokens in chat.
+The owner and Vercel API confirmed Hobby on 8 November 2026. The Vercel GitHub
+installation for `Basheer-1` is now verified with restricted repository access.
+The initial protected deployment is READY from commit
+`781dfbd33b49f83f596a24eb0133329571010ed1`:
+
+- Deployment: `dpl_3cepLkBD6VMqnejvQda3zZossZKH`
+- URL: https://cyphernotes-cgsz9qvqe-muhammadbasheer600-1622.vercel.app
+- Production alias: https://cyphernotes.vercel.app
+- Additional alias: https://cyphernotes-muhammadbasheer600-1622.vercel.app
+- Node 24, Functions in Singapore, Vercel Authentication protection retained.
+- Public launch remains false. Authenticated deployment fetch returned HTTP 503,
+  `private, no-store`, and `noindex, nofollow`; no site content was served.
+  This is not a public launch or final acceptance.
 
 ## Environment map — never paste secrets into chat or Git
 
@@ -145,7 +151,8 @@ These items must be verified after the final URL is assigned:
    headers, error logs and provider usage. Update docs with actual URLs/versions.
 9. Save final ZIP and final documentation; mark Milestone 9 complete and stop.
 
-The current checkpoint has not reached steps 3–9. No public launch is authorized.
+Step 4 has a gated build; real credentials and coordinated backend rollout remain
+pending. No public launch is authorized.
 
 ## Accessibility, Lighthouse and residual limits
 
