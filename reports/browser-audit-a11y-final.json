@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-08T15:15:29.251Z",
+  "environment": "local production server; real Supabase metadata; Turnstile credentials not yet configured",
+  "results": [
+    {
+      "path": "/",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "path": "/browse",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "path": "/about",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "path": "/contact",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "path": "/disclaimer",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "path": "/privacy",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "path": "/login",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "pageErrors": []
+    },
+    {
+      "path": "/",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "path": "/browse",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "path": "/about",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "path": "/contact",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "path": "/disclaimer",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "path": "/privacy",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "path": "/login",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "pageErrors": []
+    }
+  ]
+}

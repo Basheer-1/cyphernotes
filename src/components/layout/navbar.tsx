@@ -1,0 +1,260 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
+import { siteConfig } from "@/config/site";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+
+const browseLinks = siteConfig.browseLinks;
+
+export function Navbar() {
+  const pathname = usePathname();
+  return <NavbarContent pathname={pathname} />;
+}
+
+/** Preserve the same navigation layout while dynamic URL data streams in. */
+export function NavbarFallback() {
+  return <NavbarContent pathname="" />;
+}
+
+function NavbarContent({ pathname }: { pathname: string }) {
+  const [browseOpen, setBrowseOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const browseButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileButtonRef = useRef<HTMLButtonElement>(null);
+  const mobilePanelRef = useRef<HTMLDivElement>(null);
+
+  const browseActive =
+    pathname.startsWith("/browse") ||
+    pathname.startsWith("/semester") ||
+    pathname.startsWith("/department") ||
+    pathname.startsWith("/subject");
+
+  const navLinkClass = (active: boolean) =>
+    `flex min-h-11 items-center rounded-lg px-3
+     text-sm font-medium transition-colors
+     hover:text-accent ${active ? "text-accent" : "text-foreground"}`;
+
+  /*
+   * Close the desktop dropdown when clicking outside.
+   * Close both panels when Escape is pressed.
+   */
+  useEffect(() => {
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target as Node;
+
+      if (!dropdownRef.current?.contains(target)) {
+        setBrowseOpen(false);
+      }
+
+      if (
+        !mobilePanelRef.current?.contains(target) &&
+        !mobileButtonRef.current?.contains(target)
+      ) {
+        setMobileOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+
+      if (browseOpen) {
+        setBrowseOpen(false);
+        browseButtonRef.current?.focus();
+      }
+
+      if (mobileOpen) {
+        setMobileOpen(false);
+        mobileButtonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [browseOpen, mobileOpen]);
+
+  return (
+    <header className="glass-navbar sticky top-0 z-50">
+      <nav
+        aria-label="Main navigation"
+        className="
+          mx-auto flex h-18 max-w-7xl
+          items-center justify-between px-4 sm:px-6
+        "
+      >
+        {/* Brand wordmark */}
+        <Link
+          href="/"
+          className="
+            flex min-h-11 items-center
+            font-heading text-xl font-bold tracking-tight
+          "
+        >
+          Cypher<span className="text-accent">Notes</span>
+        </Link>
+
+        {/* Desktop navigation */}
+        <div className="hidden items-center gap-4 md:flex">
+          <Link
+            href="/"
+            aria-current={pathname === "/" ? "page" : undefined}
+            className={navLinkClass(pathname === "/")}
+          >
+            Home
+          </Link>
+
+          <div
+            ref={dropdownRef}
+            className="relative"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                setBrowseOpen(false);
+              }
+            }}
+          >
+            <button
+              ref={browseButtonRef}
+              type="button"
+              aria-expanded={browseOpen}
+              aria-controls="desktop-browse-links"
+              onClick={() => setBrowseOpen(!browseOpen)}
+              className={navLinkClass(browseActive)}
+            >
+              Browse
+              <span aria-hidden="true" className="ml-2">
+                {browseOpen ? "⌃" : "⌄"}
+              </span>
+            </button>
+
+            {browseOpen && (
+              <div
+                id="desktop-browse-links"
+                className="
+                  absolute left-0 top-full mt-2 w-52
+                  rounded-xl border border-line
+                  bg-surface-solid p-2 shadow-xl
+                "
+              >
+                {browseLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setBrowseOpen(false)}
+                    className="
+                      flex min-h-11 items-center rounded-lg
+                      px-3 text-sm text-foreground
+                      hover:bg-surface hover:text-accent
+                    "
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {siteConfig.navigation
+            .filter((link) => link.href !== "/")
+            .map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={pathname === link.href ? "page" : undefined}
+                className={navLinkClass(pathname === link.href)}
+              >
+                {link.label}
+              </Link>
+            ))}
+        </div>
+
+        {/* Actions */}
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+
+          {/* Mobile navigation toggle */}
+          <button
+            ref={mobileButtonRef}
+            type="button"
+            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+            aria-controls="mobile-navigation"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="
+              flex h-11 w-11 items-center justify-center
+              rounded-xl border border-line
+              text-foreground md:hidden
+            "
+          >
+            <span aria-hidden="true" className="text-2xl">
+              {mobileOpen ? "×" : "☰"}
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile navigation disclosure panel */}
+      {mobileOpen && (
+        <div
+          id="mobile-navigation"
+          ref={mobilePanelRef}
+          className="
+            border-t border-line bg-surface-solid
+            px-4 py-3 md:hidden
+          "
+        >
+          <div className="mx-auto flex max-w-7xl flex-col">
+            <Link
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              className={navLinkClass(pathname === "/")}
+            >
+              Home
+            </Link>
+
+            <p className="px-3 pt-4 pb-2 text-xs font-semibold uppercase tracking-wider text-muted">
+              Browse
+            </p>
+
+            {browseLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className="
+                  flex min-h-11 items-center rounded-lg
+                  px-6 text-sm text-foreground
+                  hover:text-accent
+                "
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            {siteConfig.navigation
+              .filter((link) => link.href !== "/")
+              .map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={navLinkClass(pathname === link.href)}
+                >
+                  {link.label}
+                </Link>
+              ))}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

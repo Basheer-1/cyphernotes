@@ -1,0 +1,64 @@
+import { createClient } from "@supabase/supabase-js";
+import { readContact } from "../_shared/contact-validation.ts";
+import { readBody } from "../_shared/body.ts";
+import { verifyTurnstile } from "./policy.ts";
+const headers = {
+  "Content-Type": "application/json",
+  "Cache-Control": "private, no-store",
+  "X-Content-Type-Options": "nosniff",
+};
+const reply = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers });
+Deno.serve(async (req: Request) => {
+  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
+  try {
+    const body = JSON.parse(await readBody(req, 24576));
+    if (body.website) return reply({ result: "sent" });
+    const form = new FormData();
+    for (const key of ["name", "email", "topic", "message"])
+      if (typeof body[key] === "string") form.set(key, body[key]);
+    const input = readContact(form);
+    if (
+      !input ||
+      !Number.isInteger(body.elapsedMs) ||
+      body.elapsedMs < 3000 ||
+      body.elapsedMs > 86400000
+    )
+      return reply({ error: "Invalid request" }, 400);
+    const secret = Deno.env.get("TURNSTILE_SECRET_KEY") ?? "";
+    const hosts = (Deno.env.get("TURNSTILE_ALLOWED_HOSTNAMES") ?? "")
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    if (!secret || !hosts.length)
+      return reply({ error: "Contact unavailable" }, 503);
+    if (!(await verifyTurnstile(body.token, secret, hosts)))
+      return reply({ error: "Verification failed" }, 403);
+    const db = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { auth: { persistSession: false, autoRefreshToken: false } },
+    );
+    const { data, error } = await db.rpc("send_contact_message", {
+      p_name: input.name,
+      p_email: input.email,
+      p_topic: input.topic,
+      p_message: input.message,
+      p_website: "",
+      p_elapsed_ms: body.elapsedMs,
+    });
+    return error
+      ? reply({ error: "Contact unavailable" }, 503)
+      : reply({ result: data });
+  } catch (error) {
+    return reply(
+      {
+        error:
+          error instanceof Error && error.message === "body_limit"
+            ? "Request too large"
+            : "Invalid request",
+      },
+      error instanceof Error && error.message === "body_limit" ? 413 : 400,
+    );
+  }
+});

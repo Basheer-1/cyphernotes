@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+/*
+ * CYPHERNOTES DESIGN SYSTEM
+ *
+ * All important colors are defined as CSS variables.
+ * The .light class on <html> activates light mode.
+ *
+ * Tailwind CSS v4 maps the semantic variables
+ * below to utility classes using @theme inline.
+ */
+
+/* Default: dark theme */
+:root {
+  color-scheme: dark;
+
+  --background: #0b0d10;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-solid: #17191e;
+  --border: rgba(255, 255, 255, 0.1);
+  --foreground: #e6e8eb;
+  --muted: #8b93a0;
+  --accent: #8b7cff;
+  --accent-fill: #6551d1;
+  --highlight: #67e8f9;
+
+  --radius-card: 16px;
+}
+
+/* Light theme overrides */
+html.light {
+  color-scheme: light;
+
+  --background: #f4f5f7;
+  --surface: rgba(255, 255, 255, 0.7);
+  --surface-solid: #ffffff;
+  --border: rgba(0, 0, 0, 0.08);
+  --foreground: #14161a;
+  --muted: #5b6370;
+  --accent: #5b4bdb;
+  --accent-fill: #5b4bdb;
+  --highlight: #0891b2;
+}
+
+/*
+ * Expose our CSS variables as Tailwind utilities.
+ * Examples:
+ * bg-background, text-foreground, border-line,
+ * text-accent, font-heading.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
+  --color-line: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-highlight: var(--highlight);
+
+  --font-body: var(--font-inter);
+  --font-heading: var(--font-space-grotesk);
+}
+
+/* Global foundation */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-space-grotesk), sans-serif;
+}
+
+/* Accessible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+/*
+ * Subtle static background glows.
+ * No animation and no backdrop blur.
+ */
+.site-background {
+  background:
+    radial-gradient(
+      ellipse at 15% 10%,
+      rgba(139, 124, 255, 0.08),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 85% 75%,
+      rgba(103, 232, 249, 0.04),
+      transparent 40%
+    ),
+    var(--background);
+}
+
+html.light .site-background {
+  background:
+    radial-gradient(
+      ellipse at 15% 10%,
+      rgba(91, 75, 219, 0.05),
+      transparent 45%
+    ),
+    var(--background);
+}
+
+/* Navbar: one blurred surface */
+.glass-navbar {
+  background: var(--surface-solid);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Hero or isolated glass panels */
+.glass-panel {
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+/*
+ * Blur only when the browser supports it.
+ * Avoid applying blur to long text and PDF pages.
+ */
+@supports (backdrop-filter: blur(14px)) {
+  .glass-navbar,
+  .glass-panel {
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+}
+
+/* User accessibility preferences */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-navbar,
+  .glass-panel {
+    background: var(--surface-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Viewer images are drawn onto canvases; there are no browser PDF controls. */
+.secure-viewer {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.viewer-page canvas {
+  pointer-events: none;
+}
+@media print {
+  body:has(.secure-viewer) {
+    display: none !important;
+  }
+}

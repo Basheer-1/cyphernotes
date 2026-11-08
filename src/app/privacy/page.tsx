@@ -1,0 +1,89 @@
+import Link from "next/link";
+import { ContentPage } from "@/components/content/content-page";
+export const metadata = {
+  title: "Privacy",
+  description:
+    "How CypherNotes uses contact messages, staff account information and essential browser storage.",
+};
+export default function PrivacyPage() {
+  return (
+    <ContentPage
+      title="Privacy notice"
+      intro="You can browse and read published notes without creating an account. This notice explains the information used by the current CypherNotes service."
+    >
+      <section>
+        <h2 className="text-xl font-semibold">Contact messages</h2>
+        <p className="mt-3 text-muted">
+          The contact form collects your name, email, selected topic and message
+          so the team can review and respond to your request. Messages are
+          stored in Supabase and are available to authorized administrators, not
+          visitors or ordinary contributors. Sending a message does not
+          subscribe you to marketing.
+        </p>
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">Staff accounts and notes</h2>
+        <p className="mt-3 text-muted">
+          Approved administrators and contributors use email-based login
+          accounts. Account identifiers and staff roles support access control
+          and note ownership. Original PDFs and drafts are private. Published
+          titles, descriptions, tags and course details are public; the reader
+          receives short-lived access to page images.
+        </p>
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">
+          Essential storage and service requests
+        </h2>
+        <p className="mt-3 text-muted">
+          Staff login uses session cookies. Your browser stores a theme
+          preference when you choose light or dark mode. The application does
+          not add advertising trackers or analytics. Hosting and database
+          providers may process technical request logs as part of operating the
+          service.
+        </p>
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">Spam prevention</h2>
+        <p className="mt-3 text-muted">
+          The form uses Cloudflare Turnstile verification, validation, a hidden
+          bot field, a timing check and sending limits. Sending-limit counters
+          include a hash of the normalized sender email and a site-wide count. A
+          hash is not a guarantee of anonymity. The application does not store a
+          visitor IP address for these counters.
+        </p>
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">Cloudflare verification</h2>
+        <p className="mt-3 text-muted">
+          The contact form loads Cloudflare Turnstile to check for automated
+          submissions. Cloudflare processes browser and technical signals for
+          that verification. See{" "}
+          <a
+            className="text-accent"
+            href="https://www.cloudflare.com/turnstile-privacy-policy/"
+          >
+            Cloudflare’s Turnstile privacy information
+          </a>
+          .
+        </p>
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">Retention and deletion</h2>
+        <p className="mt-3 text-muted">
+          Messages are retained while the team handles requests and can be
+          permanently deleted by an administrator. There is no automatic
+          message-expiry schedule in the current version. Rate-limit counters
+          are cleaned up during later submissions. To request access, correction
+          or deletion of your contact or staff-account information, select
+          “Privacy or deletion request” on the{" "}
+          <Link href="/contact" className="text-accent">
+            contact form
+          </Link>
+          . The team may need to verify the request before acting. Provider logs
+          and backups follow the provider’s own retention rules.
+        </p>
+      </section>
+    </ContentPage>
+  );
+}

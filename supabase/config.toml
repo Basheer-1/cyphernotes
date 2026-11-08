@@ -1,0 +1,9 @@
+project_id = "cyphernotes"
+
+# These functions perform their own authorization: staff Auth/published-note
+# checks in note-media, and server-side Turnstile checks in contact-intake.
+[functions.note-media]
+verify_jwt = false
+
+[functions.contact-intake]
+verify_jwt = false

@@ -1,0 +1,58 @@
+{
+  "name": "cyphernotes",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test:security": "node scripts/test-database.mjs",
+    "test:auth": "node --import tsx --test tests/auth.test.mjs",
+    "test:auth:http": "node scripts/test-auth-http.mjs",
+    "test:notes": "node --import tsx --test tests/notes.test.mjs",
+    "setup": "node scripts/setup-env.mjs",
+    "postinstall": "node scripts/setup-env.mjs && node scripts/sync-pdf-assets.mjs",
+    "prebuild": "node scripts/sync-pdf-assets.mjs",
+    "predev": "node scripts/sync-pdf-assets.mjs",
+    "test:media": "node --import tsx --test tests/media.test.mjs",
+    "typecheck:edge": "tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --lib es2022,dom supabase/functions/note-media/index.ts supabase/functions/note-media/runtime-check.d.ts supabase/functions/contact-intake/index.ts supabase/functions/contact-intake/runtime-check.d.ts",
+    "test:conversion": "node --import tsx --test tests/conversion.test.mjs",
+    "test:browse": "node --import tsx --test tests/browse.test.mjs",
+    "test:auth:routes": "node scripts/test-auth-routes.mjs",
+    "test:contact": "node --import tsx --test tests/contact.test.mjs",
+    "test:production": "node --import tsx --test tests/production.test.mjs",
+    "audit:secrets": "node scripts/audit-secrets.mjs",
+    "test:launch": "node scripts/test-launch-gate.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.0",
+    "next": "16.4.5",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.15",
+    "@tailwindcss/turbopack": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.5",
+    "tailwindcss": "^4",
+    "tsx": "4.23.15",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.5"
+    }
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

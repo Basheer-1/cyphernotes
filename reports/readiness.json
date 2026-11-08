@@ -1,0 +1,21 @@
+{
+  "status": "pre-deployment checkpoint, not launched",
+  "milestone8": "owner approved all 12 manual tests",
+  "application_dependency_advisories": 0,
+  "hosted_rls": "8 application tables enabled",
+  "hosted_private_buckets": [
+    "notes",
+    "note-pages"
+  ],
+  "hosted_originals": "public access denied",
+  "hosted_signed_page": "60-second TTL, successful WebP fetch, actual expiry confirmed",
+  "production_migration": "20261108144201_production_security staged only",
+  "hosted_migrations_applied": 9,
+  "local_migrations_tested": 10,
+  "turnstile": "code and mocked verifier/widget tests; live credentials/hostname acceptance pending",
+  "viewer_limiter": "persistent SQL budgets tested locally; Edge/migration not deployed",
+  "launch_gate": "closed by default; local HTTP tests passed",
+  "github": "connection verified; private CypherNotes repository not yet available",
+  "vercel": "empty project created; no deployment; project settings blocked on team consent",
+  "production_acceptance": "pending real configuration, protected target tests and explicit public launch approval"
+}

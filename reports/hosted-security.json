@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-08T15:06:43.011Z",
+  "results": [
+    {
+      "table": "staff_members",
+      "anonymous": "denied or empty"
+    },
+    {
+      "table": "note_files",
+      "anonymous": "denied or empty"
+    },
+    {
+      "table": "note_renders",
+      "anonymous": "denied or empty"
+    },
+    {
+      "table": "note_pages",
+      "anonymous": "denied or empty"
+    },
+    {
+      "table": "contact_messages",
+      "anonymous": "denied or empty"
+    },
+    {
+      "original": "public access denied"
+    },
+    {
+      "signedPage": "WebP fetch passed; real URL expired",
+      "ttlSeconds": 60,
+      "expiredStatus": 400
+    }
+  ]
+}

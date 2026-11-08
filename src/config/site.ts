@@ -1,0 +1,44 @@
+/**
+ * Central configuration for CypherNotes.
+ *
+ * Navigation is defined here so that we can
+ * reuse its links in multiple components.
+ */
+
+export const siteConfig = {
+  name: "CypherNotes",
+
+  description: "Free educational notes for SMIU students.",
+
+  affiliation: "independent",
+
+  contactEmail: null as string | null,
+
+  navigation: [
+    { label: "Home", href: "/" },
+    { label: "About", href: "/about" },
+    { label: "Contact", href: "/contact" },
+  ],
+
+  browseLinks: [
+    {
+      label: "By Semester",
+      href: "/browse/semester",
+    },
+    {
+      label: "By Department",
+      href: "/browse/department",
+    },
+    {
+      label: "By Subject",
+      href: "/browse/subject",
+    },
+  ],
+
+  footerLinks: [
+    { label: "About", href: "/about" },
+    { label: "Contact", href: "/contact" },
+    { label: "Disclaimer", href: "/disclaimer" },
+    { label: "Privacy", href: "/privacy" },
+  ],
+} as const;
