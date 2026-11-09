@@ -1,5 +1,7 @@
 # Student self-registration — verification report
 
+Current external acceptance and release blockers are tracked in [HOSTED-ACCEPTANCE-REPORT.md](HOSTED-ACCEPTANCE-REPORT.md). This earlier local/fixture report keeps its original execution scope; do not treat its historical external gaps as the latest hosted status.
+
 Date: 9 November 2026. Scope: existing `feature/student-email-otp` branch; local Next production/development servers, synthetic Auth/mail/REST fixtures and isolated PGlite. No real directory import, external email, production migration, production Auth change or deployment was performed.
 
 ## Passed

@@ -16,6 +16,10 @@ The existing HttpOnly sessions, private educational routes/RLS, authenticated me
 
 ## Handoff
 
+- [Current hosted acceptance report](HOSTED-ACCEPTANCE-REPORT.md) — passed evidence and release-blocking prerequisites.
+
+- [Production checklist](PRODUCTION-CHECKLIST.md) and [rollback plan](ROLLBACK.md) — prepared only; no production authorization.
+
 - [Hosted staging acceptance](STAGING-ACCEPTANCE.md) — protected deployment, native SQL checks and remaining private configuration.
 
 - [Staging setup](STAGING-SETUP.md) — isolated project and applied schema verification.

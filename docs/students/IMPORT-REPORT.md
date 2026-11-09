@@ -18,3 +18,14 @@ Headers:student_id,field_code,student_name. Leading zeroes/string identity and a
 
 Command: `python3 scripts/import-students.py PRIVATE_CSV_PATH --exclude-row 1889`.
 The actual file path and roster contents are intentionally not committed. Revalidate the exact private file immediately before an approved import. Exclusion row numbers are file-specific; do not apply this exclusion to a different export without checking it privately.
+
+## Production preparation revalidation — no import
+
+Revalidated the same private source on 9 November 2026. Prepared metadata-only RPC payload serialized and read back successfully: 4,944 unique records, zero supplied registered/verified emails, no auth_user_id/status/verification timestamp inputs. Student IDs remain strings; field codes are retained. Original source unchanged. Private payload directory/file modes: 0700/0600. Preparation made no network requests. The reusable copy is a private user artifact, never a Git asset or staging fixture.
+
+- Source SHA-256: `5f62da9d7fe58185de63dea1d77e1cc85c9eed63aadab815e2c841d2ca1732b6`
+- Prepared RPC payload SHA-256: `cbf4106b25adbb4ba53e33cab6d087f4bada309a0ebe1606bdc3a8e9ba82b703`
+- Payload size: 678,291 bytes.
+- Imported real records: 0.
+
+Revalidate/check the exact hash privately immediately before any separately approved import; do not apply row exclusion 1889 to a different export automatically. Existing verified email/Auth/status associations are immutable through the metadata importer. Production destination/migrations/import remain approval-gated; see PRODUCTION-CHECKLIST.md and ROLLBACK.md. Do not use the payload as a SQL fixture or upload it to Brevo as marketing contacts.

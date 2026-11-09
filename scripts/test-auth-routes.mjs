@@ -632,6 +632,11 @@ try {
     console.log(
       "PASS login/logout, contributor admin denial and peer ownership denial",
     );
+    // The student gate deliberately replaced anonymous homepage browsing.
+    // Re-establish a reader session before checking educational card layouts.
+    await visit("/");
+    await page.waitForURL(origin + "/verify");
+    await login("admin");
     await visit("/");
     const card = page.locator("article").first();
     assert.equal(
@@ -642,7 +647,20 @@ try {
       (await card.innerText()).match(/Computer Science/g)?.length,
       1,
     );
+    for (const width of [320, 375, 768]) {
+      await page.setViewportSize({ width, height: 812 });
+      for (const path of ["/", "/verify", "/recover", "/contact"]) {
+        await visit(path);
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          `${path} overflow at ${width}px`,
+        );
+      }
+    }
     await page.setViewportSize({ width: 375, height: 812 });
+    await visit("/");
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
