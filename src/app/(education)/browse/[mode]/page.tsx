@@ -1,3 +1,4 @@
+import { requireReader } from "@/lib/students/access";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +9,7 @@ import {
 } from "@/components/browse/note-cards";
 export const metadata = { title: "Explore courses" };
 async function Directory({ params }: { params: Promise<{ mode: string }> }) {
+  await requireReader();
   const { mode } = await params;
   if (!["semester", "department", "subject"].includes(mode)) notFound();
   if (mode === "semester")

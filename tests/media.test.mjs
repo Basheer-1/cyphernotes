@@ -11,7 +11,15 @@ test("viewer allows published notes but keeps drafts owner/admin only", () => {
   assert.equal(canRead(draft, { id: "peer", role: "contributor" }), false);
   assert.equal(canRead(draft, { id: "owner", role: "contributor" }), true);
   assert.equal(canRead(draft, { id: "admin", role: "admin" }), true);
-  assert.equal(canRead({ ...draft, status: "published" }, null), true);
+  assert.equal(canRead({ ...draft, status: "published" }, null), false);
+  assert.equal(
+    canRead(
+      { ...draft, status: "published" },
+      { id: "student", role: "student" },
+    ),
+    true,
+  );
+  assert.equal(canRead(draft, { id: "owner", role: "student" }), false);
   assert.equal(TTL, 60);
 });
 test("WebP verification rejects nonimages and huge dimensions", () => {

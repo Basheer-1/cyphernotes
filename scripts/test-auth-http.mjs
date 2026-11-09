@@ -75,52 +75,44 @@ try {
     }
   }
   for (const [path, marker] of [
-    ["/", "Latest notes"],
     ["/about", "About CypherNotes"],
     ["/contact", "Contact the team"],
-    ["/disclaimer", "Disclaimer"],
     ["/privacy", "Privacy notice"],
-    ["/browse", "Filter published notes"],
-    ["/browse/semester", "Semester 8"],
-    ["/browse/department", "Browse by department"],
-    ["/browse/subject", "Browse by subject"],
-    ["/browse?q=cyphernotes-no-match-3f18ab", "No matching notes yet"],
-    ["/browse?q=the%20and", "No matching notes yet"],
-    ["/browse?q=%25%25%25", "No matching notes yet"],
-    ["/browse?semester=9", "Choose a semester from 1 to 8."],
-    ["/browse?q=a&q=b", "Each filter must have one value."],
-    ["/browse?page=9999", "No matching notes yet"],
+    ["/disclaimer", "Disclaimer"],
+    ["/verify", "Student ID"],
   ]) {
-    const response = await fetch("http://127.0.0.1:3190" + path);
-    const body = await response.text();
-    assert.equal(response.status, 200);
-    assert.ok(body.includes(marker), `Missing ${marker} on ${path}`);
-    assert.ok(
-      !body.includes("temporarily unavailable"),
-      `Backend unavailable on ${path}`,
-    );
-    assert.ok(
-      !body.includes("storage/v1/object/sign") && !body.includes("sb_secret_"),
-      "Browse exposed signed media or credentials",
-    );
-    console.log(`PASS public ${path}`);
+    const r = await fetch("http://127.0.0.1:3190" + path);
+    const body = await r.text();
+    assert.equal(r.status, 200);
+    assert.ok(body.includes(marker));
+    console.log(`PASS public support ${path}`);
   }
-  const invalidDirectory = await fetch("http://127.0.0.1:3190/browse/unknown");
-  const invalidBody = await invalidDirectory.text();
-  assert.ok(
-    invalidDirectory.status === 404 ||
-      invalidBody.includes("NEXT_HTTP_ERROR_FALLBACK;404"),
-  );
-  const literal = await fetch(
-    "http://127.0.0.1:3190/browse?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E",
-  );
-  const literalBody = await literal.text();
-  assert.ok(
-    !literalBody.includes("<script>alert(1)</script>"),
-    "Search HTML injection",
-  );
-  assert.ok(literalBody.includes("No matching notes yet"));
-  console.log("PASS unknown directory and escaped literal search");
+  for (const cookie of [
+    "",
+    "sb-qwfofzydcypusgylukdr-auth-token=base64-eyJ1c2VyIjp7InJvbGUiOiJhZG1pbiJ9fQ==",
+  ]) {
+    for (const path of [
+      "/",
+      "/browse",
+      "/browse/semester",
+      "/browse/subject",
+      "/browse/department",
+      "/browse/unknown",
+      "/browse?q=programming",
+      "/browse?semester=9",
+      "/notes/40000000-0000-4000-8000-000000000001",
+    ]) {
+      const r = await fetch("http://127.0.0.1:3190" + path, {
+        redirect: "manual",
+        headers: { cookie },
+      });
+      const html = await r.text();
+      assert.equal(r.headers.get("location"), "/verify");
+      assert.equal(r.headers.get("cache-control"), "private, no-store");
+      assert.ok(!html.includes("Introduction to Programming"));
+      console.log(`PASS educational route denied ${path}`);
+    }
+  }
   const login = await fetch("http://127.0.0.1:3190/login");
   const html = await login.text();
   assert.equal(login.status, 200);
@@ -142,10 +134,10 @@ try {
     "/api/notes/40000000-0000-4000-8000-000000000001/pages/999",
   ]) {
     const result = await fetch("http://127.0.0.1:3190" + path);
-    assert.equal(result.status, 404);
+    assert.equal(result.status, 401);
     assert.equal(result.headers.get("cache-control"), "private, no-store");
   }
-  console.log("PASS viewer rejects malformed IDs and page numbers");
+  console.log("PASS media API denies anonymous access before parsing IDs");
 } finally {
   server.kill("SIGTERM");
 }

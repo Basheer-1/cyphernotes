@@ -10,9 +10,14 @@ export function canRead(
   actor: { id: string; role: string } | null,
 ) {
   return (
-    note.status === "published" ||
+    (note.status === "published" &&
+      Boolean(
+        actor && ["student", "contributor", "admin"].includes(actor.role),
+      )) ||
     Boolean(
-      actor && (actor.role === "admin" || actor.id === note.contributor_id),
+      actor &&
+      (actor.role === "admin" ||
+        (actor.role === "contributor" && actor.id === note.contributor_id)),
     )
   );
 }

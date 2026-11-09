@@ -26,8 +26,8 @@ export default function AboutPage() {
         <p className="mt-3 text-muted">
           Approved contributors upload their own notes. Drafts stay private
           while page images are prepared, and administrators review notes before
-          publishing. Visitors can read published notes online without signing
-          in.
+          publishing. Approved students verify their registered email before
+          reading notes. Staff access is managed separately.
         </p>
       </section>
       <section>

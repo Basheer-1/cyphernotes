@@ -23,7 +23,7 @@ async function scan(dir, bundle = false) {
     const path = dir + "/" + item.name;
     if (item.isDirectory()) await scan(path, bundle);
     else if (
-      /\.(?:tsx?|mjs|cjs|json|md|sql|ya?ml|js)$/.test(path) ||
+      /\.(?:tsx?|mjs|cjs|json|md|sql|ya?ml|js|py)$/.test(path) ||
       item.name === ".env.example"
     ) {
       const text = await readFile(path, "utf8");

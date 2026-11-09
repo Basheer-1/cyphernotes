@@ -1,0 +1,231 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createStudentHandler } from "../supabase/functions/student-auth/handler.ts";
+import {
+  studentId,
+  otpCode,
+  keyedLookup,
+  GENERIC,
+} from "../supabase/functions/student-auth/policy.ts";
+import { resolveReader } from "../src/lib/students/resolve-reader.ts";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+const key = "test-only-broker-key-with-at-least-32-characters";
+const uuid = "a1000000-0000-4000-8000-000000000001";
+const challenge = "b1000000-0000-4000-8000-000000000001";
+function harness({
+  eligible = true,
+  enabled = true,
+  valid = true,
+  complete = true,
+} = {}) {
+  const sent = [],
+    jobs = [],
+    calls = [];
+  let spent = false;
+  const session = {
+    access_token:
+      "x." +
+      Buffer.from(JSON.stringify({ session_id: challenge })).toString(
+        "base64url",
+      ) +
+      ".x",
+    refresh_token: "fixture-only-refresh",
+  };
+  const db = {
+    rpc: async (name, args) => {
+      calls.push({ name, args });
+      if (name === "begin_student_challenge")
+        return {
+          data: {
+            challenge,
+            email: eligible ? "registered@example.com" : null,
+          },
+        };
+      if (name === "attempt_student_challenge")
+        return { data: eligible && !spent ? "registered@example.com" : null };
+      if (name === "complete_student_challenge") {
+        spent = true;
+        return { data: complete };
+      }
+      throw Error("Unexpected RPC");
+    },
+    auth: {
+      signInWithOtp: async (input) => {
+        sent.push(input);
+        return { data: {} };
+      },
+      verifyOtp: async (input) =>
+        input.token === "123456" && valid
+          ? { data: { session, user: { id: uuid } } }
+          : {
+              data: { session: null },
+              error: { message: "Provider private detail" },
+            },
+      getUser: async () => ({
+        data: { user: { id: uuid, email: "registered@example.com" } },
+      }),
+    },
+  };
+  const handler = createStudentHandler({
+    brokerKey: key,
+    enabled,
+    client: () => db,
+    waitUntil: (p) => jobs.push(p),
+  });
+  async function request(body, brokerKey = key) {
+    return handler(
+      new Request("https://fixture.invalid/student-auth", {
+        method: "POST",
+        headers: {
+          "x-student-broker-key": brokerKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+  return { request, sent, jobs, calls };
+}
+test("IDs remain strings with leading zeros; email and OTP are never accepted as an ID", async () => {
+  assert.equal(studentId(" 000123 "), "000123");
+  assert.equal(studentId("ab-12"), "AB-12");
+  for (const bad of [123, "", "email@example.com", "../admin", "x".repeat(33)])
+    assert.equal(studentId(bad), null);
+  for (const bad of ["12345", "abcdef", 123456, "1234567"])
+    assert.equal(otpCode(bad), null);
+  assert.equal((await keyedLookup("000123", key)).length, 64);
+  assert.notEqual(
+    await keyedLookup("000123", key),
+    await keyedLookup("000123", key + "different"),
+  );
+});
+test("send uses registered directory email only and generic unknown-ID response", async () => {
+  for (const eligible of [true, false]) {
+    const h = harness({ eligible });
+    const r = await h.request({
+      op: "send",
+      studentId: "000123",
+      email: "attacker@example.com",
+    });
+    const data = await r.json();
+    assert.equal(r.status, 200);
+    assert.deepEqual(data, { challenge, message: GENERIC });
+    await Promise.all(h.jobs);
+    assert.equal(h.sent.length, eligible ? 1 : 0);
+    if (eligible)
+      assert.deepEqual(h.sent[0], {
+        email: "registered@example.com",
+        options: { shouldCreateUser: false },
+      });
+    assert.ok(!JSON.stringify(data).includes("@"));
+  }
+});
+test("OTP provider success grants the matching identity; replay and incorrect code fail generically", async () => {
+  const h = harness();
+  const wrong = await h.request({ op: "verify", challenge, code: "000000" });
+  assert.equal(wrong.status, 400);
+  const right = await h.request({ op: "verify", challenge, code: "123456" });
+  assert.equal(right.status, 200);
+  assert.ok((await right.json()).session);
+  const replay = await h.request({ op: "verify", challenge, code: "123456" });
+  assert.equal(replay.status, 400);
+  assert.ok(
+    !JSON.stringify(await wrong.json()).includes("Provider private detail"),
+  );
+  assert.equal(
+    h.calls.filter((x) => x.name === "complete_student_challenge").length,
+    1,
+  );
+});
+test("expired provider code, wrong Student ID challenge and denied grant cannot establish a session", async () => {
+  for (const options of [
+    { valid: false },
+    { eligible: false },
+    { complete: false },
+  ]) {
+    const h = harness(options),
+      r = await h.request({ op: "verify", challenge, code: "123456" });
+    assert.equal(r.status, 400);
+    assert.ok(!(await r.json()).session);
+  }
+});
+test("missing operator approval and untrusted Edge callers cannot send", async () => {
+  const h = harness({ enabled: false });
+  assert.equal(
+    (await h.request({ op: "send", studentId: "000123" })).status,
+    503,
+  );
+  assert.equal(h.sent.length, 0);
+  assert.equal(
+    (await harness().request({ op: "send", studentId: "000123" }, "wrong"))
+      .status,
+    401,
+  );
+});
+test("reader trusts current membership or scoped directory RPC, never editable metadata", async () => {
+  for (const role of [null, "admin", "contributor"]) {
+    const db = {
+      auth: {
+        getUser: async () => ({
+          data: {
+            user: {
+              id: uuid,
+              user_metadata: { role: "admin", name: "Forged" },
+            },
+          },
+        }),
+      },
+      from: () => ({
+        select() {
+          return this;
+        },
+        eq() {
+          return this;
+        },
+        maybeSingle: async () => ({ data: role ? { role } : null }),
+      }),
+      rpc: async () => ({ data: "Directory Student" }),
+    };
+    const reader = await resolveReader(db);
+    assert.equal(reader.role, role ?? "student");
+    assert.equal(reader.name, role ? null : "Directory Student");
+    if (!role) {
+      db.rpc = async () => ({ data: null });
+      assert.equal(await resolveReader(db), null);
+    }
+  }
+});
+test("CSV validates locally, preserves zeros and rejects duplicate IDs/emails without printing records", () => {
+  const dir = mkdtempSync(tmpdir() + "/cn-students-"),
+    file = dir + "/fixture.csv";
+  try {
+    for (const [contents, valid] of [
+      [
+        "student_id,student_name,registered_email\n00001,Example Student,student@example.com\n",
+        true,
+      ],
+      ["student_id,student_name\n00001,Example Student\n", true],
+      [
+        "student_id,student_name\n00001,Example Student\n00001,Other Student\n",
+        false,
+      ],
+      [
+        "student_id,student_name,registered_email\n00001,Example Student,same@example.com\n00002,Other Student,same@example.com\n",
+        false,
+      ],
+      ["student_id,student_name\n00001,\n", false],
+    ]) {
+      writeFileSync(file, contents);
+      const r = spawnSync("python3", ["scripts/import-students.py", file], {
+        encoding: "utf8",
+      });
+      assert.equal(r.status === 0, valid);
+      assert.ok(!(r.stdout + r.stderr).includes("student@example.com"));
+      assert.ok(!(r.stdout + r.stderr).includes("Example Student"));
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

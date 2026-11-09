@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   return (
     <ContentPage
       title="Privacy notice"
-      intro="You can browse and read published notes without creating an account. This notice explains the information used by the current CypherNotes service."
+      intro="Educational notes require an approved student verification session or staff account. Support and privacy information remain publicly accessible."
     >
       <section>
         <h2 className="text-xl font-semibold">Contact messages</h2>
@@ -22,13 +22,28 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
+        <h2 className="text-xl font-semibold">Student verification</h2>
+        <p className="mt-3 text-muted">
+          The protected approved directory contains Student IDs, names and
+          independently authorized registered emails, with optional course
+          information. We use it to send a one-time code and greet the verified
+          student. The directory is not publicly searchable. Student IDs alone
+          do not prove identity, and visitors cannot attach an arbitrary email.
+          Verification records and revocable session grants protect access;
+          signing out all devices revokes reader grants. Email and hosting
+          providers process the necessary delivery and technical data. Contact
+          the team for enrollment, correction or deletion requests.
+        </p>
+      </section>
+      <section>
         <h2 className="text-xl font-semibold">Staff accounts and notes</h2>
         <p className="mt-3 text-muted">
           Approved administrators and contributors use email-based login
           accounts. Account identifiers and staff roles support access control
           and note ownership. Original PDFs and drafts are private. Published
-          titles, descriptions, tags and course details are public; the reader
-          receives short-lived access to page images.
+          titles, descriptions, tags and course details are restricted to
+          authorized readers; the reader receives short-lived access to page
+          images.
         </p>
       </section>
       <section>
@@ -36,11 +51,11 @@ export default function PrivacyPage() {
           Essential storage and service requests
         </h2>
         <p className="mt-3 text-muted">
-          Staff login uses session cookies. Your browser stores a theme
-          preference when you choose light or dark mode. The application does
-          not add advertising trackers or analytics. Hosting and database
-          providers may process technical request logs as part of operating the
-          service.
+          Student verification and staff login use HttpOnly session cookies.
+          Your browser stores a theme preference when you choose light or dark
+          mode. The application does not add advertising trackers or analytics.
+          Hosting and database providers may process technical request logs as
+          part of operating the service.
         </p>
       </section>
       <section>

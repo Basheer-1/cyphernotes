@@ -7,3 +7,7 @@ verify_jwt = false
 
 [functions.contact-intake]
 verify_jwt = false
+
+# Trusted Next broker key is checked independently; OTP remains disabled by default.
+[functions.student-auth]
+verify_jwt = false

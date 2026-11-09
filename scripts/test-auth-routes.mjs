@@ -14,6 +14,7 @@ const ids = {
   admin: "10000000-0000-4000-8000-000000000001",
   contributor: "10000000-0000-4000-8000-000000000002",
   peer: "10000000-0000-4000-8000-000000000003",
+  student: "10000000-0000-4000-8000-000000000004",
 };
 const noteId = "40000000-0000-4000-8000-000000000001";
 const subject = {
@@ -59,6 +60,11 @@ const searches = [];
 const contactMessages = [];
 let rejectFirstContact = true;
 let logouts = 0;
+let studentGrant = false,
+  studentEligible = false,
+  studentOtpSpent = false;
+const studentChallenge = "b1000000-0000-4000-8000-000000000001";
+const brokerKey = "fixture-only-student-broker-key-minimum-32";
 function session(role) {
   const exp = Math.floor(Date.now() / 1000) + 3600;
   const token = [
@@ -68,7 +74,7 @@ function session(role) {
     Buffer.from(
       JSON.stringify({ sub: ids[role], exp, role: "authenticated" }),
     ).toString("base64url"),
-    "fixture-signature",
+    Buffer.from("fixture-signature").toString("base64url"),
   ].join(".");
   sessions.set(token, role);
   return {
@@ -100,6 +106,41 @@ const fixture = createServer(async (req, res) => {
         ? (data[0] ?? null)
         : data,
     );
+  }
+  if (url.pathname === "/functions/v1/student-auth") {
+    if (req.headers["x-student-broker-key"] !== brokerKey) return json({}, 401);
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    const input = JSON.parse(body);
+    if (input.op === "send") {
+      studentEligible = input.studentId === "00001";
+      studentOtpSpent = false;
+      return json({
+        challenge: studentChallenge,
+        message: "Check your registered email if your details are eligible.",
+      });
+    }
+    if (
+      input.op === "verify" &&
+      input.challenge === studentChallenge &&
+      input.code === "123456" &&
+      studentEligible &&
+      !studentOtpSpent
+    ) {
+      studentGrant = true;
+      studentOtpSpent = true;
+      return json({ session: session("student") });
+    }
+    return json(
+      { error: "Unable to verify. Check your code or request a new one." },
+      400,
+    );
+  }
+  if (url.pathname === "/rest/v1/rpc/student_reader_profile")
+    return json(role === "student" && studentGrant ? "Example Student" : null);
+  if (url.pathname === "/rest/v1/rpc/revoke_student_sessions") {
+    studentGrant = false;
+    return json(null);
   }
   if (url.pathname === "/auth/v1/token") {
     let body = "";
@@ -163,7 +204,9 @@ const fixture = createServer(async (req, res) => {
   }
   if (url.pathname === "/rest/v1/staff_members")
     return rows(
-      role ? [{ role: role === "admin" ? "admin" : "contributor" }] : [],
+      role && role !== "student"
+        ? [{ role: role === "admin" ? "admin" : "contributor" }]
+        : [],
     );
   if (url.pathname === "/rest/v1/departments") return rows([department]);
   if (url.pathname === "/rest/v1/subjects") return rows([subject]);
@@ -292,6 +335,8 @@ const child = spawn(
       NEXT_FONT_GOOGLE_MOCKED_RESPONSES: mockPath,
       NEXT_PUBLIC_SUPABASE_URL: api,
       TURNSTILE_SITE_KEY: "fixture-public-site-key",
+      STUDENT_OTP_ENABLED: "true",
+      STUDENT_BROKER_KEY: brokerKey,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
         "sb_publishable_isolated_test_fixture",
     },
@@ -803,6 +848,80 @@ async function checkHttp() {
     );
   }
   await signOut();
+  // Real progressive Server Actions and HttpOnly SSR cookies; Auth/mail/RPC are isolated fixtures.
+  const verification = await request("/verify");
+  const sendBody = fields(verification.html);
+  sendBody.set("student_id", "00001");
+  const sent = await request("/verify", { method: "POST", body: sendBody });
+  assert.ok(
+    sent.html.includes(
+      "Check your registered email if your details are eligible.",
+    ),
+  );
+  assert.ok(
+    sent.response.headers
+      .getSetCookie()
+      .some(
+        (c) =>
+          c.includes("cn-student-challenge") &&
+          /HttpOnly/i.test(c) &&
+          /SameSite=strict/i.test(c),
+      ),
+  );
+  const otpForm = (sent.html.match(/<form[^>]*>[\s\S]*?<\/form>/g) ?? []).find(
+    (f) => f.includes('name="code"'),
+  );
+  assert.ok(otpForm, "OTP entry did not appear after send");
+  const wrong = fields(otpForm);
+  wrong.set("code", "000000");
+  const failed = await request("/verify", { method: "POST", body: wrong });
+  assert.ok(failed.html.includes("Unable to verify"));
+  // Verify retry persistence with a fresh page using the private challenge cookie.
+  const retryPage = await request("/verify");
+  const retryForm = (
+    retryPage.html.match(/<form[^>]*>[\s\S]*?<\/form>/g) ?? []
+  ).find((f) => f.includes('name="code"'));
+  assert.ok(retryForm, "Failure hid OTP retry form");
+  const correct = fields(retryForm);
+  correct.set("code", "123456");
+  const verified = await request("/verify", { method: "POST", body: correct });
+  const verificationRedirect =
+    verified.response.headers.get("location") ??
+    verified.response.headers.get("x-action-redirect")?.split(";")[0];
+  assert.equal(verificationRedirect, "/", "OTP did not establish session");
+  assert.ok(
+    !verified.html.includes("fixture-refresh-student"),
+    "Session token in action body",
+  );
+
+  assert.ok(
+    verified.response.headers
+      .getSetCookie()
+      .some((c) => c.includes("auth-token") && /HttpOnly/i.test(c)),
+  );
+  for (let visit = 0; visit < 2; visit++) {
+    const home = await request("/");
+    assert.equal(home.response.status, 200);
+    assert.ok(home.html.includes("Assalamu Alaikum, Example Student!"));
+  }
+  const studentHome = await request("/");
+  const logoutForm = (
+    studentHome.html.match(/<form[^>]*>[\s\S]*?<\/form>/g) ?? []
+  ).find((f) => f.includes("Sign out") && !f.includes("all devices"));
+  assert.ok(logoutForm);
+  const signedOut = await request("/", {
+    method: "POST",
+    body: fields(logoutForm),
+  });
+  assert.equal(signedOut.response.headers.get("location"), "/verify");
+  assert.equal(studentGrant, false);
+  assert.equal(
+    (await request("/")).response.headers.get("location"),
+    "/verify",
+  );
+  console.log(
+    "PASS Student ID send, wrong OTP retry, verified session cookies, directory greeting, repeated visit and revocation/logout (isolated Auth/mail/RPC)",
+  );
   assert.ok(logouts >= 3);
   assert.ok(
     !/blocking-prerender-current-time|unstable value `Date.now\(\)`|Blocking Route|outside of <Suspense>/i.test(

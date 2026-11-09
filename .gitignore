@@ -47,3 +47,13 @@ next-env.d.ts
 
 # Regenerated from pinned pdfjs-dist by postinstall/prebuild
 /public/pdfjs/
+
+# Student directory and import data: never commit personal records.
+/student-data/
+*student_names*.csv
+*student_ids*.csv
+
+# Only the deliberately synthetic enrollment template is versioned.
+*.csv
+!templates/students-template.csv
+__pycache__/

@@ -4,6 +4,15 @@ Free educational notes for SMIU students. Next.js 16 App Router, TypeScript,
 Tailwind CSS v4, Supabase PostgreSQL/Auth/private Storage; intended Vercel hosting.
 Visitors do not log in. The original dark/light liquid-glass design is preserved.
 
+## Student verification feature branch — not deployed
+
+This branch prepares approved Student ID + registered-email OTP access. Production
+is unchanged; do not merge, apply its migration or enable email before owner
+approval. Start with [Student handoff](docs/students/README.md) and
+[Test report](docs/students/TEST-REPORT.md). The supplied roster has no registered
+emails and has one invalid-name row, so activation is blocked. No student personal
+data is stored in this repository. Earlier public-beta records below are historical.
+
 ## Current update
 
 Public beta is live. Lecturer names, contributor public credits and an original decorative SMIU-inspired SVG background are documented in [Note credits](docs/NOTE-CREDITS.md). Older prelaunch records below are historical.

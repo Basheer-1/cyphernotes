@@ -1,7 +1,6 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
+import { requireReader } from "@/lib/students/access";
 import { connection } from "next/server";
-import { getSupabaseConfig } from "@/lib/supabase/config";
 import type { Department, Subject } from "@/lib/catalogue/data";
 import type { Filters } from "./filters";
 export type PublishedNote = {
@@ -20,32 +19,13 @@ export type PublishedNote = {
   lecturer_names: string[];
   contributor_name: string;
 };
-// Always anonymous, including when a staff member visits. Never attach session cookies.
-function publicClient() {
-  const config = getSupabaseConfig();
-  if (!config)
-    throw new Error(
-      "Notes are temporarily unavailable. Please try again later.",
-    );
-  return createClient(config.url, config.key, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-    },
-    global: {
-      fetch: (input, init) =>
-        fetch(input, {
-          ...init,
-          cache: "no-store",
-          signal: AbortSignal.timeout(30000),
-        }),
-    },
-  });
+// Educational reads always carry the verified request session. Never shared-cache.
+async function readerClient() {
+  return (await requireReader()).db;
 }
 export async function getPublicCatalogue() {
   await connection();
-  const client = publicClient();
+  const client = await readerClient();
   const [departments, subjects] = await Promise.all([
     client
       .from("departments")
@@ -71,7 +51,9 @@ export async function getPublicCatalogue() {
 }
 export async function getPublishedNotes(filters: Filters, size = 12) {
   await connection();
-  const { data, error } = await publicClient().rpc("browse_published_notes", {
+  const { data, error } = await (
+    await readerClient()
+  ).rpc("browse_published_notes", {
     p_query: filters.q,
     p_department: filters.department || null,
     p_subject: filters.subject || null,
@@ -92,6 +74,7 @@ export async function publicResult<T>(
   load: () => Promise<T>,
 ): Promise<T | null> {
   await connection();
+  await requireReader();
   try {
     return await load();
   } catch {
@@ -99,10 +82,12 @@ export async function publicResult<T>(
   }
 }
 
-/** Public-only query: session cookies never accompany published credit reads. */
+/** Published metadata remains reader-authorized at both request and RLS layers. */
 export async function getPublishedAttribution(id: string) {
   await connection();
-  const { data, error } = await publicClient()
+  const { data, error } = await (
+    await readerClient()
+  )
     .from("notes")
     .select("contributor_name,subjects!inner(lecturer_names)")
     .eq("id", id)

@@ -17,14 +17,16 @@
     "prebuild": "node scripts/sync-pdf-assets.mjs",
     "predev": "node scripts/sync-pdf-assets.mjs",
     "test:media": "node --import tsx --test tests/media.test.mjs",
-    "typecheck:edge": "tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --lib es2022,dom supabase/functions/note-media/index.ts supabase/functions/note-media/runtime-check.d.ts supabase/functions/contact-intake/index.ts supabase/functions/contact-intake/runtime-check.d.ts",
+    "typecheck:edge": "tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --lib es2022,dom supabase/functions/note-media/index.ts supabase/functions/note-media/runtime-check.d.ts supabase/functions/contact-intake/index.ts supabase/functions/contact-intake/runtime-check.d.ts supabase/functions/student-auth/index.ts supabase/functions/student-auth/runtime-check.d.ts",
     "test:conversion": "node --import tsx --test tests/conversion.test.mjs",
     "test:browse": "node --import tsx --test tests/browse.test.mjs",
     "test:auth:routes": "node scripts/test-auth-routes.mjs",
     "test:contact": "node --import tsx --test tests/contact.test.mjs",
     "test:production": "node --import tsx --test tests/production.test.mjs",
     "audit:secrets": "node scripts/audit-secrets.mjs",
-    "test:launch": "node scripts/test-launch-gate.mjs"
+    "test:launch": "node scripts/test-launch-gate.mjs",
+    "test:students": "node --import tsx --test tests/students.test.mjs",
+    "test:students:db": "node scripts/test-student-database.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

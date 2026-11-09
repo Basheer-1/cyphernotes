@@ -17,11 +17,20 @@ export async function proxy(request: NextRequest) {
       },
     });
   }
-  if (!/^\/(login|staff|admin|api\/staff)(\/|$)/.test(request.nextUrl.pathname))
+  const path = request.nextUrl.pathname;
+  const education =
+    path === "/" || /^\/(browse|notes|api\/notes)(\/|$)/.test(path);
+  if (
+    !education &&
+    !/^\/(verify|login|staff|admin|api\/staff)(\/|$)/.test(path)
+  )
     return NextResponse.next();
   let response = NextResponse.next({ request });
   const config = getSupabaseConfig();
-  if (!config) return response;
+  if (!config)
+    return education
+      ? NextResponse.redirect(new URL("/verify", request.url))
+      : response;
   const supabase = createServerClient(config.url, config.key, {
     cookieOptions: {
       httpOnly: true,
@@ -44,7 +53,38 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (education) {
+    let allowed = false;
+    if (!error && user) {
+      const { data: staff } = await supabase
+        .from("staff_members")
+        .select("role")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      allowed = staff?.role === "admin" || staff?.role === "contributor";
+      if (!allowed) {
+        const { data: name, error: profileError } = await supabase.rpc(
+          "student_reader_profile",
+        );
+        allowed = !profileError && typeof name === "string" && Boolean(name);
+      }
+    }
+    if (!allowed) {
+      const denied = path.startsWith("/api/")
+        ? NextResponse.json({ error: "Verification required" }, { status: 401 })
+        : NextResponse.redirect(new URL("/verify", request.url));
+      // Preserve rotated cookies even on denial so revoked/expired sessions settle.
+      for (const cookie of response.cookies.getAll())
+        denied.cookies.set(cookie);
+      denied.headers.set("Cache-Control", "private, no-store");
+      denied.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return denied;
+    }
+  }
   // Authenticated responses must never enter a shared cache.
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");

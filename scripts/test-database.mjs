@@ -1,3 +1,4 @@
+// Historical pre-student-policy regression baseline. Run test:students:db for the final access model.
 // Isolated PostgreSQL smoke test. Auth/Storage schemas are minimal fixtures;
 // this does not replace tests against the real Supabase services.
 import { PGlite } from "@electric-sql/pglite";
@@ -22,7 +23,7 @@ grant select,insert,update,delete on storage.objects to anon,authenticated;
 const migrations = (
   await readdir(new URL("../supabase/migrations/", import.meta.url))
 )
-  .filter((name) => name.endsWith(".sql"))
+  .filter((name) => name.endsWith(".sql") && !name.endsWith("_student_access.sql"))
   .sort()
   .map((name) => "migrations/" + name);
 for (const file of [

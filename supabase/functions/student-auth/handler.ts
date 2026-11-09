@@ -1,0 +1,142 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { readBody } from "../_shared/body.ts";
+import {
+  studentId,
+  otpCode,
+  keyedLookup,
+  sameSecret,
+  GENERIC,
+  FAILURE,
+} from "./policy.ts";
+export type BrokerDependencies = {
+  brokerKey: string;
+  enabled: boolean;
+  client: () => SupabaseClient;
+  waitUntil: (promise: Promise<unknown>) => void;
+  onDeliveryFailure?: (status: number) => void;
+};
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+export function createStudentHandler(deps: BrokerDependencies) {
+  return async (req: Request) => {
+    if (req.method !== "POST")
+      return reply({ error: "Method not allowed" }, 405);
+    const broker = deps.brokerKey;
+    if (
+      broker.length < 32 ||
+      !(await sameSecret(req.headers.get("x-student-broker-key") ?? "", broker))
+    )
+      return reply({ error: "Unauthorized" }, 401);
+    // Explicit independent gates: never send from an IDs/names-only roster.
+    if (!deps.enabled)
+      return reply(
+        {
+          error:
+            "Student verification is awaiting secure enrollment and email configuration.",
+        },
+        503,
+      );
+    try {
+      const input = JSON.parse(await readBody(req, 2048));
+      const db = deps.client();
+      if (input.op === "send") {
+        const id = studentId(input.studentId);
+        if (!id)
+          return reply({ challenge: crypto.randomUUID(), message: GENERIC });
+        const lookup = await keyedLookup(id, broker);
+        const { data, error } = await db.rpc("begin_student_challenge", {
+          p_student_id: id,
+          p_lookup_key: lookup,
+        });
+        if (error || !data)
+          return reply(
+            { error: "Verification is temporarily unavailable." },
+            503,
+          );
+        // Send off the response path: provider timing/errors must not disclose eligibility.
+        if (data.email)
+          deps.waitUntil(
+            (async () => {
+              const { error: deliveryError } = await deps
+                .client()
+                .auth.signInWithOtp({
+                  email: data.email,
+                  options: { shouldCreateUser: false },
+                });
+              if (deliveryError)
+                deps.onDeliveryFailure?.(
+                  typeof deliveryError.status === "number"
+                    ? deliveryError.status
+                    : 0,
+                );
+              // Do not log provider responses (can contain email/PII).
+            })().catch(() => deps.onDeliveryFailure?.(0)),
+          );
+        return reply({ challenge: data.challenge, message: GENERIC });
+      }
+      if (
+        input.op !== "verify" ||
+        !/^[0-9a-f-]{36}$/i.test(input.challenge ?? "")
+      )
+        return reply({ error: FAILURE }, 400);
+      // Even malformed guesses consume the same durable attempt budget.
+      const { data: email, error } = await db.rpc("attempt_student_challenge", {
+        p_challenge: input.challenge,
+      });
+      const code = otpCode(input.code);
+      if (error || !email || !code) return reply({ error: FAILURE }, 400);
+      const { data, error: verifyError } = await deps
+        .client()
+        .auth.verifyOtp({ email, token: code, type: "email" });
+      if (verifyError || !data.session || !data.user)
+        return reply({ error: FAILURE }, 400);
+      const {
+        data: { user },
+        error: userError,
+      } = await db.auth.getUser(data.session.access_token);
+      if (
+        userError ||
+        user?.id !== data.user.id ||
+        user?.email?.toLowerCase() !== email
+      )
+        return reply({ error: FAILURE }, 400);
+      // Only parse a token returned by verified Auth, never a caller-supplied JWT.
+      const payload = JSON.parse(
+        atob(
+          data.session.access_token
+            .split(".")[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/"),
+        ),
+      );
+      if (typeof payload.session_id !== "string")
+        return reply({ error: FAILURE }, 400);
+      const { data: completed, error: completeError } = await db.rpc(
+        "complete_student_challenge",
+        {
+          p_challenge: input.challenge,
+          p_user_id: user.id,
+          p_session_id: payload.session_id,
+        },
+      );
+      if (completeError || completed !== true)
+        return reply({ error: FAILURE }, 400);
+      // Trusted Next server only. It writes HttpOnly SSR cookies, never client props.
+      return reply({
+        session: {
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        },
+      });
+    } catch {
+      return reply({ error: FAILURE }, 400);
+    }
+  };
+}

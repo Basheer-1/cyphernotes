@@ -11,7 +11,7 @@ import {
 } from "./policy.ts";
 
 // The only privileged client lives inside Supabase's server environment.
-// Anonymous callers can obtain page URLs for published notes only, never original PDFs.
+// Every read requires a live student grant or current staff membership; originals never go to readers.
 const url = Deno.env.get("SUPABASE_URL")!;
 const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const db = createClient(url, key, {
@@ -48,16 +48,6 @@ Deno.serve(async (req: Request) => {
       ].includes(op)
     )
       return reply({ error: "Invalid request" }, 400);
-    if (op === "manifest" || op === "page") {
-      const { data: allowed, error: limitError } = await db.rpc(
-        "consume_viewer_budget",
-        { p_note_id: id, p_operation: op },
-      );
-      if (limitError)
-        return reply({ error: "Reader temporarily unavailable" }, 503);
-      if (!allowed)
-        return reply({ error: "Reader request limit reached" }, 429);
-    }
     let actor: { id: string; role: string } | null = null;
     const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
     if (token) {
@@ -72,7 +62,29 @@ Deno.serve(async (req: Request) => {
           .maybeSingle();
         if (member && ["admin", "contributor"].includes(member.role))
           actor = { id: user.id, role: member.role };
+        else {
+          const scoped = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+            global: { headers: { Authorization: `Bearer ${token}` } },
+            auth: { persistSession: false, autoRefreshToken: false },
+          });
+          const { data: name, error } = await scoped.rpc(
+            "student_reader_profile",
+          );
+          if (!error && typeof name === "string" && name)
+            actor = { id: user.id, role: "student" };
+        }
       }
+    }
+    if (!actor) return reply({ error: "Verification required" }, 401);
+    if (op === "manifest" || op === "page") {
+      const { data: allowed, error: limitError } = await db.rpc(
+        "consume_viewer_budget",
+        { p_note_id: id, p_operation: op },
+      );
+      if (limitError)
+        return reply({ error: "Reader temporarily unavailable" }, 503);
+      if (!allowed)
+        return reply({ error: "Reader request limit reached" }, 429);
     }
     const { data: note } = await db
       .from("notes")
@@ -120,7 +132,11 @@ Deno.serve(async (req: Request) => {
         : reply({ url: data.signedUrl, expiresIn: TTL });
     }
     // Every mutation verifies the real user and current database role inside this function.
-    if (!actor || (actor.role !== "admin" && actor.id !== note.contributor_id))
+    if (
+      !actor ||
+      !["admin", "contributor"].includes(actor.role) ||
+      (actor.role !== "admin" && actor.id !== note.contributor_id)
+    )
       return reply({ error: "Staff access required" }, 403);
     if (op === "unpublish") {
       if (actor.role !== "admin")
