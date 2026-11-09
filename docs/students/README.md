@@ -16,6 +16,8 @@ The existing HttpOnly sessions, private educational routes/RLS, authenticated me
 
 ## Handoff
 
+- [Activation checkpoint](ACTIVATION-STATUS.md) — current setup blockers and safe next steps.
+
 - [Import report](IMPORT-REPORT.md) — 4,944 valid rows after explicitly excluding CSV row1889; no real data committed.
 - [CSV tools](ENROLLMENT.md) — private dry-run/import and repeatable upsert, no email pre-binding.
 - [Architecture/security](SECURITY.md).
