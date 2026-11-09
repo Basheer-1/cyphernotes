@@ -23,7 +23,7 @@ Before production application, record aggregate content hashes excluding the der
 ## Validation
 
 - ESLint, application TypeScript and Edge TypeScript checks: passed.
-- Production build with Cache Components enabled: passed (repeat final build after formatting underway).
+- Production build with Cache Components enabled: passed, including the final formatted source.
 - Notes, browse, authentication, student flow, Contact, media and production protection unit suites: passed.
 - Historical database regression suite and final student/migration SQL suite: passed.
 - Real Next.js HTTP/Server Action harness: passed staff/admin/contributor guards, ownership, student OTP/session/logout and blocking-route checks with isolated upstream fixtures. This is not a real email delivery test.
@@ -39,3 +39,28 @@ For independent review, verify collapsed email behavior, successful returning/fi
 ## Rollback
 
 Promote the preceding production deployment if the frontend regresses. The old seven-argument browse RPC and existing columns remain compatible; leave the additive migration installed. Do not drop the assignment column because staff may have entered new data. Do not revert to older anonymous note policies or disable the student gate. Resolve database issues with a reviewed forward migration. The owner retains the prior database/Storage backup; this update does not claim a new full backup or restore rehearsal. Identity, roster and file deletion is never part of rollback.
+
+
+## Production release result
+
+- Live site: https://cyphernotes.vercel.app (anonymous homepage redirects to `/verify`).
+- Application commit: `60f3779465078a7d106bcc8a3d1eec9a658b0ed3`.
+- Promoted deployment: `dpl_GTph9WeLWe2v8jfYyQVarTuuNSje`, built with production environment settings and READY before promotion.
+- The same tested build was promoted; no rebuild or environment-key changes were involved. Preview/unique deployment Vercel Authentication remains enabled (`all_except_custom_domains`).
+- Both staging and production migrations completed successfully. Production aggregate hashes before/after match for notes (excluding derived index/new default column), subjects, approved students, verified identities, staff memberships, Storage records and Contact messages. Auth user count remained five; private bucket flags remained true. Current baseline at migration: 4,944 approved students, 3 student identities, 2 staff memberships, 7 notes, 138 Storage objects and 0 Contact messages. These are the observed current values, not counts copied from an older report.
+- Hosted SQL assertions confirmed the own-profile result matches the current approved student binding without returning personal data to reports. Staff browse returned 7 published notes and 5 lecturer options; anonymous profile, lecturer directory and new browse execution were denied.
+- Hosted Chrome verified the deployed public initial screen, registration email expansion/collapse and isolated Recovery. The same candidate build's Privacy card was visually inspected as isolated, scrollable and light, without navigation/footer/building art.
+- Production dependency audit (`npm audit --omit=dev`) reported zero vulnerabilities. All available automated checks listed above completed successfully. PDF.js conversion fixture also passed.
+
+### Verification limits and advisory review
+
+There is no claim of a new real OTP delivery, authenticated student profile pointer/keyboard interaction, mobile-device audit, lecturer editor browser submission or full hosted PDF workflow in this UI-only update. The unchanged OTP/media controls retain isolated regression coverage; current-request profile access was verified in production SQL and rendering/logout in the real Next.js HTTP harness. Local Chromium crashed before browser tests could run; physical mobile and Lighthouse remain unverified for this release.
+
+Supabase advisories contain intentional default-deny private tables (INFO), guarded authenticated SECURITY DEFINER routines (WARN; new profile is current-user-only), and existing leaked-password protection disabled (WARN). No paid-plan upgrade was enabled. Review references: https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy ; https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable ; https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection . No new critical/high security issue was identified by the performed checks; this is not an independent penetration-test certification.
+
+
+The final live HTTP/API smoke completed all 13 checks successfully. See `reports/final-ui-hosted.json` for exact statuses. It performs negative access/CAPTCHA checks only and creates no contact message or student account.
+
+### Hosted HTTP interpretation
+
+Authenticated routes use Next.js streamed redirects: `/admin` or `/staff` can return HTTP 200 containing the framework's redirect to `/login` after the loading shell streams. This does not grant access. The live check validates the redirect target and absence of private dashboard data, rather than treating every streamed 200 as an authorization failure.

@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-09T18:49:19.651Z",
+  "commit": "60f3779465078a7d106bcc8a3d1eec9a658b0ed3",
+  "results": [
+    {
+      "path": "/",
+      "status": 307,
+      "result": "authentication required"
+    },
+    {
+      "path": "/browse/lecturer",
+      "status": 307,
+      "result": "authentication required"
+    },
+    {
+      "path": "/browse",
+      "status": 307,
+      "result": "authentication required"
+    },
+    {
+      "path": "/api/notes/40000000-0000-4000-8000-000000000001/pages/1",
+      "status": 401,
+      "result": "authentication required"
+    },
+    {
+      "path": "/admin",
+      "status": 200,
+      "result": "authentication required"
+    },
+    {
+      "path": "/staff",
+      "status": 200,
+      "result": "authentication required"
+    },
+    {
+      "rpc": "current_student_profile",
+      "status": 401,
+      "result": "anonymous denied"
+    },
+    {
+      "rpc": "reader_lecturers",
+      "status": 401,
+      "result": "anonymous denied"
+    },
+    {
+      "table": "notes",
+      "result": "anonymous denied or empty"
+    },
+    {
+      "table": "departments",
+      "result": "anonymous denied or empty"
+    },
+    {
+      "table": "subjects",
+      "result": "anonymous denied or empty"
+    },
+    {
+      "contact": "invalid CAPTCHA denied",
+      "status": 403
+    },
+    {
+      "uniqueDeployment": "protected",
+      "status": 302
+    }
+  ]
+}
