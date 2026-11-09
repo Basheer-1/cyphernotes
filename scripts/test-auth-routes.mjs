@@ -528,7 +528,6 @@ try {
         .count(),
       1,
     );
-    await page.getByLabel(/^Lecturer names/).fill("Dr. One; Dr. Two");
     await page.getByLabel(/^Contributor credit name/).fill("Fixture author");
     await page.getByLabel(/^Tags/).fill(" Loops, loops, Revision ");
     await page
@@ -536,7 +535,6 @@ try {
       .click();
     await page.getByText("Draft saved.", { exact: true }).waitFor();
     assert.deepEqual(note.tags, ["loops", "revision"]);
-    assert.deepEqual(note.lecturer_names, ["Dr. One", "Dr. Two"]);
     assert.equal(note.contributor_name, "Fixture author");
     await visit(`/staff/notes/${noteId}`);
     assert.equal(

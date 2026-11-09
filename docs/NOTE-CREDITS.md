@@ -1,6 +1,14 @@
 # Note credits and campus background — 9 November 2026
 
-## Owner instructions
+## Current correction: lecturers belong to subjects
+
+Open **Admin → Manage catalogue → Add subject**, or expand an existing subject and use **Save subject**. Enter lecturer names separated by semicolons. Only administrators can edit this list. Cards and public/staff readers inherit the subject list automatically; the note form now contains only the contributor credit field. Updating a subject updates lecturer display for all its notes without re-uploading files. Contributor credit and campus artwork are unchanged.
+
+Migration `20261109035545_subject_lecturers.sql` adds the validated `subjects.lecturer_names` array under existing catalogue RLS. Any previously entered per-note names are combined into the subject list if there are at most five distinct names. Larger conflicting lists remain untouched in the legacy notes column for manual review; nothing is silently truncated. The legacy note column and RPC parameter remain for backward compatibility/data preservation, but current UI and public browse/viewer reads use only the subject list. No real names are inferred from Auth emails or PDFs. Lecturer names remain display metadata, not full-text search tokens.
+
+The remainder documents the preceding implementation historically; the subject-based correction above supersedes its lecturer editing instructions and data source.
+
+## Previous note-level implementation (historical)
 
 Open Staff workspace → New draft (or an existing draft). Add **Lecturer names**, separated with semicolons: `Dr. Ayesha Khan; Mr. Ali Ahmed`. A course can have several lecturers: these labels belong to each note, not globally to the subject. Enter **Contributor credit name** as the name intended for public display. Save details, upload/convert as usual, and ask an administrator to review and publish. Names appear on all shared cards (Home and Browse) and in the viewer/preview header.
 

@@ -37,11 +37,16 @@ export async function staffManifest(id: string): Promise<Manifest | null> {
   const { data, error } = await db.functions.invoke("note-media", {
     body: { op: "manifest", id },
   });
-  return error || !data
+  const { data: subject, error: subjectError } = await db
+    .from("subjects")
+    .select("lecturer_names")
+    .eq("id", note.subject_id)
+    .maybeSingle();
+  return error || !data || subjectError || !subject
     ? null
     : {
         ...data,
-        lecturer_names: note.lecturer_names,
+        lecturer_names: subject.lecturer_names,
         contributor_name: note.contributor_name,
       };
 }

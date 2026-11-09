@@ -8,6 +8,7 @@ export type Subject = {
   semester: number;
   name: string;
   code: string;
+  lecturer_names: string[];
 };
 export async function getCatalogue() {
   const supabase = await createClient();
@@ -19,7 +20,7 @@ export async function getCatalogue() {
       .limit(1000),
     supabase
       .from("subjects")
-      .select("id,department_id,semester,name,code")
+      .select("id,department_id,semester,name,code,lecturer_names")
       .order("semester")
       .order("name")
       .limit(1000),

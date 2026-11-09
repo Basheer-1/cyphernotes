@@ -6,16 +6,10 @@ export function field(form: FormData, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 /** These are public editorial credits, separate from immutable account ownership. */
-export function readAttribution(form: FormData) {
+export function readLecturerNames(form: FormData) {
   const raw = field(form, "lecturer_names");
-  const contributorName = field(form, "contributor_name");
-  if (
-    raw.length > 610 ||
-    contributorName.length > 120 ||
-    /[\x00-\x1f\x7f]/.test(raw + contributorName)
-  )
-    return null;
-  const lecturerNames = [
+  if (raw.length > 610 || /[\x00-\x1f\x7f]/.test(raw)) return null;
+  const names = [
     ...new Set(
       raw
         .split(";")
@@ -23,12 +17,15 @@ export function readAttribution(form: FormData) {
         .filter(Boolean),
     ),
   ];
-  if (
-    lecturerNames.length > 5 ||
-    lecturerNames.some((name) => name.length > 120)
-  )
+  return names.length <= 5 && names.every((name) => name.length <= 120)
+    ? names
+    : null;
+}
+export function readAttribution(form: FormData) {
+  const contributorName = field(form, "contributor_name");
+  if (contributorName.length > 120 || /[\x00-\x1f\x7f]/.test(contributorName))
     return null;
-  return { lecturerNames, contributorName };
+  return { contributorName };
 }
 export function readNote(form: FormData) {
   const attribution = readAttribution(form);
@@ -67,6 +64,8 @@ export function readDepartment(form: FormData) {
     : null;
 }
 export function readSubject(form: FormData) {
+  const lecturerNames = readLecturerNames(form);
+  if (!lecturerNames) return null;
   const name = field(form, "name"),
     code = field(form, "code"),
     departmentId = field(form, "department_id");
@@ -80,7 +79,13 @@ export function readSubject(form: FormData) {
     !UUID.test(departmentId)
   )
     return null;
-  return { name, code, department_id: departmentId, semester: Number(value) };
+  return {
+    name,
+    code,
+    department_id: departmentId,
+    semester: Number(value),
+    lecturer_names: lecturerNames,
+  };
 }
 /** A lightweight format check, not malware scanning or full PDF parsing. */
 export function looksLikePdf(bytes: Uint8Array) {

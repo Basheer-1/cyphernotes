@@ -6,6 +6,7 @@ import {
   readNote,
   readDepartment,
   readSubject,
+  readLecturerNames,
 } from "../src/lib/notes/validation.ts";
 const uuid = "40000000-0000-4000-8000-000000000001";
 function form(data) {
@@ -30,7 +31,6 @@ test("draft metadata rejects invalid subjects and oversized fields", () => {
       subjectId: uuid,
       description: "Notes",
       tags: [],
-      lecturerNames: [],
       contributorName: "",
     },
   );
@@ -101,7 +101,7 @@ test("tags normalize safely and reject oversized or controlled values", () => {
     );
 });
 
-test("public note attribution supports multiple lecturers without exposing account identity", () => {
+test("subject lecturers support multiple names and note credits remain separate", () => {
   const base = { title: "Test", subject_id: uuid };
   const result = readNote(
     form({
@@ -110,14 +110,24 @@ test("public note attribution supports multiple lecturers without exposing accou
       contributor_name: " Student Author ",
     }),
   );
-  assert.deepEqual(result.lecturerNames, ["Dr. A", "Mr. B"]);
+  assert.deepEqual(
+    readLecturerNames(form({ lecturer_names: "Dr. A; Mr. B; Dr. A" })),
+    ["Dr. A", "Mr. B"],
+  );
   assert.equal(result.contributorName, "Student Author");
-  for (const extra of [
-    { lecturer_names: "x".repeat(121) },
-    { lecturer_names: "A;B;C;D;E;F" },
-    { lecturer_names: "Bad\nname" },
-    { contributor_name: "x".repeat(121) },
-    { contributor_name: "Bad\tname" },
-  ])
-    assert.equal(readNote(form({ ...base, ...extra })), null);
+  assert.equal("lecturerNames" in result, false);
+  const subject = readSubject(
+    form({
+      name: "CS",
+      code: "CS1",
+      department_id: uuid,
+      semester: 1,
+      lecturer_names: "Dr. One; Dr. Two",
+    }),
+  );
+  assert.deepEqual(subject.lecturer_names, ["Dr. One", "Dr. Two"]);
+  for (const lecturer_names of ["x".repeat(121), "A;B;C;D;E;F", "Bad\nname"])
+    assert.equal(readLecturerNames(form({ lecturer_names })), null);
+  for (const contributor_name of ["x".repeat(121), "Bad\tname"])
+    assert.equal(readNote(form({ ...base, contributor_name })), null);
 });

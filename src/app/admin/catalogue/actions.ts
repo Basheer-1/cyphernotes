@@ -48,7 +48,8 @@ export async function saveSubject(
     id = field(form, "id");
   if (!input || (id && !UUID.test(id)))
     return {
-      error: "Enter a subject, code, department and semester from 1 to 8.",
+      error:
+        "Check subject, code, lecturer names, department and semester from 1 to 8.",
     };
   const db = await createClient();
   const result = id
@@ -66,6 +67,10 @@ export async function saveSubject(
     };
   revalidatePath("/admin/catalogue");
   revalidatePath("/staff");
+  revalidatePath("/");
+  revalidatePath("/browse");
+  revalidatePath("/notes/[id]", "page");
+  revalidatePath("/staff/notes/[id]/preview", "page");
   return { success: "Subject saved." };
 }
 export async function deleteCatalogueItem(

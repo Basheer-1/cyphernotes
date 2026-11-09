@@ -27,21 +27,6 @@ export function AttributionFields({
   return (
     <>
       <label className="block text-sm font-medium">
-        Lecturer names <span className="text-muted">(optional)</span>
-        <input
-          name="lecturer_names"
-          maxLength={610}
-          defaultValue={note?.lecturer_names?.join("; ")}
-          className={inputClass}
-          aria-describedby="lecturers-help"
-          placeholder="Dr. Ayesha Khan; Mr. Ali Ahmed"
-        />
-      </label>
-      <p id="lecturers-help" className="text-sm text-muted">
-        Names for these notes, not the entire course. Separate multiple names
-        with semicolons; up to 5 names, 120 characters each.
-      </p>
-      <label className="block text-sm font-medium">
         Contributor credit name <span className="text-muted">(optional)</span>
         <input
           name="contributor_name"

@@ -55,7 +55,7 @@ export async function getPublicCatalogue() {
       .limit(1000),
     client
       .from("subjects")
-      .select("id,department_id,semester,name,code")
+      .select("id,department_id,semester,name,code,lecturer_names")
       .order("name")
       .order("id")
       .limit(1000),
@@ -104,11 +104,16 @@ export async function getPublishedAttribution(id: string) {
   await connection();
   const { data, error } = await publicClient()
     .from("notes")
-    .select("lecturer_names,contributor_name")
+    .select("contributor_name,subjects!inner(lecturer_names)")
     .eq("id", id)
     .eq("status", "published")
     .not("active_render_id", "is", null)
     .maybeSingle();
   if (error) throw new Error("Unable to load public credits.");
-  return data;
+  if (!data) return null;
+  const subject = data.subjects as unknown as { lecturer_names: string[] };
+  return {
+    contributor_name: data.contributor_name,
+    lecturer_names: subject.lecturer_names,
+  };
 }

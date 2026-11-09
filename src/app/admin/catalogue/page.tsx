@@ -72,6 +72,24 @@ function SubjectFields({
         />
       </label>
       <label className="block text-sm font-medium">
+        Lecturer names <span className="text-muted">(optional)</span>
+        <input
+          name="lecturer_names"
+          maxLength={610}
+          defaultValue={subject?.lecturer_names?.join("; ")}
+          className={inputClass}
+          aria-describedby={`lecturers-help-${subject?.id ?? "new"}`}
+          placeholder="Dr. Ayesha Khan; Mr. Ali Ahmed"
+        />
+      </label>
+      <p
+        id={`lecturers-help-${subject?.id ?? "new"}`}
+        className="text-sm text-muted"
+      >
+        Names for this subject, shown on its notes. Separate multiple names with
+        semicolons; up to 5 names, 120 characters each.
+      </p>
+      <label className="block text-sm font-medium">
         Department
         <select
           name="department_id"

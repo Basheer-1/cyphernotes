@@ -36,10 +36,11 @@ insert into public.note_renders(id,note_id,created_by,page_count,original_sha256
  select '94000000-0000-4000-8000-000000000001',id,contributor_id,1,repeat('a',64),'ready',100 from public.notes where title='Credit draft';
 insert into public.note_pages(render_id,note_id,page_number,object_path,width,height,size_bytes)
  select id,note_id,1,note_id::text||'/'||id::text||'/1.webp',100,100,100 from public.note_renders where id='94000000-0000-4000-8000-000000000001';
+update public.subjects set lecturer_names=array['Subject Lecturer One','Subject Lecturer Two'];
 update public.notes set status='published',active_render_id='94000000-0000-4000-8000-000000000001' where title='Credit draft';
 set local role anon;
 do $$ begin
- assert (select lecturer_names from public.browse_published_notes() where title='Credit draft')=array['Lecturer One','Lecturer Two'],'Published lecturers missing';
+ assert (select lecturer_names from public.browse_published_notes() where title='Credit draft')=array['Subject Lecturer One','Subject Lecturer Two'],'Subject lecturers missing';
  assert (select contributor_name from public.browse_published_notes() where title='Credit draft')='Public Student','Public credit missing';
  assert not exists(select 1 from public.browse_published_notes() n where to_jsonb(n) ? 'contributor_id'),'Auth ID exposed in browse';
 end $$;
@@ -49,10 +50,14 @@ set local role authenticated;
 do $$ begin
  update public.notes set contributor_name='Unreviewed' where title='Credit draft';
  assert not found,'Contributor edited published credit';
+ update public.subjects set lecturer_names=array['Forged subject name'];
+ assert not found,'Contributor edited subject lecturers';
 end $$;
 reset role;
 select set_config('request.jwt.claim.sub','91000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
 update public.notes set contributor_name='Corrected credit' where title='Credit draft';
 do $$ begin assert (select contributor_name from public.notes where title='Credit draft')='Corrected credit','Admin correction failed'; end $$;
+update public.subjects set lecturer_names=array['Updated catalogue lecturer'];
+do $$ begin assert (select lecturer_names from public.browse_published_notes() where title='Credit draft')=array['Updated catalogue lecturer'],'Subject correction not inherited'; end $$;
 rollback;
