@@ -16,6 +16,8 @@ The existing HttpOnly sessions, private educational routes/RLS, authenticated me
 
 ## Handoff
 
+- [Hosted staging acceptance](STAGING-ACCEPTANCE.md) — protected deployment, native SQL checks and remaining private configuration.
+
 - [Staging setup](STAGING-SETUP.md) — isolated project and applied schema verification.
 
 - [Activation checkpoint](ACTIVATION-STATUS.md) — current setup blockers and safe next steps.
