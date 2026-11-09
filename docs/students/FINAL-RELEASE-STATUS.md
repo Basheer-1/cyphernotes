@@ -1,3 +1,5 @@
+> Latest production execution: [PRODUCTION-ACTIVATION.md](PRODUCTION-ACTIVATION.md). The preparation-only blockers and zero-import counts below are historical.
+
 # Final student-only release — authorized, not deployed
 
 9 November 2026, Asia/Karachi. The owner explicitly authorized production migration, the validated 4,944-row import, production SMTP/broker setup, feature merge and public deployment, conditional on a recoverable backup and critical security/data-integrity checks. Extended mobile/UI/Lighthouse acceptance is deferred to the owner after launch. This supersedes older approval/status wording; it does not mark unfinished operations complete.

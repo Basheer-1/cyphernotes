@@ -1,15 +1,19 @@
 # CypherNotes
 
 Free educational notes for SMIU students. Next.js 16 App Router, TypeScript,
-Tailwind CSS v4, Supabase PostgreSQL/Auth/private Storage; intended Vercel hosting.
-Visitors do not log in. The original dark/light liquid-glass design is preserved.
+Tailwind CSS v4, Supabase PostgreSQL/Auth/private Storage, hosted on Vercel.
+Educational content requires an approved, email-verified student or staff session.
+The original dark/light liquid-glass design is preserved.
 
-## Student self-registration feature branch — not deployed
+Public beta: https://cyphernotes.vercel.app . **Development Complete — Pending Independent Security Review.**
+See [production activation, tests and remaining review scope](docs/students/PRODUCTION-ACTIVATION.md).
+
+## Student self-registration — deployed
 
 Continues the existing OTP feature with self-supplied email registration, atomic
 claims, returning login and admin dispute/recovery controls. Email verification
 proves mailbox control, not ownership of an unclaimed Student ID; first successful
-claim wins. Production remains unchanged and activation requires owner approval.
+claim wins. Production was activated with explicit owner approval on 9 November 2026.
 Start with [Student handoff](docs/students/README.md),
 [Import report](docs/students/IMPORT-REPORT.md) and
 [Test report](docs/students/TEST-REPORT.md). The supplied roster validates to4,944

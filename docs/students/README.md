@@ -1,6 +1,6 @@
-# Student self-registration — feature branch, not deployed
+# Student self-registration — live public beta
 
-9 November 2026. Continues `feature/student-email-otp` from `ef84c46dcf70ac1aa26f096286972bdc4ecef888`; does not rebuild the earlier access/session system. Production main, Auth, database policies, email settings and deployment remain unchanged. No real roster was imported and no real OTP was sent.
+Production activated 9 November 2026 after owner approval. **4,944 approved students imported.** Public website: https://cyphernotes.vercel.app . See [the final production report](PRODUCTION-ACTIVATION.md) for deployed commit, migrations, evidence, preservation and remaining review scope. Development Complete — Pending Independent Security Review.
 
 ## Identity assurance — explicitly accepted limitation
 
@@ -16,15 +16,17 @@ The existing HttpOnly sessions, private educational routes/RLS, authenticated me
 
 ## Handoff
 
-- [Current hosted acceptance report](HOSTED-ACCEPTANCE-REPORT.md) — passed evidence and release-blocking prerequisites.
+- [Production deployment and test report](PRODUCTION-ACTIVATION.md) — current release status.
 
-- [Production checklist](PRODUCTION-CHECKLIST.md) and [rollback plan](ROLLBACK.md) — prepared only; no production authorization.
+- [Historical hosted acceptance report](HOSTED-ACCEPTANCE-REPORT.md) — earlier staging evidence.
+
+- [Production checklist](PRODUCTION-CHECKLIST.md) and [rollback plan](ROLLBACK.md) — operational history and fail-closed recovery.
 
 - [Hosted staging acceptance](STAGING-ACCEPTANCE.md) — protected deployment, native SQL checks and remaining private configuration.
 
 - [Staging setup](STAGING-SETUP.md) — isolated project and applied schema verification.
 
-- [Activation checkpoint](ACTIVATION-STATUS.md) — current setup blockers and safe next steps.
+- [Activation checkpoint](ACTIVATION-STATUS.md) — historical setup checkpoint.
 
 - [Import report](IMPORT-REPORT.md) — 4,944 valid rows after explicitly excluding CSV row1889; no real data committed.
 - [CSV tools](ENROLLMENT.md) — private dry-run/import and repeatable upsert, no email pre-binding.
