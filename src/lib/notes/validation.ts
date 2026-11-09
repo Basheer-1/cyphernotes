@@ -5,7 +5,34 @@ export function field(form: FormData, key: string) {
   const value = form.get(key);
   return typeof value === "string" ? value.trim() : "";
 }
+/** These are public editorial credits, separate from immutable account ownership. */
+export function readAttribution(form: FormData) {
+  const raw = field(form, "lecturer_names");
+  const contributorName = field(form, "contributor_name");
+  if (
+    raw.length > 610 ||
+    contributorName.length > 120 ||
+    /[\x00-\x1f\x7f]/.test(raw + contributorName)
+  )
+    return null;
+  const lecturerNames = [
+    ...new Set(
+      raw
+        .split(";")
+        .map((name) => name.trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (
+    lecturerNames.length > 5 ||
+    lecturerNames.some((name) => name.length > 120)
+  )
+    return null;
+  return { lecturerNames, contributorName };
+}
 export function readNote(form: FormData) {
+  const attribution = readAttribution(form);
+  if (!attribution) return null;
   const title = field(form, "title");
   const description = field(form, "description");
   const subjectId = field(form, "subject_id");
@@ -27,7 +54,7 @@ export function readNote(form: FormData) {
     !UUID.test(subjectId)
   )
     return null;
-  return { title, description, subjectId, tags };
+  return { title, description, subjectId, tags, ...attribution };
 }
 export function readDepartment(form: FormData) {
   const name = field(form, "name"),

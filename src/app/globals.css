@@ -184,3 +184,39 @@ html.light .site-background {
     display: none !important;
   }
 }
+
+/* Original decorative SVG, no remote image requests, motion or hit targets. */
+.site-background {
+  position: relative;
+  isolation: isolate;
+}
+.site-background::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 5rem 0 0;
+  pointer-events: none;
+  background: url("/images/smiu-campus.svg") center 65% / min(1500px, 140vw)
+    auto no-repeat;
+  opacity: 0.19;
+}
+html.light .site-background::before {
+  opacity: 0.16;
+}
+@media (max-width: 640px) {
+  .site-background::before {
+    background-size: 1000px auto;
+    background-position: 48% 65%;
+    opacity: 0.13;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-background::before {
+    display: none;
+  }
+}
+@media print {
+  .site-background::before {
+    display: none;
+  }
+}

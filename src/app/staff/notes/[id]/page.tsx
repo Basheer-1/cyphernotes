@@ -3,11 +3,16 @@ import Link from "next/link";
 import { getOwnedNote } from "@/lib/notes/data";
 import { getCatalogue } from "@/lib/catalogue/data";
 import { ActionForm } from "@/components/staff/action-form";
-import { NoteFields } from "@/components/staff/fields";
+import { NoteFields, AttributionFields } from "@/components/staff/fields";
 import { PdfConvert } from "@/components/staff/pdf-convert";
 import { manageMedia } from "../media-actions";
 import { PdfUpload } from "@/components/staff/pdf-upload";
-import { updateDraft, removePdf, deleteDraft } from "../actions";
+import {
+  updateDraft,
+  removePdf,
+  deleteDraft,
+  updatePublishedAttribution,
+} from "../actions";
 export const metadata = { title: "Manage note" };
 async function Editor({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,8 +44,19 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
               <input type="hidden" name="id" value={id} />
               <NoteFields {...catalogue} note={note} />
             </ActionForm>
+          ) : staff.role === "admin" ? (
+            <ActionForm
+              action={updatePublishedAttribution}
+              label="Save public credits"
+            >
+              <input type="hidden" name="id" value={id} />
+              <AttributionFields note={note} />
+            </ActionForm>
           ) : (
-            <p className="text-muted">Published notes are read-only here.</p>
+            <p className="text-muted">
+              Published notes are read-only here. Ask an administrator to
+              correct public credits.
+            </p>
           )}
         </div>
       </section>

@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireStaff } from "@/lib/auth/staff";
+import { requireStaff, requireAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { mediaOperation } from "./media-actions";
 import { getOwnedNote } from "@/lib/notes/data";
@@ -9,6 +9,7 @@ import {
   field,
   UUID,
   readNote,
+  readAttribution,
   looksLikePdf,
   MAX_PDF_BYTES,
 } from "@/lib/notes/validation";
@@ -36,6 +37,8 @@ export async function createDraft(
     p_title: input.title,
     p_description: input.description,
     p_tags: input.tags,
+    p_lecturer_names: input.lecturerNames,
+    p_contributor_name: input.contributorName,
   });
   if (error || typeof id !== "string" || !UUID.test(id))
     return {
@@ -60,6 +63,8 @@ export async function updateDraft(
       title: input.title,
       description: input.description,
       tags: input.tags,
+      lecturer_names: input.lecturerNames,
+      contributor_name: input.contributorName,
       subject_id: input.subjectId,
     })
     .eq("id", id)
@@ -176,4 +181,37 @@ export async function deleteDraft(
     };
   refresh(id);
   redirect("/staff");
+}
+
+/** Admins can correct published credits without unpublishing or replacing PDFs. */
+export async function updatePublishedAttribution(
+  _state: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  const id = field(form, "id");
+  const input = readAttribution(form);
+  if (!UUID.test(id) || !input)
+    return { error: "Check the public credit names and their limits." };
+  const db = await createClient();
+  const { data, error } = await db
+    .from("notes")
+    .update({
+      lecturer_names: input.lecturerNames,
+      contributor_name: input.contributorName,
+    })
+    .eq("id", id)
+    .eq("status", "published")
+    .select("id")
+    .maybeSingle();
+  if (error || !data)
+    return { error: "Unable to save credits. Check access and note status." };
+  refresh(id);
+  revalidatePath("/");
+  revalidatePath("/browse");
+  revalidatePath(`/notes/${id}`);
+  return {
+    success:
+      "Public credits saved. Original files and ownership are unchanged.",
+  };
 }

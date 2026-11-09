@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NoteAttribution } from "@/components/content/note-attribution";
 import type { PublishedNote } from "@/lib/browse/data";
 export function NoteCards({
   notes,
@@ -30,6 +31,7 @@ export function NoteCards({
               "Open these notes in the secure online reader."}
           </p>
           <p className="mt-5 text-sm text-muted">{note.subject_name}</p>
+          <NoteAttribution lecturerNames={note.lecturer_names} contributorName={note.contributor_name} />
           {note.tags?.length > 0 && (
             <p className="mt-3 break-words text-xs text-muted">
               Tags: {note.tags.join(" · ")}

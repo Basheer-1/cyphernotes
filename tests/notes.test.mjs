@@ -25,7 +25,14 @@ test("draft metadata rejects invalid subjects and oversized fields", () => {
     readNote(
       form({ title: " Test ", subject_id: uuid, description: " Notes " }),
     ),
-    { title: "Test", subjectId: uuid, description: "Notes", tags: [] },
+    {
+      title: "Test",
+      subjectId: uuid,
+      description: "Notes",
+      tags: [],
+      lecturerNames: [],
+      contributorName: "",
+    },
   );
 });
 test("catalogue validation constrains slugs, semesters, department IDs and codes", () => {
@@ -92,4 +99,25 @@ test("tags normalize safely and reject oversized or controlled values", () => {
       readNote(form({ title: "Test", subject_id: uuid, tags })),
       null,
     );
+});
+
+test("public note attribution supports multiple lecturers without exposing account identity", () => {
+  const base = { title: "Test", subject_id: uuid };
+  const result = readNote(
+    form({
+      ...base,
+      lecturer_names: "Dr. A; Mr. B; Dr. A",
+      contributor_name: " Student Author ",
+    }),
+  );
+  assert.deepEqual(result.lecturerNames, ["Dr. A", "Mr. B"]);
+  assert.equal(result.contributorName, "Student Author");
+  for (const extra of [
+    { lecturer_names: "x".repeat(121) },
+    { lecturer_names: "A;B;C;D;E;F" },
+    { lecturer_names: "Bad\nname" },
+    { contributor_name: "x".repeat(121) },
+    { contributor_name: "Bad\tname" },
+  ])
+    assert.equal(readNote(form({ ...base, ...extra })), null);
 });

@@ -31,6 +31,7 @@ for (const file of [
   "tests/search.sql",
   "tests/contact.sql",
   "tests/production.sql",
+  "tests/attribution.sql",
 ]) {
   try {
     await db.exec(

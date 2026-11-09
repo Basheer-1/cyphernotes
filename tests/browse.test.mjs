@@ -51,6 +51,8 @@ test("note cards link to the reader without prefetching signed media", async () 
           id: "40000000-0000-0000-0000-000000000002",
           title: "<script>unsafe</script>",
           description: "Lecture one",
+          lecturer_names: ["Dr. A", "Mr. <B>"],
+          contributor_name: "Student <Author>",
           subject_code: "CS101",
           subject_name: "Programming",
           semester: 1,
@@ -67,6 +69,12 @@ test("note cards link to the reader without prefetching signed media", async () 
   assert.equal(top, "Computer Science · CS101 · Semester 1");
   assert.equal((html.match(/Computer Science/g) ?? []).length, 1);
   assert.ok(!html.includes("<script>unsafe</script>"));
+  assert.ok(
+    html.includes("Lecturers:") && html.includes("Dr. A · Mr. &lt;B&gt;"),
+  );
+  assert.ok(
+    html.includes("Contributed by:") && html.includes("Student &lt;Author&gt;"),
+  );
   assert.ok(
     !html.includes("<img") &&
       !html.includes("storage/v1") &&

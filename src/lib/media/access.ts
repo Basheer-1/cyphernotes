@@ -7,6 +7,8 @@ export type Manifest = {
   title: string;
   description: string;
   pageCount: number;
+  lecturer_names?: string[];
+  contributor_name?: string;
   pages: { page_number: number; width: number; height: number }[];
 };
 export async function publicMedia(body: {
@@ -31,11 +33,17 @@ export async function publicMedia(body: {
   }
 }
 export async function staffManifest(id: string): Promise<Manifest | null> {
-  const { db } = await getOwnedNote(id);
+  const { db, note } = await getOwnedNote(id);
   const { data, error } = await db.functions.invoke("note-media", {
     body: { op: "manifest", id },
   });
-  return error ? null : data;
+  return error || !data
+    ? null
+    : {
+        ...data,
+        lecturer_names: note.lecturer_names,
+        contributor_name: note.contributor_name,
+      };
 }
 export async function pageResponse(
   id: string,

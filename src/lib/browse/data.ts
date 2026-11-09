@@ -17,6 +17,8 @@ export type PublishedNote = {
   department_name: string;
   total_count: number;
   tags: string[];
+  lecturer_names: string[];
+  contributor_name: string;
 };
 // Always anonymous, including when a staff member visits. Never attach session cookies.
 function publicClient() {
@@ -95,4 +97,18 @@ export async function publicResult<T>(
   } catch {
     return null;
   }
+}
+
+/** Public-only query: session cookies never accompany published credit reads. */
+export async function getPublishedAttribution(id: string) {
+  await connection();
+  const { data, error } = await publicClient()
+    .from("notes")
+    .select("lecturer_names,contributor_name")
+    .eq("id", id)
+    .eq("status", "published")
+    .not("active_render_id", "is", null)
+    .maybeSingle();
+  if (error) throw new Error("Unable to load public credits.");
+  return data;
 }

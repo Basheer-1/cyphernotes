@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { NoteAttribution } from "@/components/content/note-attribution";
 import type { Manifest } from "@/lib/media/access";
 
 function LazyPage({
@@ -160,6 +161,7 @@ export function SecureViewer({
             {manifest.description}
           </p>
         )}
+        <NoteAttribution lecturerNames={manifest.lecturer_names} contributorName={manifest.contributor_name} />
         <p className="mt-4 text-sm text-muted">
           Scroll to read. Pages load as you approach them.
         </p>

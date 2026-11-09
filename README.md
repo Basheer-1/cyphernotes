@@ -4,6 +4,10 @@ Free educational notes for SMIU students. Next.js 16 App Router, TypeScript,
 Tailwind CSS v4, Supabase PostgreSQL/Auth/private Storage; intended Vercel hosting.
 Visitors do not log in. The original dark/light liquid-glass design is preserved.
 
+## Current update
+
+Public beta is live. Lecturer names, contributor public credits and an original decorative SMIU-inspired SVG background are documented in [Note credits](docs/NOTE-CREDITS.md). Older prelaunch records below are historical.
+
 ## Handoff status
 
 **Milestone 9: Development Complete — Pending Independent Security Review.**

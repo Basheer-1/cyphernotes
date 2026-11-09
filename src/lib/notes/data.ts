@@ -10,7 +10,7 @@ export async function getOwnedNote(id: string) {
   const db = await createClient();
   let query = db
     .from("notes")
-    .select("id,title,description,subject_id,contributor_id,status,tags")
+    .select("id,title,description,subject_id,contributor_id,status,tags,lecturer_names,contributor_name")
     .eq("id", id);
   // Published metadata is readable by everyone; explicitly restrict staff editing views.
   if (staff.role !== "admin") query = query.eq("contributor_id", staff.user.id);

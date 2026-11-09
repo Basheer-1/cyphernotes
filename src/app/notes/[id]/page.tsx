@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { getPublishedAttribution } from "@/lib/browse/data";
 import { publicMedia } from "@/lib/media/access";
 import { SecureViewer } from "@/components/viewer/secure-viewer";
 export const metadata = {
@@ -11,7 +12,9 @@ async function Reader({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const manifest = await publicMedia({ op: "manifest", id });
   if (!manifest) notFound();
-  return <SecureViewer id={id} manifest={manifest} />;
+  const attribution = await getPublishedAttribution(id);
+  if (!attribution) notFound();
+  return <SecureViewer id={id} manifest={{ ...manifest, ...attribution }} />;
 }
 export default function NotePage(props: { params: Promise<{ id: string }> }) {
   return (

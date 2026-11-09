@@ -35,6 +35,8 @@ const note = {
   title: "Fixture lecture",
   description: "UI regression fixture",
   tags: [],
+  lecturer_names: [],
+  contributor_name: "",
   status: "draft",
   updated_at: "2026-11-08T00:00:00Z",
 };
@@ -119,7 +121,10 @@ const fixture = createServer(async (req, res) => {
     let body = "";
     for await (const chunk of req) body += chunk;
     const input = JSON.parse(body);
-    if (rejectFirstContact) { rejectFirstContact = false; return json({ error: "Verification failed" }, 403); }
+    if (rejectFirstContact) {
+      rejectFirstContact = false;
+      return json({ error: "Verification failed" }, 403);
+    }
     if (input.elapsedMs < 3000) return json("invalid");
     if (contactMessages.filter((m) => m.email === input.email).length >= 3)
       return json({ result: "rate_limited" });
@@ -172,7 +177,14 @@ const fixture = createServer(async (req, res) => {
       let body = "";
       for await (const chunk of req) body += chunk;
       const input = JSON.parse(body);
-      for (const key of ["title", "description", "subject_id", "tags"])
+      for (const key of [
+        "title",
+        "description",
+        "subject_id",
+        "tags",
+        "lecturer_names",
+        "contributor_name",
+      ])
         if (key in input) note[key] = input[key];
     }
     return rows(!owner || owner === `eq.${note.contributor_id}` ? [note] : []);
@@ -389,12 +401,26 @@ try {
     await page
       .getByRole("button", { name: "Send message", exact: true })
       .click();
-    await page.getByRole("alert").filter({ hasText: "Verification expired or failed" }).waitFor();
-    assert.equal(await page.getByLabel("Name", { exact: true }).inputValue(), "Visitor <script>");
-    assert.equal(await page.getByLabel("Email", { exact: true }).inputValue(), "visitor@example.test");
-    assert.equal(await page.locator('textarea[name="message"]').inputValue(), 'Private contact fixture <script>alert("x")</script>.');
+    await page
+      .getByRole("alert")
+      .filter({ hasText: "Verification expired or failed" })
+      .waitFor();
+    assert.equal(
+      await page.getByLabel("Name", { exact: true }).inputValue(),
+      "Visitor <script>",
+    );
+    assert.equal(
+      await page.getByLabel("Email", { exact: true }).inputValue(),
+      "visitor@example.test",
+    );
+    assert.equal(
+      await page.locator('textarea[name="message"]').inputValue(),
+      'Private contact fixture <script>alert("x")</script>.',
+    );
     assert.equal(contactMessages.length, 0);
-    await page.getByRole("button", { name: "Send message", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Send message", exact: true })
+      .click();
     await page
       .getByText("Your message has been received. Thank you.", { exact: true })
       .waitFor();
@@ -502,12 +528,16 @@ try {
         .count(),
       1,
     );
+    await page.getByLabel(/^Lecturer names/).fill("Dr. One; Dr. Two");
+    await page.getByLabel(/^Contributor credit name/).fill("Fixture author");
     await page.getByLabel(/^Tags/).fill(" Loops, loops, Revision ");
     await page
       .getByRole("button", { name: "Save details", exact: true })
       .click();
     await page.getByText("Draft saved.", { exact: true }).waitFor();
     assert.deepEqual(note.tags, ["loops", "revision"]);
+    assert.deepEqual(note.lecturer_names, ["Dr. One", "Dr. Two"]);
+    assert.equal(note.contributor_name, "Fixture author");
     await visit(`/staff/notes/${noteId}`);
     assert.equal(
       await page.getByLabel(/^Tags/).inputValue(),
