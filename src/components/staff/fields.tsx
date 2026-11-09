@@ -22,10 +22,29 @@ export function SubjectOptions({
 export function AttributionFields({
   note,
 }: {
-  note?: { lecturer_names?: string[]; contributor_name?: string };
+  note?: {
+    assigned_lecturer_names?: string[];
+    lecturer_names?: string[];
+    contributor_name?: string;
+  };
 }) {
   return (
     <>
+      <label className="block text-sm font-medium">
+        Lecturers <span className="text-muted">(optional)</span>
+        <input
+          name="lecturer_names"
+          maxLength={610}
+          defaultValue={note?.assigned_lecturer_names?.join("; ")}
+          className={inputClass}
+          aria-describedby="lecturer-help"
+          placeholder="Dr. Ahmed; Dr. Fatima"
+        />
+      </label>
+      <p id="lecturer-help" className="text-sm text-muted">
+        Assign up to five lecturers to this note, separated by semicolons. Leave
+        blank to use the subject catalogue lecturers.
+      </p>
       <label className="block text-sm font-medium">
         Contributor credit name <span className="text-muted">(optional)</span>
         <input
@@ -56,6 +75,7 @@ export function NoteFields({
     description: string;
     subject_id: string;
     tags?: string[];
+    assigned_lecturer_names?: string[];
     lecturer_names?: string[];
     contributor_name?: string;
   };

@@ -25,7 +25,8 @@ export function readAttribution(form: FormData) {
   const contributorName = field(form, "contributor_name");
   if (contributorName.length > 120 || /[\x00-\x1f\x7f]/.test(contributorName))
     return null;
-  return { contributorName };
+  const lecturerNames = readLecturerNames(form);
+  return lecturerNames ? { contributorName, lecturerNames } : null;
 }
 export function readNote(form: FormData) {
   const attribution = readAttribution(form);

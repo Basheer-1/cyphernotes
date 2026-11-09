@@ -38,6 +38,7 @@ export async function createDraft(
     p_description: input.description,
     p_tags: input.tags,
     p_contributor_name: input.contributorName,
+    p_lecturer_names: input.lecturerNames,
   });
   if (error || typeof id !== "string" || !UUID.test(id))
     return {
@@ -63,6 +64,7 @@ export async function updateDraft(
       description: input.description,
       tags: input.tags,
       contributor_name: input.contributorName,
+      assigned_lecturer_names: input.lecturerNames,
       subject_id: input.subjectId,
     })
     .eq("id", id)
@@ -196,6 +198,7 @@ export async function updatePublishedAttribution(
     .from("notes")
     .update({
       contributor_name: input.contributorName,
+      assigned_lecturer_names: input.lecturerNames,
     })
     .eq("id", id)
     .eq("status", "published")

@@ -32,6 +32,7 @@ test("draft metadata rejects invalid subjects and oversized fields", () => {
       description: "Notes",
       tags: [],
       contributorName: "",
+      lecturerNames: [],
     },
   );
 });
@@ -115,7 +116,7 @@ test("subject lecturers support multiple names and note credits remain separate"
     ["Dr. A", "Mr. B"],
   );
   assert.equal(result.contributorName, "Student Author");
-  assert.equal("lecturerNames" in result, false);
+  assert.deepEqual(result.lecturerNames, ["Dr. A", "Mr. B"]);
   const subject = readSubject(
     form({
       name: "CS",

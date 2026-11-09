@@ -26,7 +26,7 @@ export async function generateMetadata({
   return {
     title: "Browse notes",
     description:
-      "Search published SMIU notes by department, semester and subject.",
+      "Search published SMIU notes by department, semester, subject and lecturer.",
     robots: { index: !Object.values(params).some(Boolean), follow: true },
   };
 }
@@ -50,6 +50,20 @@ async function Results({
     );
   return (
     <>
+      <div className="mb-6 flex flex-wrap gap-3 text-sm">
+        <Link
+          href="/browse/subject"
+          className="rounded-xl border border-line bg-surface px-4 py-3 text-accent"
+        >
+          Browse by Subject
+        </Link>
+        <Link
+          href="/browse/lecturer"
+          className="rounded-xl border border-accent/20 bg-accent/10 px-4 py-3 text-accent"
+        >
+          Browse by Lecturer
+        </Link>
+      </div>
       <Suspense
         fallback={
           <div
@@ -63,8 +77,9 @@ async function Results({
         <FilterForm filters={filters} />
       </Suspense>
       <p className="mb-5 text-sm text-muted">
-        Search full words across titles, descriptions, tags and subjects. Use
-        quotes for a phrase, OR for alternatives, or -word to exclude a word.
+        Search full words across titles, descriptions, tags, subjects and
+        lecturers. Use quotes for a phrase, OR for alternatives, or -word to
+        exclude a word.
       </p>
       <Suspense
         fallback={
@@ -108,7 +123,7 @@ async function FilterForm({ filters }: { filters: Filters }) {
           name="q"
           defaultValue={filters.q}
           maxLength={100}
-          placeholder="Title, summary, tags or subject"
+          placeholder="Title, summary, tags, subject or lecturer"
         />
       </label>
       <label className="text-sm">
@@ -155,6 +170,25 @@ async function FilterForm({ filters }: { filters: Filters }) {
           {subjects.map((s) => (
             <option key={s.id} value={s.id}>
               {s.code} — {s.name} (Semester {s.semester})
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="text-sm">
+        Lecturer
+        <select
+          className={field}
+          name="lecturer"
+          defaultValue={filters.lecturer}
+        >
+          <option value="">All lecturers</option>
+          {filters.lecturer &&
+            !catalogue.lecturers.includes(filters.lecturer) && (
+              <option value={filters.lecturer}>{filters.lecturer}</option>
+            )}
+          {catalogue.lecturers.map((name) => (
+            <option key={name} value={name}>
+              {name}
             </option>
           ))}
         </select>

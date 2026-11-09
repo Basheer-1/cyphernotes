@@ -19,10 +19,10 @@ export function ContentPage({
         <p className="mt-5 leading-relaxed text-muted">{intro}</p>
         <div className="mt-8 space-y-8 leading-relaxed">{children}</div>
         <Link
-          href="/browse"
+          href="/"
           className="mt-10 inline-flex min-h-11 items-center text-sm text-accent"
         >
-          Browse notes →
+          Back to CypherNotes →
         </Link>
       </section>
     </main>

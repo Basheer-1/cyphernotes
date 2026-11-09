@@ -11,7 +11,8 @@ export const metadata = { title: "Explore courses" };
 async function Directory({ params }: { params: Promise<{ mode: string }> }) {
   await requireReader();
   const { mode } = await params;
-  if (!["semester", "department", "subject"].includes(mode)) notFound();
+  if (!["semester", "department", "subject", "lecturer"].includes(mode))
+    notFound();
   if (mode === "semester")
     return (
       <DirectoryCards
@@ -26,6 +27,18 @@ async function Directory({ params }: { params: Promise<{ mode: string }> }) {
     );
   const catalogue = await publicResult(getPublicCatalogue);
   if (!catalogue) return <BrowseUnavailable />;
+  if (mode === "lecturer")
+    return (
+      <DirectoryCards
+        title="Browse by lecturer"
+        items={catalogue.lecturers.map((name) => ({
+          id: name,
+          title: name,
+          detail: "View this lecturer’s published notes",
+          href: `/browse?lecturer=${encodeURIComponent(name)}`,
+        }))}
+      />
+    );
   const { departments, subjects } = catalogue;
   const names = new Map(departments.map((d) => [d.id, d.name]));
   const items =

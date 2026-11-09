@@ -21,6 +21,7 @@ export const siteConfig = {
   ],
 
   browseLinks: [
+    { label: "By Lecturer", href: "/browse/lecturer" },
     {
       label: "By Semester",
       href: "/browse/semester",

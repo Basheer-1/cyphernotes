@@ -33,17 +33,15 @@ export const metadata: Metadata = {
  * and prevents a visible light/dark theme flash.
  *
  * Storage is guarded because some browsers block it.
- * The default theme remains dark.
+ * The default theme is light.
  */
 const themeScript = `
   (function () {
     try {
       var saved = localStorage.getItem("cypher-theme");
-      if (saved === "light") {
-        document.documentElement.classList.add("light");
-      }
+      document.documentElement.classList.toggle("light", saved !== "dark");
     } catch (error) {
-      // Keep the default dark theme.
+      // Keep the server-rendered light theme.
     }
   })();
 `;
@@ -54,7 +52,7 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="light" suppressHydrationWarning>
       <head>
         <script
           id="cypher-theme-init"
@@ -68,7 +66,7 @@ export default function RootLayout({
       antialiased
     `}
       >
-        <div className="site-background flex min-h-screen flex-col">
+        <div className="flex min-h-screen flex-col">
           <a
             href="#main-content"
             className="
@@ -83,7 +81,6 @@ export default function RootLayout({
           <div id="main-content" className="flex-1">
             {children}
           </div>
-
         </div>
       </body>
     </html>

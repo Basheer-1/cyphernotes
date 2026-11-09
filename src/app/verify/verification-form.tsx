@@ -24,6 +24,7 @@ export function VerificationForm({
   // uncontrolled form inputs in React. Never persist them in browser storage.
   const [id, setId] = useState("");
   const [email, setEmail] = useState("");
+  const [registrationOpen, setRegistrationOpen] = useState(false);
   const [remaining, setRemaining] = useState(0);
   useEffect(() => {
     if (!sending.retryAt) return;
@@ -63,39 +64,46 @@ export function VerificationForm({
           />
         </label>
         <p id="student-help" className="text-sm text-muted">
-          Use your approved university ID. For a returning account, codes go
-          only to the previously verified email.
-        </p>
-        <label className="block font-medium">
-          First-time registration email{" "}
-          <span className="text-sm text-muted">
-            (leave blank for returning login)
-          </span>
-          <input
-            name="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            type="email"
-            maxLength={254}
-            autoComplete="email"
-            className={input}
-            aria-describedby="registration-help"
-          />
-        </label>
-        <p id="registration-help" className="text-sm text-muted">
-          For an unclaimed ID, use an email you control. Nothing is permanently
-          linked until its OTP is verified. For an existing account or
-          admin-assisted recovery, this field cannot change the destination.
-        </p>
-        <p className="rounded-xl border border-line p-3 text-sm text-muted">
-          Email verification proves mailbox control, not Student ID ownership. A
-          person who knows another student’s unclaimed ID can claim it using an
-          email they control. Please use only your own ID. Disputed claims
-          require administrator review.
+          Returning student? Your code goes to your linked email.
         </p>
         <button
+          type="button"
+          aria-expanded={registrationOpen}
+          aria-controls="registration-email"
+          onClick={() => setRegistrationOpen((v) => !v)}
+          className="flex min-h-12 w-full items-center justify-between rounded-xl border border-accent/20 bg-accent/5 px-4 py-3 text-left text-sm font-medium text-accent"
+        >
+          First time here? Register your email{" "}
+          <span aria-hidden="true">{registrationOpen ? "−" : "+"}</span>
+        </button>
+        {registrationOpen && (
+          <div
+            id="registration-email"
+            className="space-y-2 rounded-xl border border-line p-4"
+          >
+            <label className="block text-sm font-medium">
+              Your email
+              <input
+                name="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                type="email"
+                required
+                maxLength={254}
+                autoComplete="email"
+                className={input}
+                aria-describedby="registration-help"
+              />
+            </label>
+            <p id="registration-help" className="text-sm text-muted">
+              Use an email you own. It will be linked only after you verify the
+              code.
+            </p>
+          </div>
+        )}
+        <button
           disabled={!enabled || pendingSend || pendingVerify || remaining > 0}
-          className="min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50"
+          className="w-full min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50"
         >
           {pendingSend
             ? "Requesting…"
@@ -131,7 +139,7 @@ export function VerificationForm({
           </p>
           <button
             disabled={pendingVerify || pendingSend}
-            className="min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50"
+            className="w-full min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50"
           >
             {pendingVerify ? "Verifying…" : "Verify and continue"}
           </button>

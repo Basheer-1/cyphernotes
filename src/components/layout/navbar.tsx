@@ -5,13 +5,15 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { siteConfig } from "@/config/site";
+import { StudentProfile } from "./student-profile";
+import type { StudentProfile as Profile } from "@/lib/students/profile";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const browseLinks = siteConfig.browseLinks;
 
-export function Navbar() {
+export function Navbar({ profile }: { profile?: Profile }) {
   const pathname = usePathname();
-  return <NavbarContent pathname={pathname} />;
+  return <NavbarContent pathname={pathname} profile={profile} />;
 }
 
 /** Preserve the same navigation layout while dynamic URL data streams in. */
@@ -19,7 +21,13 @@ export function NavbarFallback() {
   return <NavbarContent pathname="" />;
 }
 
-function NavbarContent({ pathname }: { pathname: string }) {
+function NavbarContent({
+  pathname,
+  profile,
+}: {
+  pathname: string;
+  profile?: Profile;
+}) {
   const [browseOpen, setBrowseOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -179,7 +187,7 @@ function NavbarContent({ pathname }: { pathname: string }) {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
-          <ThemeToggle />
+          {profile ? <StudentProfile profile={profile} /> : <ThemeToggle />}
 
           {/* Mobile navigation toggle */}
           <button

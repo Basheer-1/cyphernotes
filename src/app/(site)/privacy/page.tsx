@@ -11,6 +11,28 @@ export default function PrivacyPage() {
       title="Privacy notice"
       intro="Educational notes require an approved student verification session or staff account. Support and privacy information remain publicly accessible."
     >
+      <section id="student-verification">
+        <h2 className="text-xl font-semibold">
+          Student verification and profile
+        </h2>
+        <p className="mt-3 text-muted">
+          We keep an approved directory of Student IDs and names. Registration
+          verifies control of your email, not ownership of a Student ID. Someone
+          who knows an unclaimed approved ID can claim it using an email they
+          control. Use only your own ID; disputed claims require independent
+          administrator review through Account Recovery.
+        </p>
+        <p className="mt-3 text-muted">
+          Your verified email, approved name and Student ID are shown only in
+          your own signed-in profile and authorized administrative workflows.
+          You cannot edit these through the profile. Student support issues
+          include your verified identity automatically; public recovery requests
+          use a separate support flow.
+        </p>
+        <Link href="/recover" className="text-accent">
+          Request account recovery
+        </Link>
+      </section>
       <section>
         <h2 className="text-xl font-semibold">Contact messages</h2>
         <p className="mt-3 text-muted">

@@ -4,6 +4,7 @@ export type Filters = {
   department: string;
   subject: string;
   semester: string;
+  lecturer: string;
   sort: "recent" | "title" | "relevance";
   page: number;
 };
@@ -17,6 +18,7 @@ export function parseFilters(params: SearchParams): {
     department: "",
     subject: "",
     semester: "",
+    lecturer: "",
     sort: "relevance",
     page: 1,
   };
@@ -26,6 +28,7 @@ export function parseFilters(params: SearchParams): {
     "department",
     "subject",
     "semester",
+    "lecturer",
     "sort",
     "page",
   ] as const) {
@@ -43,6 +46,10 @@ export function parseFilters(params: SearchParams): {
     } else if (key === "department" || key === "subject") {
       if (!uuid.test(value)) error = "Choose a valid department or subject.";
       else filters[key] = value;
+    } else if (key === "lecturer") {
+      if (value.length > 120 || /[\x00-\x1f\x7f]/.test(value))
+        error = "Choose a valid lecturer.";
+      else filters.lecturer = value.trim();
     } else if (key === "semester") {
       if (!/^[1-8]$/.test(value)) error = "Choose a semester from 1 to 8.";
       else filters.semester = value;
@@ -60,7 +67,13 @@ export function parseFilters(params: SearchParams): {
 }
 export function browseUrl(filters: Filters, page = 1) {
   const params = new URLSearchParams();
-  for (const key of ["q", "department", "subject", "semester"] as const)
+  for (const key of [
+    "q",
+    "department",
+    "subject",
+    "semester",
+    "lecturer",
+  ] as const)
     if (filters[key]) params.set(key, filters[key]);
   if (filters.sort !== "relevance") params.set("sort", filters.sort);
   if (page > 1) params.set("page", String(page));

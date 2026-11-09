@@ -17,6 +17,9 @@ test("search syntax survives URL encoding without becoming filter syntax", () =>
 test("invalid or repeated filters fail closed instead of broadening search", () => {
   for (const params of [
     { department: "bad" },
+    { lecturer: ["One", "Two"] },
+    { lecturer: "x".repeat(121) },
+    { lecturer: "Bad\nname" },
     { subject: "not-uuid" },
     { q: ["one", "two"] },
     { q: "a".repeat(101) },
@@ -91,4 +94,21 @@ test("search defaults to relevance and paging preserves an explicit recent order
   );
   assert.equal(parseFilters(params).filters.sort, "recent");
   assert.equal(parseFilters(params).filters.page, 2);
+});
+
+test("combined lecturer filter survives pagination and escaping", () => {
+  const { filters, error } = parseFilters({
+    lecturer: " Dr. A & B ",
+    semester: "2",
+    subject: "20000000-0000-4000-8000-000000000001",
+    department: "20000000-0000-4000-8000-000000000002",
+    q: "loops",
+  });
+  assert.equal(error, null);
+  const next = parseFilters(
+    Object.fromEntries(
+      new URL(browseUrl(filters, 2), "https://example.test").searchParams,
+    ),
+  );
+  assert.deepEqual(next.filters, { ...filters, page: 2 });
 });

@@ -1,5 +1,4 @@
 import { requireReader } from "@/lib/students/access";
-import { studentLogout } from "@/app/verify/actions";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getPublishedNotes, publicResult } from "@/lib/browse/data";
@@ -29,29 +28,11 @@ async function HomeContent() {
   const reader = await requireReader();
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
-      <section
-        className="mx-auto mb-8 flex max-w-3xl flex-wrap items-center justify-between gap-4 glass-panel p-5"
-        aria-label="Your session"
-      >
-        <p className="break-words font-medium">
-          {reader.name
-            ? `Assalamu Alaikum, ${reader.name}!`
-            : "Welcome to CypherNotes, staff."}
-        </p>
-        <div className="flex flex-wrap gap-4">
-          <form action={studentLogout}>
-            <button className="min-h-11 text-sm text-accent">Sign out</button>
-          </form>
-          {reader.role === "student" && (
-            <form action={studentLogout}>
-              <input type="hidden" name="all" value="true" />
-              <button className="min-h-11 text-sm text-accent">
-                Sign out all devices
-              </button>
-            </form>
-          )}
-        </div>
-      </section>
+      <p className="mx-auto mb-6 max-w-3xl text-center text-sm font-medium text-accent">
+        {reader.name
+          ? `Assalamu Alaikum, ${reader.name}!`
+          : "Welcome to CypherNotes, staff."}
+      </p>
       <section className="mx-auto max-w-3xl text-center">
         <div className="glass-panel px-6 py-14 sm:px-12 sm:py-20">
           <p className="mb-5 text-sm font-medium tracking-widest text-accent uppercase">

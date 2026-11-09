@@ -159,6 +159,19 @@ const fixture = createServer(async (req, res) => {
   }
   if (url.pathname === "/rest/v1/rpc/admin_manage_student")
     return role === "admin" ? json(null) : json({}, 403);
+  if (url.pathname === "/rest/v1/rpc/current_student_profile")
+    return json(
+      role === "student" && studentGrant
+        ? {
+            student_name: "Example Student",
+            student_id: "TEST-001",
+            verified_email: "student@example.test",
+            account_status: "active",
+          }
+        : null,
+    );
+  if (url.pathname === "/rest/v1/rpc/reader_lecturers")
+    return json(subject.lecturer_names ?? []);
   if (url.pathname === "/rest/v1/rpc/student_reader_profile")
     return json(role === "student" && studentGrant ? "Example Student" : null);
   if (url.pathname === "/rest/v1/rpc/revoke_student_sessions") {
@@ -937,6 +950,41 @@ async function checkHttp() {
   }
   await signOut();
   // Real progressive Server Actions and HttpOnly SSR cookies; Auth/mail/RPC are isolated fixtures.
+  for (const path of [
+    "/verify",
+    "/recover",
+    "/privacy",
+    "/about",
+    "/disclaimer",
+    "/contact",
+  ]) {
+    const guest = await request(path);
+    assert.equal(guest.response.status, 200, path);
+    assert.ok(guest.html.includes("access-shell"), path + " isolated shell");
+    assert.ok(
+      !/<nav[ >]|<footer[ >]/.test(guest.html),
+      path + " leaked site chrome",
+    );
+    assert.ok(
+      !/class="[^"]*site-background/.test(guest.html),
+      path + " mounted building artwork",
+    );
+    assert.ok(
+      /<html[^>]*class="light"/.test(guest.html),
+      "First visit must be light",
+    );
+    if (path === "/verify") {
+      assert.ok(guest.html.includes("First time here? Register your email"));
+      assert.ok(guest.html.includes('aria-expanded="false"'));
+      assert.ok(
+        !/<input[^>]*name="email"/.test(guest.html),
+        "Collapsed registration email rendered",
+      );
+    }
+  }
+  console.log(
+    "PASS isolated public support/verification shells, default light and hidden first-registration email",
+  );
   const recoveryPage = await request("/recover");
   const recoveryBody = fields(recoveryPage.html);
   recoveryBody.set("student_id", "99999");
@@ -1010,11 +1058,20 @@ async function checkHttp() {
     const home = await request("/");
     assert.equal(home.response.status, 200);
     assert.ok(home.html.includes("Assalamu Alaikum, Example Student!"));
+    assert.ok(home.html.includes("Open student profile"));
+    assert.ok(
+      home.html.includes("TEST-001") &&
+        home.html.includes("student@example.test"),
+    );
+    assert.ok(
+      /<section[^>]*hidden=""[^>]*role="dialog"/.test(home.html),
+      "Profile must start closed",
+    );
   }
   const studentHome = await request("/");
   const logoutForm = (
     studentHome.html.match(/<form[^>]*>[\s\S]*?<\/form>/g) ?? []
-  ).find((f) => f.includes("Sign out") && !f.includes("all devices"));
+  ).find((f) => f.includes("Logout") && !f.includes("all devices"));
   assert.ok(logoutForm);
   const signedOut = await request("/", {
     method: "POST",

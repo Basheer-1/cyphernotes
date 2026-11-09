@@ -220,3 +220,27 @@ html.light .site-background::before {
     display: none;
   }
 }
+
+/* Standalone support/access pages do not mount .site-background or its SVG. */
+.access-shell main {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 48rem;
+  padding: 0;
+}
+.access-shell main:has(form) {
+  max-width: 36rem;
+}
+.access-shell .glass-panel {
+  box-shadow: 0 20px 70px -35px rgba(92, 70, 180, 0.28);
+}
+.access-shell main > .glass-panel {
+  max-height: calc(100dvh - 4rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (min-width: 640px) {
+  .access-shell main > .glass-panel {
+    max-height: calc(100dvh - 6rem);
+  }
+}

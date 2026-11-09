@@ -1,4 +1,5 @@
 import "server-only";
+import { effectiveLecturers } from "@/lib/notes/lecturers";
 import { requireReader } from "@/lib/students/access";
 import { connection } from "next/server";
 import type { Department, Subject } from "@/lib/catalogue/data";
@@ -26,7 +27,7 @@ async function readerClient() {
 export async function getPublicCatalogue() {
   await connection();
   const client = await readerClient();
-  const [departments, subjects] = await Promise.all([
+  const [departments, subjects, lecturers] = await Promise.all([
     client
       .from("departments")
       .select("id,name,slug")
@@ -39,14 +40,16 @@ export async function getPublicCatalogue() {
       .order("name")
       .order("id")
       .limit(1000),
+    client.rpc("reader_lecturers"),
   ]);
-  if (departments.error || subjects.error)
+  if (departments.error || subjects.error || lecturers.error)
     throw new Error(
       "The catalogue is temporarily unavailable. Please try again later.",
     );
   return {
     departments: departments.data as Department[],
     subjects: subjects.data as Subject[],
+    lecturers: (lecturers.data ?? []) as string[],
   };
 }
 export async function getPublishedNotes(filters: Filters, size = 12) {
@@ -55,6 +58,7 @@ export async function getPublishedNotes(filters: Filters, size = 12) {
     await readerClient()
   ).rpc("browse_published_notes", {
     p_query: filters.q,
+    p_lecturer: filters.lecturer || null,
     p_department: filters.department || null,
     p_subject: filters.subject || null,
     p_semester: filters.semester ? Number(filters.semester) : null,
@@ -89,7 +93,9 @@ export async function getPublishedAttribution(id: string) {
     await readerClient()
   )
     .from("notes")
-    .select("contributor_name,subjects!inner(lecturer_names)")
+    .select(
+      "contributor_name,assigned_lecturer_names,subjects!inner(lecturer_names)",
+    )
     .eq("id", id)
     .eq("status", "published")
     .not("active_render_id", "is", null)
@@ -99,6 +105,9 @@ export async function getPublishedAttribution(id: string) {
   const subject = data.subjects as unknown as { lecturer_names: string[] };
   return {
     contributor_name: data.contributor_name,
-    lecturer_names: subject.lecturer_names,
+    lecturer_names: effectiveLecturers(
+      data.assigned_lecturer_names,
+      subject.lecturer_names,
+    ),
   };
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { effectiveLecturers } from "@/lib/notes/lecturers";
 import { getReader } from "@/lib/students/access";
 import { NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -57,7 +58,10 @@ export async function staffManifest(id: string): Promise<Manifest | null> {
     ? null
     : {
         ...data,
-        lecturer_names: subject.lecturer_names,
+        lecturer_names: effectiveLecturers(
+          note.assigned_lecturer_names,
+          subject.lecturer_names,
+        ),
         contributor_name: note.contributor_name,
       };
 }

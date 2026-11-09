@@ -28,7 +28,8 @@ const migrations = (
       name.endsWith(".sql") &&
       !name.endsWith("_student_access.sql") &&
       !name.endsWith("_student_self_registration.sql") &&
-      !name.endsWith("_student_contact_identity.sql"),
+      !name.endsWith("_student_contact_identity.sql") &&
+      !name.endsWith("_final_ui_improvements.sql"),
   )
   .sort()
   .map((name) => "migrations/" + name);
