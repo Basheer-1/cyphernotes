@@ -1,3 +1,5 @@
+> Current authorized release status: [FINAL-RELEASE-STATUS.md](FINAL-RELEASE-STATUS.md). Older approval/checkpoint text below is historical; production remains unchanged pending recoverable backup and secure setup.
+
 # Pre-production hosted acceptance — current checkpoint
 
 Date: 9 November 2026, Asia/Karachi. **Status: PARTIAL — production activation blocked pending the hosted prerequisites below.** No real roster import, production authorization-policy change, main merge, production email activation or public deployment was performed.

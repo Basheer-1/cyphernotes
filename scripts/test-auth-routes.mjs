@@ -875,7 +875,7 @@ async function checkHttp() {
   );
   const manageId = Object.entries(manifest.node).find(
     ([, entry]) =>
-      entry.filename === "src/app/admin/students/actions.ts" &&
+      entry.filename === "src/app/(site)/admin/students/actions.ts" &&
       entry.exportedName === "manageStudent",
   )?.[0];
   assert.ok(manageId);

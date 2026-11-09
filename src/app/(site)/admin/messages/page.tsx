@@ -23,7 +23,7 @@ async function Inbox({
   const db = await createClient();
   let query = db
     .from("contact_messages")
-    .select("id,name,email,topic,message,created_at,read_at")
+    .select("id,name,email,topic,message,subject,student_id,created_at,read_at")
     .order("created_at", { ascending: false })
     .order("id");
   if (status === "unread") query = query.is("read_at", null);
@@ -68,6 +68,14 @@ async function Inbox({
               {item.name}
             </h2>
             <p className="mt-2 break-all text-sm text-muted">{item.email}</p>
+            {item.student_id && (
+              <p className="mt-2 break-all text-sm text-muted">
+                Student ID: {item.student_id}
+              </p>
+            )}
+            {item.subject && (
+              <h3 className="mt-4 break-words font-semibold">{item.subject}</h3>
+            )}
             <p className="mt-2 text-xs text-muted">
               <time dateTime={item.created_at}>
                 {new Date(item.created_at)

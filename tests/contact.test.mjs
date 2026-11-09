@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readContact } from "../src/lib/contact/validation.ts";
-import { sendContact } from "../src/app/contact/actions.ts";
+import { sendContact } from "../src/app/(site)/contact/actions.ts";
 function form(overrides = {}) {
   const f = new FormData();
   for (const [k, v] of Object.entries({

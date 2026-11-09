@@ -1,3 +1,5 @@
+> Current authorized release status: [FINAL-RELEASE-STATUS.md](FINAL-RELEASE-STATUS.md). Older approval/checkpoint text below is historical; production remains unchanged pending recoverable backup and secure setup.
+
 # Student-only production release checklist — NOT AUTHORIZED
 
 Prepared 9 November 2026 (Asia/Karachi). This is an operator plan, not permission to run it. Keep the existing public beta, production database policies, records, Auth/SMTP and deployments unchanged until the owner approves the exact release. No merge, production import, migration or release was performed while preparing this checklist.

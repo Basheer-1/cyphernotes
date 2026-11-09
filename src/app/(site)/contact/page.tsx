@@ -30,8 +30,9 @@ export default function ContactPage() {
         </p>
       )}
       <p className="text-sm text-muted">
-        You do not need an account to contact us. We review messages as a
-        student team, so response times can vary.
+        Signed-in students submit issues using their verified account identity.
+        Public support remains available for account recovery. We review
+        messages as a student team, so response times can vary.
       </p>
       <Suspense
         fallback={

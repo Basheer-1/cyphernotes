@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { getCatalogue } from "@/lib/catalogue/data";
-import { logout } from "@/app/login/actions";
+import { logout } from "@/app/(site)/login/actions";
 export const metadata = { title: "Staff workspace" };
 async function Workspace({
   searchParams,

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { looksLikePdf, MAX_PDF_BYTES } from "@/lib/notes/validation";
-import { prepareUpload, completeUpload } from "@/app/staff/notes/actions";
+import { prepareUpload, completeUpload } from "@/app/(site)/staff/notes/actions";
 
 export function PdfUpload({ id }: { id: string }) {
   const [busy, setBusy] = useState(false),

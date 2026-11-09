@@ -6,7 +6,7 @@ import { field, UUID } from "@/lib/notes/validation";
 import {
   studentId,
   candidateEmail,
-} from "../../../../supabase/functions/student-auth/policy";
+} from "../../../../../supabase/functions/student-auth/policy";
 import type { ActionState } from "@/components/staff/action-form";
 export async function manageStudent(
   _state: ActionState,

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { Suspense, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Inter, Space_Grotesk } from "next/font/google";
 
-import { Navbar, NavbarFallback } from "@/components/layout/navbar";
-import { Footer } from "@/components/layout/footer";
 import { siteConfig } from "@/config/site";
 
 import "./globals.css";
@@ -82,15 +80,10 @@ export default function RootLayout({
             Skip to content
           </a>
 
-          <Suspense fallback={<NavbarFallback />}>
-            <Navbar />
-          </Suspense>
-
           <div id="main-content" className="flex-1">
             {children}
           </div>
 
-          <Footer />
         </div>
       </body>
     </html>

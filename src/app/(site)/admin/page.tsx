@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
-import { logout } from "@/app/login/actions";
+import { logout } from "@/app/(site)/login/actions";
 export const metadata = { title: "Admin dashboard" };
 async function Dashboard() {
   await requireAdmin();

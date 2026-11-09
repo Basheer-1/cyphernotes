@@ -10,7 +10,7 @@ import {
   beginRender,
   pageUploadTicket,
   mediaOperation,
-} from "@/app/staff/notes/media-actions";
+} from "@/app/(site)/staff/notes/media-actions";
 export function PdfConvert({ id }: { id: string }) {
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");

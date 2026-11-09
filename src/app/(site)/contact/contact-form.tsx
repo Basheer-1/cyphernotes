@@ -14,16 +14,24 @@ export function ContactForm({
   startedAt,
   configured,
   siteKey,
+  student,
 }: {
   startedAt: number;
   configured: boolean;
   siteKey: string;
+  student: boolean;
 }) {
   const [state, action, pending] = useActionState(sendContact, {});
   const [active, setActive] = useState(false);
   const [verified, setVerified] = useState(false);
   // Controlled values survive React Server Action form resets on failed sends.
-  const [values, setValues] = useState({ name: "", email: "", topic: "question", message: "" });
+  const [values, setValues] = useState({
+    name: "",
+    email: "",
+    topic: "question",
+    subject: "",
+    message: "",
+  });
   return (
     <form
       action={action}
@@ -60,38 +68,48 @@ export function ContactForm({
               />
             </label>
           </div>
+          {!student && (
+            <>
+              <label className="block text-sm font-medium">
+                Name
+                <input
+                  name="name"
+                  value={values.name}
+                  onChange={(event) =>
+                    setValues({ ...values, name: event.target.value })
+                  }
+                  required
+                  maxLength={80}
+                  autoComplete="name"
+                  className={field}
+                />
+              </label>
+              <label className="block text-sm font-medium">
+                Email
+                <input
+                  name="email"
+                  value={values.email}
+                  onChange={(event) =>
+                    setValues({ ...values, email: event.target.value })
+                  }
+                  type="email"
+                  required
+                  maxLength={254}
+                  autoComplete="email"
+                  className={field}
+                />
+              </label>
+            </>
+          )}
           <label className="block text-sm font-medium">
-            Name
-            <input
-              name="name"
-              value={values.name}
-              onChange={(event) => setValues({ ...values, name: event.target.value })}
-              required
-              maxLength={80}
-              autoComplete="name"
-              className={field}
-            />
-          </label>
-          <label className="block text-sm font-medium">
-            Email
-            <input
-              name="email"
-              value={values.email}
-              onChange={(event) => setValues({ ...values, email: event.target.value })}
-              type="email"
-              required
-              maxLength={254}
-              autoComplete="email"
-              className={field}
-            />
-          </label>
-          <label className="block text-sm font-medium">
-            Topic
+            Issue category
             <select
               name="topic"
               required
               value={values.topic}
-              onChange={(event) => setValues({ ...values, topic: event.target.value })}
+              onChange={(event) =>
+                setValues({ ...values, topic: event.target.value })
+              }
               className={field}
             >
               {Object.entries(contactTopics).map(([key, label]) => (
@@ -101,12 +119,30 @@ export function ContactForm({
               ))}
             </select>
           </label>
+          {student && (
+            <label className="block text-sm font-medium">
+              Subject
+              <input
+                name="subject"
+                value={values.subject}
+                onChange={(event) =>
+                  setValues({ ...values, subject: event.target.value })
+                }
+                required
+                minLength={3}
+                maxLength={160}
+                className={field}
+              />
+            </label>
+          )}
           <label className="block text-sm font-medium">
             Message
             <textarea
               name="message"
               value={values.message}
-              onChange={(event) => setValues({ ...values, message: event.target.value })}
+              onChange={(event) =>
+                setValues({ ...values, message: event.target.value })
+              }
               required
               minLength={10}
               maxLength={4000}
@@ -131,7 +167,11 @@ export function ContactForm({
           {siteKey && (
             <div className="min-h-16">
               {active ? (
-                <Turnstile siteKey={siteKey} resetKey={state} onVerified={setVerified} />
+                <Turnstile
+                  siteKey={siteKey}
+                  resetKey={state}
+                  onVerified={setVerified}
+                />
               ) : (
                 <p className="text-sm text-muted">
                   Verification loads when you start filling the form.
