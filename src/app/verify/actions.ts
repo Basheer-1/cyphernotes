@@ -6,6 +6,7 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import {
   studentId,
+  candidateEmail,
   otpCode,
   GENERIC,
   FAILURE,
@@ -48,7 +49,13 @@ export async function sendStudentOtp(
   if (!id) return { error: "Enter your Student ID in the displayed format." };
   let result;
   try {
-    result = await broker({ op: "send", studentId: id });
+    const rawEmail = form.get("email");
+    const email = rawEmail ? candidateEmail(rawEmail) : null;
+    if (rawEmail && !email)
+      return {
+        error: "Enter a valid email or leave it blank for returning login.",
+      };
+    result = await broker({ op: "send", studentId: id, email });
   } catch {
     return {
       error: "Verification is temporarily unavailable. Please try later.",
@@ -57,7 +64,7 @@ export async function sendStudentOtp(
   if (!result?.challenge)
     return {
       error:
-        "Student verification is awaiting secure enrollment and email configuration.",
+        "Student registration is awaiting release approval and email configuration.",
     };
   (await cookies()).set(cookieName, result.challenge, {
     httpOnly: true,
@@ -100,4 +107,45 @@ export async function studentLogout(form: FormData) {
   (await cookies()).delete(cookieName);
   revalidatePath("/", "layout");
   redirect("/verify");
+}
+
+export async function requestStudentRecovery(
+  _state: VerificationState,
+  form: FormData,
+): Promise<VerificationState> {
+  const id = studentId(form.get("student_id")),
+    email = candidateEmail(form.get("email"));
+  const details =
+    typeof form.get("details") === "string"
+      ? String(form.get("details")).trim()
+      : "";
+  if (
+    !id ||
+    !email ||
+    details.length < 10 ||
+    details.length > 2000 ||
+    /[\x00-\x1f\x7f]/.test(details)
+  )
+    return {
+      error:
+        "Check the Student ID, contact email and explanation (10–2,000 characters).",
+    };
+  try {
+    const result = await broker({
+      op: "recover",
+      studentId: id,
+      email,
+      details,
+    });
+    return result?.message
+      ? { message: result.message }
+      : {
+          error:
+            "Recovery is not available yet. Use the public Contact page for support.",
+        };
+  } catch {
+    return {
+      error: "Recovery is temporarily unavailable. Use Contact for support.",
+    };
+  }
 }

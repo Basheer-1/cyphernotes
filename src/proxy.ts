@@ -22,7 +22,7 @@ export async function proxy(request: NextRequest) {
     path === "/" || /^\/(browse|notes|api\/notes)(\/|$)/.test(path);
   if (
     !education &&
-    !/^\/(verify|login|staff|admin|api\/staff)(\/|$)/.test(path)
+    !/^\/(verify|recover|login|staff|admin|api\/staff)(\/|$)/.test(path)
   )
     return NextResponse.next();
   let response = NextResponse.next({ request });

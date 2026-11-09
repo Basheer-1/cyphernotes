@@ -23,7 +23,12 @@ grant select,insert,update,delete on storage.objects to anon,authenticated;
 const migrations = (
   await readdir(new URL("../supabase/migrations/", import.meta.url))
 )
-  .filter((name) => name.endsWith(".sql") && !name.endsWith("_student_access.sql"))
+  .filter(
+    (name) =>
+      name.endsWith(".sql") &&
+      !name.endsWith("_student_access.sql") &&
+      !name.endsWith("_student_self_registration.sql"),
+  )
   .sort()
   .map((name) => "migrations/" + name);
 for (const file of [

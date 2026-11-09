@@ -6,6 +6,7 @@ import {
   otpCode,
   keyedLookup,
   GENERIC,
+  candidateEmail,
 } from "../supabase/functions/student-auth/policy.ts";
 import { resolveReader } from "../src/lib/students/resolve-reader.ts";
 import { spawnSync } from "node:child_process";
@@ -19,11 +20,12 @@ function harness({
   enabled = true,
   valid = true,
   complete = true,
+  provision=false,
 } = {}) {
   const sent = [],
     jobs = [],
     calls = [];
-  let spent = false;
+  let spent = false,created=!provision;
   const session = {
     access_token:
       "x." +
@@ -36,12 +38,12 @@ function harness({
   const db = {
     rpc: async (name, args) => {
       calls.push({ name, args });
-      if (name === "begin_student_challenge")
+      if (name === "begin_student_claim") return { data: { challenge } };
+      if (name === "student_claim_delivery")
         return {
-          data: {
-            challenge,
-            email: eligible ? "registered@example.com" : null,
-          },
+          data: eligible
+            ? { email: "registered@example.com", existing_user: created?uuid:null }
+            : null,
         };
       if (name === "attempt_student_challenge")
         return { data: eligible && !spent ? "registered@example.com" : null };
@@ -52,6 +54,7 @@ function harness({
       throw Error("Unexpected RPC");
     },
     auth: {
+      admin:{createUser:async(input)=>{calls.push({name:"createUser",args:input});created=true;return {data:{user:{id:uuid}}};}},
       signInWithOtp: async (input) => {
         sent.push(input);
         return { data: {} };
@@ -168,6 +171,7 @@ test("reader trusts current membership or scoped directory RPC, never editable m
   for (const role of [null, "admin", "contributor"]) {
     const db = {
       auth: {
+      admin:{createUser:async(input)=>{calls.push({name:"createUser",args:input});created=true;return {data:{user:{id:uuid}}};}},
         getUser: async () => ({
           data: {
             user: {
@@ -202,10 +206,7 @@ test("CSV validates locally, preserves zeros and rejects duplicate IDs/emails wi
     file = dir + "/fixture.csv";
   try {
     for (const [contents, valid] of [
-      [
-        "student_id,student_name,registered_email\n00001,Example Student,student@example.com\n",
-        true,
-      ],
+      ["student_id,field_code,student_name\n00001,CS,Example Student\n", true],
       ["student_id,student_name\n00001,Example Student\n", true],
       [
         "student_id,student_name\n00001,Example Student\n00001,Other Student\n",
@@ -216,6 +217,7 @@ test("CSV validates locally, preserves zeros and rejects duplicate IDs/emails wi
         false,
       ],
       ["student_id,student_name\n00001,\n", false],
+      ["student_id,student_name\n00001,12345\n", false],
     ]) {
       writeFileSync(file, contents);
       const r = spawnSync("python3", ["scripts/import-students.py", file], {
@@ -228,4 +230,26 @@ test("CSV validates locally, preserves zeros and rejects duplicate IDs/emails wi
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("candidate email normalizes personal addresses; registration send never completes a claim", async () => {
+  assert.equal(candidateEmail(" Student@Gmail.com "), "student@gmail.com");
+  assert.equal(candidateEmail("bad\naddress@example.com"), null);
+  const h = harness();
+  await h.request({ op: "send", studentId: "00001", email: "new@example.com" });
+  await Promise.all(h.jobs);
+  assert.equal(
+    h.calls.find((x) => x.name === "begin_student_claim").args.p_email,
+    "new@example.com",
+  );
+  assert.equal(
+    h.calls.filter((x) => x.name === "complete_student_challenge").length,
+    0,
+  );
+});
+
+test("first registration provisions only a pending Auth account, not a directory claim",async()=>{
+ const h=harness({provision:true});const r=await h.request({op:"send",studentId:"00001",email:"registered@example.com"});await Promise.all(h.jobs);
+ assert.equal(r.status,200);assert.equal(h.calls.filter(c=>c.name==="createUser").length,1);assert.equal(h.sent.length,1);
+ assert.equal(h.calls.filter(c=>c.name==="complete_student_challenge").length,0);
 });

@@ -1,5 +1,5 @@
 export const GENERIC =
-  "Check your registered email if your details are eligible.";
+  "If eligible, check the email used for your account or first registration.";
 export const FAILURE =
   "Unable to verify. Check your code or request a new one.";
 export function studentId(value: unknown) {
@@ -35,4 +35,12 @@ export async function sameSecret(value: string, expected: string) {
     new Uint8Array(a).reduce((n, x, i) => n | (x ^ new Uint8Array(b)[i]), 0) ===
     0
   );
+}
+
+export function candidateEmail(value: unknown) {
+  if (typeof value !== "string") return null;
+  const email = value.trim().toLowerCase();
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ? email
+    : null;
 }

@@ -1,40 +1,28 @@
-# OTP and email setup — approval gate
+# Email provider recommendation and setup — not activated
 
-## Provider prerequisites
+Recommend **Brevo Free for a staged beta**: official documentation reviewed9November2026 lists300daily sends and transactional SMTP. Resend Free is an alternative at100daily/3,000monthly emails. Neither supports rapid first-time registration of4,944students at no cost. The application adds a conservative200send-requests/day and60/hour site cap; even with no retries, onboarding takes at least25days at that cap. For a faster university-wide launch, obtain authorized existing university SMTP or explicitly approve an appropriate higher-capacity plan/budget. No paid service, provider signup or billing upgrade was made.
 
-Official sources reviewed on9November2026:
+Sources:
+- https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans
+- https://resend.com/pricing
+- https://supabase.com/docs/guides/auth/auth-smtp
+- https://supabase.com/docs/guides/auth/auth-email-passwordless
 
-- https://supabase.com/docs/guides/auth/auth-smtp — default sender only sends to project team members and permits2emails/hour. It is a development sender, not sufficient for a university rollout.
-- https://supabase.com/docs/guides/auth/auth-email-passwordless — use `signInWithOtp` with `shouldCreateUser:false` and `verifyOtp` type `email`; email template must include `{{ .Token }}` for code entry.
-- https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier — new Free projects using default SMTP cannot customize Auth templates; custom SMTP removes that template restriction without requiring a Supabase plan upgrade.
+Supabase's default sender (team-only,2emails/hour) remains unsuitable. Free-tier template restrictions require custom SMTP for a new project to send code-entry templates. No provider account, authorized sender/domain or SMTP credentials were available, and production changes/email sending are forbidden pending approval; actual delivery configuration could not safely be completed. The configuration/template below is ready for the authorized test-project setup.
 
-No provider credentials or verified-email roster were supplied. Real deliverability, DNS/sender verification, spam placement, recipient restrictions and available free daily/monthly quotas are **Not Verified**. Choose an authorized existing university SMTP service or separately approve a free provider setup; never enable billing automatically. Verify whether the selected service requires a domain/payment method. Do not assume a student population of4,945 fits any provider's free daily quota.
+## Brevo test setup
 
-## Required test-project settings
+1. Obtain an approved free Brevo account with transactional sending enabled. Do not select paid plans/add-ons/automatic overage. Verify the sender; authenticate a domain you control with the exact DNS records Brevo supplies. Do not use an SMIU domain or impersonate the university without permission. Student recipients may use Gmail or other personal addresses.
+2. In the isolated Supabase project's Auth → custom SMTP, enter the SMTP server/port, SMTP login and a dedicated SMTP key shown in Brevo's SMTP settings. The login is provider-assigned; the password is the **SMTP key**, not an API key or account password. TLS/STARTTLS must remain enabled. Obtain exact current values from the provider dashboard; never place secrets in this repository or logs.
+3. Set the verified From address/name. Copy `templates/student-otp-email.html` into the Magic Link template. Keep public sign-up disabled: the trusted broker lazily creates pending Auth users and uses `shouldCreateUser:false` for mail. Auth provisioning sends no invite/password and does not bind a Student ID.
+4. Configure six-digit OTPs,300second provider expiry, at least60second resend interval, and direct Auth endpoint throttles. Disable provider link tracking for Auth messages. Preserve staff password login and existing approved redirect URLs.
+5. Privately configure a random server-only STUDENT_BROKER_KEY (32+characters) in test Next and Edge; use test Supabase public config, never production secrets. Keep STUDENT_OTP_ENABLED=false until the sender/identity-model review is complete. Edge additionally requires STUDENT_SELF_REGISTRATION_APPROVED=true, acknowledging the explicitly low-assurance ID-claim model; this replaces the old pre-associated-email approval flag. No values are supplied in source.
+6. After test-only approval, enable the Next/Edge OTP flag and the Edge self-registration flag. Test real delivery/expiry/replay, spam placement and native Supabase session binding on dummy accounts. Do not enable production by following this guide without separate approval.
 
-Keep public Auth sign-up disabled. Provision approved accounts through the trusted operator workflow. Configure custom SMTP in Supabase Auth directly, with secret credentials held by the provider. Change the Magic Link email template to display the one-time code `{{ .Token }}`; do not use a URL that leaks tokens to the application, logs or analytics. Configure **six-digit codes** and **300-second expiry**, and at least a60second resend interval. Confirm those exact settings in the current provider/dashboard before activation. The broker independently limits a challenge to5minutes even if provider TTL is longer.
+The Next broker credential is never NEXT_PUBLIC_. SUPABASE_SERVICE_ROLE_KEY stays in the Supabase-managed Edge/operator environment; the browser receives only HttpOnly session cookies. Public variables remain NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.
 
-Retain the existing staff password login. Do not reset staff passwords, enroll students as staff or enable anonymous Auth users. Approve precise test Site URL/redirect origins; do not add wildcards or public bypass links. Code-entry OTP does not require a new public redirect endpoint. Disable email link tracking if a provider enables it. Test code delivery/expiry/replay with dummy accounts in the isolated environment.
+## Abuse and capacity limits
 
-## Environment variables (names only)
+Per normalized ID:4send/lookup requests per clock hour,60second cooldown. Per selected destination email:4/hour. Site:60/hour and200/day. Verification:6attempts/challenge,20/ID-hour and600site-hour. Challenges expire after5minutes; native provider OTPs are single-use. Unknown IDs consume limits and receive the same public shape/status. Public recovery:20requests/hour site-wide,2/ID-hour,3/contact-email-hour. Database counters/locks enforce this across instances; UI countdowns are not security controls.
 
-| Location | Name | Purpose |
-|---|---|---|
-| Existing Next app | NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Test public API configuration; keep existing supported config names |
-| Next server | STUDENT_BROKER_KEY | Random server-only shared credential, at least32characters; never NEXT_PUBLIC_ |
-| Next server | STUDENT_OTP_ENABLED | Off unless explicitly approved and test setup ready |
-| Student Edge secrets | STUDENT_BROKER_KEY | Same scoped credential as test Next server |
-| Student Edge secrets | STUDENT_OTP_ENABLED | Explicit send/verify gate; default off |
-| Student Edge secrets | STUDENT_EMAIL_ASSOCIATIONS_APPROVED | Explicit independent authorization gate; default off |
-| Supabase-managed Edge environment | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY | Managed project clients; privileged key stays in Edge/operator environment |
-| Operator workstation only | SUPABASE_SERVICE_ROLE_KEY | Import/provisioning; never Vercel NEXT_PUBLIC or a browser |
-
-Check existing `.env.example` for the app's actual public-key variable spelling. Do not copy production credentials into a test environment. Missing gates/secret return a common unavailable message; no email is sent.
-
-## Limits and delivery behavior
-
-Persistent PostgreSQL budgets serialize operations: at most4send/lookup requests per normalized ID hash per hour,60site-wide per hour,60second resend cooldown,6verification attempts per challenge,20per ID hash per hour and600site-wide verification attempts per hour. They are database-clock fixed windows, not browser timers. Invalid eligible-format IDs consume budgets too. The global cap bounds unknown-ID storage growth. HMAC lookup keys avoid storing a raw unknown ID in counters. Local UI cooldown is convenience, not enforcement.
-
-Supabase Auth additionally enforces provider/token limits and single-use codes. Configure its direct `/otp` and `/verify` endpoint rate limits too: the public Auth API cannot be assumed to be hidden behind the Next broker. Native Auth requests alone never produce our reader grant, but can consume email/provider quota; provider-level abuse mitigation remains necessary. Do not weaken limits to make a bulk test pass. Application caps must be reviewed against actual provider quotas before launch; shared limits can temporarily deny legitimate users during abuse.
-
-Mail is dispatched through an Edge background task so provider delivery timing/error detail is not returned as eligibility information. The task is not a durable retry queue: failed delivery requires a new request after cooldown. No tokens, emails or provider response bodies are logged by this code. Monitor redacted provider metrics privately. Generic responses and asynchronous sending reduce enumeration signals; they do not promise mathematically identical network timing.
+SMTP/provider quotas can also be consumed through Supabase's public native Auth endpoints. Configure those provider limits independently; a direct Auth session alone never grants reader access. Shared limits can be exhausted and deny legitimate requests. Mail dispatch is best-effort background work, not a durable queue. Pending Auth users may remain after delivery failures; cap/monitor their growth and review orphan cleanup manually without deleting staff/bound users. Logs emit only a static failure event and numeric status, never tokens, addresses or provider bodies. No delivery guarantee or infinite free capacity is claimed.

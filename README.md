@@ -4,14 +4,17 @@ Free educational notes for SMIU students. Next.js 16 App Router, TypeScript,
 Tailwind CSS v4, Supabase PostgreSQL/Auth/private Storage; intended Vercel hosting.
 Visitors do not log in. The original dark/light liquid-glass design is preserved.
 
-## Student verification feature branch — not deployed
+## Student self-registration feature branch — not deployed
 
-This branch prepares approved Student ID + registered-email OTP access. Production
-is unchanged; do not merge, apply its migration or enable email before owner
-approval. Start with [Student handoff](docs/students/README.md) and
-[Test report](docs/students/TEST-REPORT.md). The supplied roster has no registered
-emails and has one invalid-name row, so activation is blocked. No student personal
-data is stored in this repository. Earlier public-beta records below are historical.
+Continues the existing OTP feature with self-supplied email registration, atomic
+claims, returning login and admin dispute/recovery controls. Email verification
+proves mailbox control, not ownership of an unclaimed Student ID; first successful
+claim wins. Production remains unchanged and activation requires owner approval.
+Start with [Student handoff](docs/students/README.md),
+[Import report](docs/students/IMPORT-REPORT.md) and
+[Test report](docs/students/TEST-REPORT.md). The supplied roster validates to4,944
+records after the explicitly authorized row1889 exclusion. No real student data
+or email service credentials are stored in the repository.
 
 ## Current update
 

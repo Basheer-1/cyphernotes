@@ -14,10 +14,34 @@ try {
   for (const name of (await readdir("supabase/migrations"))
     .filter((x) => x.endsWith(".sql"))
     .sort()) {
+    if (name.endsWith("_student_self_registration.sql")) {
+      await db.exec(await readFile("supabase/tests/students.sql", "utf8"));
+      console.log("PASS historical registered-email policy");
+    }
     await db.exec(await readFile("supabase/migrations/" + name, "utf8"));
     console.log("PASS " + name);
   }
-  await db.exec(await readFile("supabase/tests/students.sql", "utf8"));
+  await db.exec(
+    await readFile("supabase/tests/student-self-registration.sql", "utf8"),
+  );
+  // Concurrent caller promises are serialized by this single-engine PostgreSQL
+  // harness. They prove one winner/no overwrite, not multi-process lock load.
+  await db.exec(`insert into auth.users(id,email) values('e1000000-0000-4000-8000-000000000001','race-one@example.com'),('e1000000-0000-4000-8000-000000000002','race-two@example.com');
+  insert into auth.sessions(id,user_id) values('e2000000-0000-4000-8000-000000000001','e1000000-0000-4000-8000-000000000001'),('e2000000-0000-4000-8000-000000000002','e1000000-0000-4000-8000-000000000002');
+  insert into private.approved_students(student_id,student_name) values('RACE-ONE','Synthetic Race Student');
+  insert into private.student_challenges(id,student_id,lookup_key,registered_email,attempts) values('e3000000-0000-4000-8000-000000000001','RACE-ONE','race-one','race-one@example.com',1),('e3000000-0000-4000-8000-000000000002','RACE-ONE','race-two','race-two@example.com',1);`);
+  const races = await Promise.all(
+    [1, 2].map((n) =>
+      db.query(
+        `select public.complete_student_challenge('e3000000-0000-4000-8000-00000000000${n}','e1000000-0000-4000-8000-00000000000${n}','e2000000-0000-4000-8000-00000000000${n}') as won`,
+      ),
+    ),
+  );
+  if (races.filter((r) => r.rows[0].won === true).length !== 1)
+    throw new Error("Concurrent claims did not produce exactly one winner");
+  console.log(
+    "PASS simultaneous claim requests: exactly one winner (serialized PGlite engine)",
+  );
   console.log(
     "PASS student access, OTP budgets, revocation, RLS and private storage",
   );

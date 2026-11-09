@@ -30,14 +30,14 @@ export default function VerifyPage() {
           Welcome to your study space.
         </h1>
         <p className="text-muted">
-          Verify your Student ID and registered email to read educational notes.
+          Enter an approved Student ID and verify your email to read educational notes.
         </p>
         <Suspense fallback={<p role="status">Loading secure verification…</p>}>
           <Verification />
         </Suspense>
         <div className="flex flex-wrap gap-5 text-sm text-accent">
           <Link href="/login">Staff sign-in</Link>
-          <Link href="/contact">Need help?</Link>
+          <Link href="/recover">Account recovery</Link>
           <Link href="/privacy">Privacy</Link>
         </div>
       </section>

@@ -1,2 +1,2 @@
-student_id,student_name,registered_email,department,program,semester
-TEST-0001,Example Student,student-one@example.com,Example Department,BS Example,1
+student_id,field_code,student_name
+TEST-0001,EXAMPLE,Example Student

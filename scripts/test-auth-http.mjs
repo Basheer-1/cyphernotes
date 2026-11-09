@@ -45,6 +45,7 @@ try {
       "/admin",
       "/admin/catalogue",
       "/admin/messages",
+      "/admin/students",
       "/staff/notes/new",
       "/staff/notes/40000000-0000-4000-8000-000000000001/preview",
       "/api/staff/notes/40000000-0000-4000-8000-000000000001/pages/1",
@@ -80,6 +81,7 @@ try {
     ["/privacy", "Privacy notice"],
     ["/disclaimer", "Disclaimer"],
     ["/verify", "Student ID"],
+    ["/recover", "recovery"],
   ]) {
     const r = await fetch("http://127.0.0.1:3190" + path);
     const body = await r.text();

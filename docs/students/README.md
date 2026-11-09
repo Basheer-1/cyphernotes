@@ -1,45 +1,28 @@
-# Student-only access — feature implementation, not deployed
+# Student self-registration — feature branch, not deployed
 
-9 November 2026, Asia/Karachi. Branch: `feature/student-email-otp`.
-Base production commit: `3ae1ec027f81b14b107e786dee95e1b9d7ec0ac5`.
+9 November 2026. Continues `feature/student-email-otp` from `ef84c46dcf70ac1aa26f096286972bdc4ecef888`; does not rebuild the earlier access/session system. Production main, Auth, database policies, email settings and deployment remain unchanged. No real roster was imported and no real OTP was sent.
 
-**Production was inspected read-only. No student migration, Auth change, email enablement, directory import, Edge deployment, Vercel setting change or production release is authorized by this handoff.** The existing public beta remains as it was. A feature branch by itself does not change live database/Edge authorization.
+## Identity assurance — explicitly accepted limitation
 
-## Start here
+**Email OTP verifies mailbox ownership, not Student ID ownership. A person who knows another person's unclaimed approved Student ID can claim it with an email they control. This system does NOT prevent that.** First successful verification wins under the owner's honest-use assumption. The student name always comes from the approved directory, never the form or Auth metadata. Disputed claims require independent administrator review, not knowledge of an ID/name alone.
 
-1. [Identity enrollment and import](ENROLLMENT.md).
-2. [OTP and email configuration](EMAIL.md).
-3. [Architecture and access controls](SECURITY.md).
-4. [Deployment, acceptance and rollback](DEPLOYMENT.md).
-5. [Test report and remaining gaps](TEST-REPORT.md).
-6. Synthetic-only [CSV template](../../templates/students-template.csv).
+## Flow
 
-## Current blockers
+The public `/verify` form asks for Student ID and offers an email for first-time registration. It shows the same options for every ID rather than revealing whether an ID exists/is claimed. Returning students can leave email blank. On Send, the backend checks the private directory. An eligible unclaimed ID gets a pending email challenge; a claimed ID always uses its verified email, ignoring any alternate submission. Admin-assisted recovery always uses the admin-selected destination. All receive the same generic response.
 
-The supplied CSV has 4,945 rows and headers `student_id,field_code,student_name`. It contains **no registered-email column/associations**. Local validation additionally rejects row1889 for a missing/invalid-length name. No records were imported, corrected, invented or uploaded to GitHub. The roster and its contents remain outside the repository. `field_code` is not silently interpreted as a verified email, department or program.
+A six-digit native Supabase OTP verifies the mailbox. A row-locked, transactional completion binds ID, verified_email, email_verified_at and Auth user; creates the verified identity and seven-day session grant; and marks account_status active. Nothing is permanently bound before OTP. Two competing completions cannot overwrite each other. An email/Auth user cannot claim multiple IDs. Existing claims cannot be overwritten by normal registration or CSV import.
 
-An ID/name roster establishes an approved-directory entry, not that the person typing an ID is its owner. OTP proves control of the addressed mailbox; student identity relies on an **independently authorized ID↔email association**. Never let a visitor supply the email to associate with a Student ID. The public form has no email-linking feature.
+The existing HttpOnly sessions, private educational routes/RLS, authenticated media signer, staff role separation, greeting, logout/all-device revocation, PDF processing, watermarks, search, Contact and theme are retained. About, Contact, Privacy, Disclaimer, `/verify` and `/recover` remain public.
 
-Supabase's default SMTP is unsuitable for this rollout (team recipients only, 2 emails/hour). Its June2026 Free-tier change also restricts template customization on new projects without custom SMTP. A custom SMTP service, authorized sender/domain, provider quota and real delivery acceptance must be reviewed before enabling sending. No paid service or provider account was created. The code's send gates remain off by default.
+## Handoff
 
-## Owner workflow after separate approval
+- [Import report](IMPORT-REPORT.md) — 4,944 valid rows after explicitly excluding CSV row1889; no real data committed.
+- [CSV tools](ENROLLMENT.md) — private dry-run/import and repeatable upsert, no email pre-binding.
+- [Architecture/security](SECURITY.md).
+- [Admin recovery](ADMIN-RECOVERY.md).
+- [SMTP setup and capacity](EMAIL.md).
+- [Test report](TEST-REPORT.md).
+- [Deployment/rollback](DEPLOYMENT.md).
+- [Synthetic CSV template](../../templates/students-template.csv).
 
-Students open `/verify`, enter an approved Student ID, and receive the same generic message whether eligible or not. A six-digit OTP goes only to the privately registered mailbox. They enter the code in the same browser. A valid code and directory match create a revocable seven-day reader grant and HttpOnly Supabase session cookies. The homepage greets them by the current protected directory name. Sign out or Sign out all devices revokes reader grants; staff administration remains separate.
-
-Public support routes: `/verify`, `/login`, `/about`, `/contact`, `/privacy`, `/disclaimer` and static design assets. Contact keeps its existing Turnstile protection and admin-only Inbox. All educational root/browse/listing/search/note/media paths require current authorized reader or staff access.
-
-## Files to review
-
-| Path | Responsibility |
-|---|---|
-| `src/app/verify/` | Student ID, OTP/retry UI and server actions; no arbitrary email input |
-| `src/app/(education)/` | Existing homepage/browse/viewer paths under a request-authorized route group |
-| `src/lib/students/` | Verified reader resolution and request-scoped caching |
-| `src/proxy.ts` | Cookie refresh, early educational route/API denial and private response headers |
-| `src/lib/browse/data.ts`, `src/lib/media/access.ts` | Authenticated educational reads and protected signing calls |
-| `supabase/functions/student-auth/` | Shared-secret broker, native Auth OTP verification and grant completion |
-| `supabase/functions/note-media/` | Independent student/staff check before60second page signing |
-| `supabase/migrations/20261109041920_student_access.sql` | Private directory/identity/session/challenge state, service-only routines and restricted read policies |
-| `scripts/import-students.py`, `scripts/provision-student-auth.py` | Trusted-operator validation/import/provisioning, dry-run by default |
-| `supabase/tests/students.sql`, `tests/students.test.mjs` | Final-policy SQL and broker/reader/import tests |
-| `scripts/test-auth-routes.mjs` | Actual Next Server Action/cookie/greeting/logout integration with isolated services |
+Source additions: `src/app/admin/students/` (status/recovery controls), `src/app/recover/`, updated `src/app/verify/` and `supabase/functions/student-auth/`; migration `20261109050359_student_self_registration.sql`; final SQL suite `supabase/tests/student-self-registration.sql`. Existing route guards, private tables and session reader resolver are extended rather than replaced.

@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { readBody } from "../_shared/body.ts";
 import {
   studentId,
+  candidateEmail,
   otpCode,
   keyedLookup,
   sameSecret,
@@ -34,7 +35,7 @@ export function createStudentHandler(deps: BrokerDependencies) {
       !(await sameSecret(req.headers.get("x-student-broker-key") ?? "", broker))
     )
       return reply({ error: "Unauthorized" }, 401);
-    // Explicit independent gates: never send from an IDs/names-only roster.
+    // Explicit release gate: self-asserted ID ownership must be acknowledged.
     if (!deps.enabled)
       return reply(
         {
@@ -44,42 +45,88 @@ export function createStudentHandler(deps: BrokerDependencies) {
         503,
       );
     try {
-      const input = JSON.parse(await readBody(req, 2048));
+      const input = JSON.parse(await readBody(req, 12288));
       const db = deps.client();
       if (input.op === "send") {
         const id = studentId(input.studentId);
         if (!id)
           return reply({ challenge: crypto.randomUUID(), message: GENERIC });
         const lookup = await keyedLookup(id, broker);
-        const { data, error } = await db.rpc("begin_student_challenge", {
+        const email = candidateEmail(input.email);
+        const { data, error } = await db.rpc("begin_student_claim", {
           p_student_id: id,
           p_lookup_key: lookup,
+          p_email: email,
         });
         if (error || !data)
           return reply(
             { error: "Verification is temporarily unavailable." },
             503,
           );
-        // Send off the response path: provider timing/errors must not disclose eligibility.
-        if (data.email)
-          deps.waitUntil(
-            (async () => {
-              const { error: deliveryError } = await deps
+        // Same async path for every ID. Never return eligibility/delivery target.
+        deps.waitUntil(
+          (async () => {
+            let { data: target } = await deps
+              .client()
+              .rpc("student_claim_delivery", { p_challenge: data.challenge });
+            if (!target?.email) return;
+            if (!target.existing_user) {
+              const { error: createError } = await deps
                 .client()
-                .auth.signInWithOtp({
-                  email: data.email,
-                  options: { shouldCreateUser: false },
+                .auth.admin.createUser({
+                  email: target.email,
+                  email_confirm: true,
                 });
-              if (deliveryError)
-                deps.onDeliveryFailure?.(
-                  typeof deliveryError.status === "number"
-                    ? deliveryError.status
-                    : 0,
-                );
-              // Do not log provider responses (can contain email/PII).
-            })().catch(() => deps.onDeliveryFailure?.(0)),
-          );
+              // Concurrent requests may have provisioned this Auth user. Reread,
+              // and recheck the pending claim, rather than resetting credentials.
+              const next = await deps
+                .client()
+                .rpc("student_claim_delivery", { p_challenge: data.challenge });
+              target = next.data;
+              if (!target?.existing_user) {
+                deps.onDeliveryFailure?.(createError?.status ?? 0);
+                return;
+              }
+            }
+            // Auth provisioning is NOT directory verification. Only complete RPC
+            // after a successful native OTP can bind ID/email/user atomically.
+            const { error: deliveryError } = await deps
+              .client()
+              .auth.signInWithOtp({
+                email: target.email,
+                options: { shouldCreateUser: false },
+              });
+            if (deliveryError)
+              deps.onDeliveryFailure?.(deliveryError.status ?? 0);
+          })().catch(() => deps.onDeliveryFailure?.(0)),
+        );
         return reply({ challenge: data.challenge, message: GENERIC });
+      }
+      if (input.op === "recover") {
+        const id = studentId(input.studentId),
+          email = candidateEmail(input.email);
+        const details =
+          typeof input.details === "string" ? input.details.trim() : "";
+        if (
+          !id ||
+          !email ||
+          details.length < 10 ||
+          details.length > 2000 ||
+          /[\x00-\x1f\x7f]/.test(details)
+        )
+          return reply({ error: "Check your recovery request fields." }, 400);
+        const { error } = await db.rpc("request_student_recovery", {
+          p_student_id: id,
+          p_email: email,
+          p_details: details,
+          p_lookup_key: await keyedLookup(id, broker),
+        });
+        return error
+          ? reply({ error: "Recovery is temporarily unavailable." }, 503)
+          : reply({
+              message:
+                "If eligible, the team will review your request. No account details or email association have been changed.",
+            });
       }
       if (
         input.op !== "verify" ||

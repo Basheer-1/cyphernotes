@@ -7,7 +7,7 @@ Deno.serve(
     brokerKey: Deno.env.get("STUDENT_BROKER_KEY") ?? "",
     enabled:
       Deno.env.get("STUDENT_OTP_ENABLED") === "true" &&
-      Deno.env.get("STUDENT_EMAIL_ASSOCIATIONS_APPROVED") === "true",
+      Deno.env.get("STUDENT_SELF_REGISTRATION_APPROVED") === "true",
     client: () =>
       createClient(url, key, {
         auth: {

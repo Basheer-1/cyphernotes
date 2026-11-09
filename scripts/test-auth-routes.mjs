@@ -117,7 +117,8 @@ const fixture = createServer(async (req, res) => {
       studentOtpSpent = false;
       return json({
         challenge: studentChallenge,
-        message: "Check your registered email if your details are eligible.",
+        message:
+          "If eligible, check the email used for your account or first registration.",
       });
     }
     if (
@@ -131,11 +132,33 @@ const fixture = createServer(async (req, res) => {
       studentOtpSpent = true;
       return json({ session: session("student") });
     }
+    if (input.op === "recover")
+      return json({
+        message:
+          "If eligible, the team will review your request. No account details or email association have been changed.",
+      });
     return json(
       { error: "Unable to verify. Check your code or request a new one." },
       400,
     );
   }
+  if (url.pathname === "/rest/v1/rpc/admin_student_recovery_queue")
+    return role === "admin" ? json([]) : json({}, 403);
+  if (url.pathname === "/rest/v1/rpc/admin_student_status") {
+    if (role !== "admin") return json({}, 403);
+    return json({
+      student_id: "TEST-ADMIN",
+      student_name: "Synthetic Admin Review",
+      field_code: "TEST",
+      verified_email: null,
+      email_verified_at: null,
+      account_status: "unclaimed",
+      claim_generation: 0,
+      recovery_pending: false,
+    });
+  }
+  if (url.pathname === "/rest/v1/rpc/admin_manage_student")
+    return role === "admin" ? json(null) : json({}, 403);
   if (url.pathname === "/rest/v1/rpc/student_reader_profile")
     return json(role === "student" && studentGrant ? "Example Student" : null);
   if (url.pathname === "/rest/v1/rpc/revoke_student_sessions") {
@@ -814,9 +837,56 @@ async function checkHttp() {
     );
     console.log("PASS admin " + paths[i]);
   }
+  const adminStudents = await request("/admin/students");
+  assert.ok(adminStudents.html.includes("Student access and recovery"));
+  const lookupForm = (
+    adminStudents.html.match(/<form[^>]*>[\s\S]*?<\/form>/g) ?? []
+  ).find((f) => f.includes("Look up status"));
+  assert.ok(lookupForm);
+  const lookupBody = fields(lookupForm);
+  lookupBody.set("student_id", "TEST-ADMIN");
+  const lookupResult = await request("/admin/students", {
+    method: "POST",
+    body: lookupBody,
+  });
+  assert.ok(lookupResult.html.includes("Synthetic Admin Review"));
+  // Invoke the actual client-bound Server Action using Next's public wire encoder.
+  // Lookup UI state is a Flight result, not a full rendered form in this HTTP runner.
+  const manifest = JSON.parse(
+    await readFile(".next/dev/server/server-reference-manifest.json", "utf8"),
+  );
+  const manageId = Object.entries(manifest.node).find(
+    ([, entry]) =>
+      entry.filename === "src/app/admin/students/actions.ts" &&
+      entry.exportedName === "manageStudent",
+  )?.[0];
+  assert.ok(manageId);
+  const { encodeReply } =
+    await import("next/dist/compiled/react-server-dom-webpack/client.node.js");
+  const managementBody = new FormData();
+  managementBody.set("student_id", "TEST-ADMIN");
+  managementBody.set("generation", "0");
+  managementBody.set("operation", "suspend");
+  managementBody.set("reason", "Synthetic administrator review");
+  const managed = await request("/admin/students", {
+    method: "POST",
+    body: await encodeReply([{}, managementBody]),
+    headers: { "Next-Action": manageId },
+  });
+  assert.ok(managed.html.includes("Student status updated"));
+  console.log(
+    "PASS administrator student status lookup and reviewed account action through real Server Actions (isolated RPC)",
+  );
   await signOut();
   assert.ok(denied(await request("/admin")));
   await signIn("contributor");
+  const deniedStudents = await request("/admin/students");
+  assert.ok(
+    deniedStudents.response.headers.get("location") === "/staff" ||
+      deniedStudents.html.includes("url=/staff") ||
+      deniedStudents.html.includes("NEXT_REDIRECT;replace;/staff;"),
+  );
+  assert.ok(!deniedStudents.html.includes("Synthetic Admin Review"));
   const admin = await request("/admin");
   assert.ok(
     admin.response.headers.get("location") === "/staff" ||
@@ -849,13 +919,32 @@ async function checkHttp() {
   }
   await signOut();
   // Real progressive Server Actions and HttpOnly SSR cookies; Auth/mail/RPC are isolated fixtures.
+  const recoveryPage = await request("/recover");
+  const recoveryBody = fields(recoveryPage.html);
+  recoveryBody.set("student_id", "99999");
+  recoveryBody.set("email", "requester@example.test");
+  recoveryBody.set(
+    "details",
+    "Synthetic recovery explanation without personal data.",
+  );
+  const requestedRecovery = await request("/recover", {
+    method: "POST",
+    body: recoveryBody,
+  });
+  assert.ok(
+    requestedRecovery.html.includes("If eligible, the team will review"),
+  );
+  console.log(
+    "PASS public account-recovery request returns generic status (isolated broker)",
+  );
   const verification = await request("/verify");
   const sendBody = fields(verification.html);
   sendBody.set("student_id", "00001");
+  sendBody.set("email", "student@example.test");
   const sent = await request("/verify", { method: "POST", body: sendBody });
   assert.ok(
     sent.html.includes(
-      "Check your registered email if your details are eligible.",
+      "If eligible, check the email used for your account or first registration.",
     ),
   );
   assert.ok(

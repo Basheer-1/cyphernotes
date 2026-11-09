@@ -20,6 +20,10 @@ export function VerificationForm({
     verifyStudentOtp,
     initial,
   );
+  // Keep these fields available for resend; successful Server Actions reset
+  // uncontrolled form inputs in React. Never persist them in browser storage.
+  const [id, setId] = useState("");
+  const [email, setEmail] = useState("");
   const [remaining, setRemaining] = useState(0);
   useEffect(() => {
     if (!sending.retryAt) return;
@@ -38,8 +42,8 @@ export function VerificationForm({
           role="status"
           className="rounded-xl border border-line p-4 text-muted"
         >
-          Student verification is awaiting secure email enrollment. Please
-          contact the team for support.
+          Student registration is awaiting release approval and email setup.
+          Please contact the team for support.
         </p>
       )}
       <form action={send} className="space-y-4">
@@ -47,6 +51,8 @@ export function VerificationForm({
           Student ID
           <input
             name="student_id"
+            value={id}
+            onChange={(event) => setId(event.target.value)}
             required
             maxLength={32}
             pattern="[A-Za-z0-9][A-Za-z0-9-]{0,31}"
@@ -57,9 +63,35 @@ export function VerificationForm({
           />
         </label>
         <p id="student-help" className="text-sm text-muted">
-          Use your approved university ID. Codes go only to the email
-          independently registered for that ID; you cannot enter or change an
-          email here.
+          Use your approved university ID. For a returning account, codes go
+          only to the previously verified email.
+        </p>
+        <label className="block font-medium">
+          First-time registration email{" "}
+          <span className="text-sm text-muted">
+            (leave blank for returning login)
+          </span>
+          <input
+            name="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            type="email"
+            maxLength={254}
+            autoComplete="email"
+            className={input}
+            aria-describedby="registration-help"
+          />
+        </label>
+        <p id="registration-help" className="text-sm text-muted">
+          For an unclaimed ID, use an email you control. Nothing is permanently
+          linked until its OTP is verified. For an existing account or
+          admin-assisted recovery, this field cannot change the destination.
+        </p>
+        <p className="rounded-xl border border-line p-3 text-sm text-muted">
+          Email verification proves mailbox control, not Student ID ownership. A
+          person who knows another student’s unclaimed ID can claim it using an
+          email they control. Please use only your own ID. Disputed claims
+          require administrator review.
         </p>
         <button
           disabled={!enabled || pendingSend || pendingVerify || remaining > 0}

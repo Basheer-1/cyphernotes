@@ -25,14 +25,17 @@ export default function PrivacyPage() {
         <h2 className="text-xl font-semibold">Student verification</h2>
         <p className="mt-3 text-muted">
           The protected approved directory contains Student IDs, names and
-          independently authorized registered emails, with optional course
-          information. We use it to send a one-time code and greet the verified
-          student. The directory is not publicly searchable. Student IDs alone
-          do not prove identity, and visitors cannot attach an arbitrary email.
-          Verification records and revocable session grants protect access;
-          signing out all devices revokes reader grants. Email and hosting
-          providers process the necessary delivery and technical data. Contact
-          the team for enrollment, correction or deletion requests.
+          OTP-verified self-registered emails, with optional course information.
+          We use it to send a one-time code and greet the verified student. The
+          directory is not publicly searchable. Student IDs alone do not prove
+          identity. Email OTP proves mailbox control only. The first successful
+          email verification can claim an unclaimed ID; someone who knows
+          another student’s unclaimed ID can therefore claim it. Disputes
+          require independent administrator review. Verification records and
+          revocable session grants protect access; signing out all devices
+          revokes reader grants. Email and hosting providers process the
+          necessary delivery and technical data. Contact the team for
+          enrollment, correction or deletion requests.
         </p>
       </section>
       <section>

@@ -1,46 +1,36 @@
-# Student security architecture
+# Self-registration security architecture
 
-## Trust boundaries
+## Assurance boundary
 
-`Student ID form → Next Server Action → shared-secret student-auth Edge broker → service-only challenge RPC → registered mailbox OTP → verified Auth session → session-specific reader grant → HttpOnly SSR cookies`.
+Email OTP proves mailbox control only. It does not prove university enrollment or Student ID ownership. The owner intentionally accepts first successful email verification for an unclaimed approved ID. Someone knowing another person's unclaimed ID can claim it. Rate limits, private data and transactional binding do not eliminate this risk. Admin disputes/recovery require independent review; no stronger identity-assurance claim is made.
 
-The browser never supplies the destination email or the greeting name. It receives only generic send status; the challenge UUID is stored in a five-minute HttpOnly, SameSiteStrict cookie. OTP verification returns Auth tokens only to the trusted Next server, which uses Supabase SSR `setSession` to set HttpOnly, SameSiteLax cookies (Secure in production). No session tokens are serialized into client component props/action success state or logs. The broker validates the actual bounded2KiB body and a hashed constant-time comparison of its private shared credential; CORS is not relied on for security. Next Server Actions provide same-origin CSRF enforcement.
+## Reused request/data flow
 
-All Auth clients are request scoped. `connection()` and Suspense contain SDK clock/session access. There is no public shared cache for user-specific content. The proxy refreshes cookies and rejects unauthorized educational routes before streaming. Route-group layout, individual data helpers, actions and media API enforce access again independently. Database RLS is the final direct-API boundary; the service-role media signer independently authorizes each request before signing or consuming reader budgets.
+The earlier feature's Next Server Actions, request-time Suspense/connection boundaries, HttpOnly/Secure production cookies, seven-day reader grants, RLS, media authorization, staff separation, greeting and revocation are retained. `/verify` now accepts a first-time email. It never exposes an eligibility/claimed-mode lookup or registered mailbox to anonymous clients. Returning/recovery destinations are chosen on the backend regardless of submitted email. No student name field exists.
 
-## Schema
+The shared-secret Edge broker calls service-only `begin_student_claim`, then schedules the same background delivery path for every ID. Eligible targets are read through `student_claim_delivery`; unknown/suspended/rate-limited/duplicate/staff destinations receive no mail. The broker may create/reuse a pending Auth user with no password/invite. Its administrative confirmed-email flag is not used as ownership proof; directory verified_email/email_verified_at remain null. A fresh native six-digit OTP is still mandatory. No public Auth sign-up change is needed (`shouldCreateUser:false`). Native Auth sessions without a reader grant cannot read educational data.
 
-Migration `20261109041920_student_access.sql` is additive for student state and changes existing educational read policies/grants:
+A successful native verifyOtp/getUser is passed to the service-only completion RPC. It locks directory before challenge (same order as admin changes), rechecks generation, attempts/age/consumption, current account status, recovery/returning target, native user email and live native Auth session. Unique email, Auth-user and student-identity constraints prevent duplicate claims. Identity, canonical email/timestamp, active status, seven-day grant and consumed challenge commit together. Conflicts roll back the whole call. Returning login cannot overwrite a binding. A stale competing first-claim generation loses; an admin change invalidates pending codes. Already delivered OTPs cannot activate a reset/suspended record.
 
-- `private.approved_students`: string ID, approved display name, independently authorized unique canonical email, optional course metadata, active flag, operator approval reference and bound unique Auth user ID.
-- `private.student_identities`: broker-verified student↔Auth-user identity; no client writes.
-- `private.student_sessions`: per-Auth-session reader grant, seven-day absolute expiry and revocation time.
-- `private.student_challenges`: random IDs, optional eligible student reference, registered-email snapshot, HMAC lookup key, issue time, bounded attempts and consumed flag. No OTP values stored.
-- `private.student_limits`: durable fixed-hour counters; no raw unknown IDs, emails or IPs.
+## Schema changes
 
-All five private tables enable RLS with no anon/authenticated direct privileges or policies. Only service-only import/provision/challenge RPCs expose narrowly bounded operations. Their EXECUTE privileges are explicitly revoked from PUBLIC, anon and authenticated and granted only to service_role. The migration fixes every definer search_path to empty. Trusted operators/DB owners remain privileged and must protect service keys.
+Reviewed migration `20261109050359_student_self_registration.sql` extends the earlier migration rather than rewriting its history:
 
-`private.is_student()` takes no caller-supplied identity. It checks current auth.uid(), the JWT's verified session_id, the exact live `auth.sessions` row/not_after, unrevoked/unexpired reader grant, verified identity, active directory entry, operator-approved email association, bound Auth ID and current Auth email and non-banned Auth status. A forged user_metadata role/name cannot grant access. Directory suspension, email changes, expired grants and revoked Auth sessions deny access on subsequent requests. No JWT-only stale student role claim is trusted.
+- Adds `field_code`, `verified_email`, `email_verified_at`, `account_status`, `claim_generation`, and a private admin-selected `recovery_email` to approved_students.
+- Canonical active records require verified email/time and Auth user. Existing genuinely verified test identities may migrate; merely pre-enrolled emails are not relabelled OTP-verified. Legacy registered_email/authorization_ref columns remain for preservation but are no longer authorization sources.
+- Adds generation to challenges; revokes unfinished old challenges during transition.
+- Adds private/RLS-protected recovery requests and administrator audit events; no anonymous/student/contributor table grants.
+- Retires the earlier bulk provisioning/binding APIs, including service-role execution. The roster import API can only upsert directory metadata; nonempty email injection is rejected.
+- Adds privileged delivery/claim/recovery routines with PUBLIC/anon/authenticated EXECUTE revoked, service_role only. Admin routines grant authenticated execution but independently check current `private.is_admin()`; Next actions repeat authorization. All definers have empty search_path and qualified objects.
 
-## Authorization matrix
+`private.is_student()` checks current directory active/status/email, verified identity, bound Auth ID/email, non-banned Auth user, unrevoked/unexpired application grant, live auth.sessions/session_id and provider not_after. User-editable metadata is never trusted. Anonymous educational SELECT/search/media capabilities remain revoked by the previous access migration. No original-PDF Storage or staff upload/publishing policy is broadened.
 
-| Capability | Anonymous/unverified Auth | Verified student | Contributor | Admin |
-|---|---|---|---|---|
-| About/Contact/Privacy/Disclaimer, verification/staff sign-in | Yes | Yes | Yes | Yes |
-| Published notes, search and course listings | No | Yes | Yes | Yes |
-| Published page signing | No | Yes | Yes | Yes |
-| Direct original PDFs/render/storage reads | No | No | Existing own-file policy | Existing admin policy |
-| Draft metadata/viewer | No | No | Own only | All |
-| Upload/edit own draft | No | No | Yes | Yes |
-| Publish/catalogue/Contact Inbox | No | No | No | Yes |
-| Directory import/email binding/session grant creation | No | No | No | No ordinary client; trusted operator only |
+## Administration and recovery
 
-Existing anonymous SELECT and browse RPC EXECUTE privileges are revoked, including note column-level grants. Educational SELECT policies now target authenticated sessions and require a current reader/staff predicate; normal Auth login alone is insufficient. Search remains SECURITY INVOKER and preserves weighted FTS/filter/ranking behavior under RLS. Private original PDFs, render publication binding, watermarks, lazy canvases and60second page URL expiry are preserved. Student access never grants original PDFs or direct Storage SELECT.
+Status lookup is exact-ID POST, avoiding generated ID query strings in normal access logs. No public directory browser is added. Admin reset revokes old sessions/codes, removes only the student binding and keeps the ID suspended. It does not delete Auth users, notes, accounts or files. Reviewed recovery locks future OTPs to an admin-selected destination; only a successful OTP restores a canonical binding. Generation checks reject stale admin forms. Read ADMIN-RECOVERY.md before any dispute action. Request contact email is unverified and cannot automatically authorize recovery.
 
-## Expiry/revocation
+## Limits and residual risks
 
-The seven-day grant is an application-enforced absolute session window, independent of long-lived refresh cookies. Auth rotates tokens normally; refresh cannot extend the reader grant. Sign out revokes the grant before Auth sign-out; Sign out all devices revokes all user grants. Admin suspension can deny access immediately. This does not erase notes or modify ownership. Already issued signed URLs remain bearer capabilities for up to60seconds; downloaded/rendered pixels and screenshots cannot be recalled.
+Native OTPs/challenges expire after5minutes and are single-use; attempts/resends and ID/email/hour/day budgets are database-enforced. No OTPs or credentials are stored/logged by this code. Counter digests/private rows are not anonymous if an operator has privileged data. Delivery is best-effort, not a durable queue. Shared budgets may be exhausted. Pending unbound Auth users and reviewed recovery/audit records require private retention/quota review; never delete staff or bound users automatically. Native public Auth APIs also require provider-level throttles. Cookie/header protections do not defeat XSS; existing inline CSP/basic PDF malware-check limitations remain.
 
-## Residual risks
-
-A known ID can be used to trigger bounded emails to its rightful owner; shared limits can be exhausted. Configure provider endpoint throttles and monitor quotas before real rollout. Async dispatch is not durable delivery. Email account compromise, mailbox sharing, directory authorization errors and operator/service-key compromise remain outside OTP's guarantees. Existing inline CSP and basic PDF malware-validation limitations still warrant independent review. Production/no-security-review certification is not claimed. No destructive live tests are authorized.
+Signed pages can remain usable until their60second expiry after revocation; already rendered pixels/screenshots cannot be recalled. Concurrency tests use a serialized PGlite engine; multi-process Postgres/PostgREST contention, real delivery and visual/mobile accessibility need isolated hosted acceptance before activation. No destructive production tests or new public deployment are authorized by this handoff.
