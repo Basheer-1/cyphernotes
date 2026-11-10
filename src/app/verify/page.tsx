@@ -40,7 +40,6 @@ export default function VerifyPage() {
             <Verification />
           </Suspense>
           <div className="flex flex-wrap gap-5 text-sm text-accent">
-            <Link href="/login">Staff sign-in</Link>
             <Link href="/recover">Account recovery</Link>
             <Link href="/privacy">Privacy</Link>
           </div>
