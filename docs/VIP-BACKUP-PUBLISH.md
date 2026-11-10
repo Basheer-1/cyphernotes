@@ -2,6 +2,18 @@
 
 The feature branch does not change production. Do not apply its migration or deploy its Edge/frontend code until the backup below is verified. No new credentials or paid plan are needed for the application: avatar-media reuses the existing server-only STUDENT_BROKER_KEY. Never put real backups or credentials in GitHub or chat.
 
+## Fastest path on Linux
+
+With Node 24+ and Docker running, update your checkout to the feature branch and run:
+
+```bash
+bash scripts/verify-production-backup.sh
+```
+
+The helper prompts locally (hidden input) for the production Session-pooler URL and service-role key, exports database/Auth and Storage, restores both into a new disposable local Supabase stack, compares the original inventory/bindings and every Storage hash, then removes only its disposable local stack. It never applies a production migration or writes production data. No local `psql` installation is needed; PostgreSQL 17 runs in Docker.
+
+Only a successful end-to-end run prints **BACKUP VERIFIED** and writes a private `VERIFIED.txt`. Otherwise it explicitly reports **NOT VERIFIED** and preserves private diagnostics. This helper has been syntax-checked and its prerequisite failure was checked here; a real export/restore has not been run in the agent environment, which lacks Docker and the required credentials. The longer manual procedure below remains available.
+
 ## What Free includes
 
 Supabase recommends off-site CLI exports for Free projects; downloadable scheduled backups/PITR are not a Free-plan recovery procedure. A database dump includes Auth data and Storage metadata, but **does not contain PDF/image bytes**. Export both database and Storage. Dashboard table CSV exports alone omit functions, policies, identities and relationships.
