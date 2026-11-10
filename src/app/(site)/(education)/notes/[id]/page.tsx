@@ -7,7 +7,7 @@ import { LibraryControls } from "@/components/viewer/library-controls";
 import { getReader } from "@/lib/students/access";
 export const metadata = {
   title: "Read notes",
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
   referrer: "no-referrer" as const,
 };
 async function Reader({ params }: { params: Promise<{ id: string }> }) {
