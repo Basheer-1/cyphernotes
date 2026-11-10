@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireReader } from "@/lib/students/access";
+import { getReader } from "@/lib/students/access";
+import { createClient } from "@/lib/supabase/server";
+import { AuthPrompt } from "@/components/auth/auth-prompt";
 import { Avatar } from "@/components/ui/avatar";
 import { Reveal } from "@/components/ui/reveal";
 import type { Contributor, DepartmentLeaders } from "@/lib/contributors/types";
@@ -19,7 +21,8 @@ function pageNumber(value?: string) {
   return Number.isInteger(n) && n > 0 && n <= 10000 ? n : 1;
 }
 async function Content({ searchParams }: { searchParams: Promise<Params> }) {
-  const { db } = await requireReader();
+  const reader = await getReader();
+  const db = reader?.db ?? await createClient();
   const p = await searchParams;
   const page = pageNumber(p.page),
     departmentPage = pageNumber(p.departmentsPage),
@@ -65,7 +68,7 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
             Every shared page makes learning a little easier. Meet our
             contributors and discover the most active voices in each department.
           </p>
-          <Link
+          {reader ? <Link
             href="/profile/contribute"
             className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-accent-fill px-5 py-3 font-medium text-white"
           >
@@ -73,7 +76,7 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
             <span className="ml-3" aria-hidden="true">
               ↗
             </span>
-          </Link>
+          </Link> : <AuthPrompt label="Become a Contributor" />}
         </section>
       </Reveal>
       <section aria-labelledby="rankings-title">
