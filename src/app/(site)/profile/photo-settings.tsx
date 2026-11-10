@@ -22,8 +22,8 @@ export function PhotoSettings({ profile: p }: { profile: StudentProfile }) {
             <span className="text-sm font-normal text-muted">(optional)</span>
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted">
-            JPEG, PNG or WebP · up to 2 MB. Contributors’ photos appear in the
-            directory.
+            JPEG, PNG or WebP · up to 2 MB. Your photo appears beside forum
+            posts and your contributor profile.
           </p>
         </div>
       </div>

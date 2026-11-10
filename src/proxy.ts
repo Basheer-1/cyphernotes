@@ -20,7 +20,7 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const education =
     path === "/" ||
-    /^\/(browse|notes|contributors|profile|api\/avatars|api\/notes)(\/|$)/.test(
+    /^\/(browse|notes|contributors|profile|forum|api\/avatars|api\/notes)(\/|$)/.test(
       path,
     );
   if (

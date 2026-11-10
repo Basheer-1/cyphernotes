@@ -43,7 +43,7 @@ function NavbarContent({
     pathname.startsWith("/subject");
 
   const navLinkClass = (active: boolean) =>
-    `flex min-h-11 items-center rounded-lg px-3
+    `flex min-h-11 items-center rounded-lg px-2 lg:px-3
      text-sm font-medium transition-colors
      hover:text-accent ${active ? "text-accent" : "text-foreground"}`;
 
@@ -112,7 +112,7 @@ function NavbarContent({
         </Link>
 
         {/* Desktop navigation */}
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-1 md:flex lg:gap-4">
           <Link
             href="/"
             aria-current={pathname === "/" ? "page" : undefined}

@@ -1,0 +1,125 @@
+begin;
+insert into auth.users(id,email) values('da000000-0000-4000-8000-000000000001','old-student@example.test'),('da000000-0000-4000-8000-000000000002','peer@example.test'),('da000000-0000-4000-8000-000000000003','existing-admin@example.test');
+insert into auth.sessions(id,user_id) values('db000000-0000-4000-8000-000000000001','da000000-0000-4000-8000-000000000001'),('db000000-0000-4000-8000-000000000002','da000000-0000-4000-8000-000000000002'),('db000000-0000-4000-8000-000000000003','da000000-0000-4000-8000-000000000003'),('db000000-0000-4000-8000-000000000004','da000000-0000-4000-8000-000000000003');
+insert into private.approved_students(student_id,student_name,verified_email,email_verified_at,auth_user_id,account_status) values('FORUM-001','Forum Student','old-student@example.test',now(),'da000000-0000-4000-8000-000000000001','active'),('FORUM-002','Forum Peer','peer@example.test',now(),'da000000-0000-4000-8000-000000000002','active');
+insert into private.approved_students(student_id,student_name) values('FORUM-UNCLAIMED','Unclaimed Student');
+insert into private.student_identities(user_id,student_id) values('da000000-0000-4000-8000-000000000001','FORUM-001'),('da000000-0000-4000-8000-000000000002','FORUM-002');
+insert into private.student_sessions(session_id,user_id) values('db000000-0000-4000-8000-000000000001','da000000-0000-4000-8000-000000000001'),('db000000-0000-4000-8000-000000000002','da000000-0000-4000-8000-000000000002');
+insert into public.staff_members(user_id,role) values('da000000-0000-4000-8000-000000000003','admin');
+select set_config('request.jwt.claim.sub','da000000-0000-4000-8000-000000000001',true);
+select set_config('request.jwt.claims','{"session_id":"db000000-0000-4000-8000-000000000001"}',true);
+set local role authenticated;
+do $$declare t uuid;j jsonb;begin
+ assert (public.forum_status()->>'can_post')::boolean;
+ t:=public.forum_post('A real study question','A plain text explanation with <script>literal text</script>','questions');
+ j:=public.forum_thread(t);assert j->'thread'->>'author_name'='Forum Student';
+ assert not (j->'thread' ?| array['author_id','student_id','email','verified_email','phone']);
+ begin perform public.forum_post('Too soon','Another valid discussion message','questions');raise exception 'Cooldown bypass';exception when raise_exception then assert sqlerrm<>'Cooldown bypass';end;
+ begin perform public.forum_moderate('clear',null,'Unauthorized clear');raise exception 'Student moderated';exception when insufficient_privilege then null;end;
+ begin perform * from private.forum_threads;raise exception 'Private forum table exposed';exception when insufficient_privilege then null;end;
+ assert not has_function_privilege('authenticated','public.operator_prepare_staff_student_link(text,uuid,text,integer)','execute');
+end$$;
+reset role;
+update private.forum_activity set last_post_at=now()-interval '1 minute';
+update private.member_profiles set avatar_path='da000000-0000-4000-8000-000000000001/dc000000-0000-4000-8000-000000000001.webp' where user_id='da000000-0000-4000-8000-000000000001';
+insert into storage.objects(bucket_id,name) values('avatars','da000000-0000-4000-8000-000000000001/dc000000-0000-4000-8000-000000000001.webp');
+select set_config('request.jwt.claim.sub','da000000-0000-4000-8000-000000000002',true);
+select set_config('request.jwt.claims','{"session_id":"db000000-0000-4000-8000-000000000002"}',true);
+set local role authenticated;
+do $$declare t uuid;begin
+ t:=(public.forum_list()->0->>'id')::uuid;
+ assert public.avatar_location((public.forum_thread(t)->'thread'->>'author_profile_id')::uuid) is not null,'Visible forum author photo unavailable';
+ perform public.forum_post('','Helpful explanation','questions',t);
+ assert jsonb_array_length(public.forum_thread(t)->'replies')=1;
+ begin perform public.forum_remove_own(t,false);raise exception 'Peer removed thread';exception when raise_exception then assert sqlerrm<>'Peer removed thread';end;
+end$$;
+reset role;
+update private.forum_activity set last_post_at=now()-interval '1 minute';
+select set_config('request.jwt.claim.sub','da000000-0000-4000-8000-000000000001',true);
+select set_config('request.jwt.claims','{"session_id":"db000000-0000-4000-8000-000000000001"}',true);
+set local role authenticated;
+do $$declare t uuid;begin
+ t:=(public.forum_list()->0->>'id')::uuid;
+ begin perform public.forum_remove_own(t,false);raise exception 'Thread with replies removed by author';exception when raise_exception then assert sqlerrm<>'Thread with replies removed by author';end;
+ begin perform public.forum_post('Fake announcement','This is a fake official announcement','announcements');raise exception 'Announcement elevation';exception when insufficient_privilege then null;end;
+end$$;
+reset role;
+select set_config('request.jwt.claim.sub','da000000-0000-4000-8000-000000000003',true);
+select set_config('request.jwt.claims','{}',true);
+set local role authenticated;
+do $$declare t uuid;p uuid;begin
+ t:=(public.forum_list()->0->>'id')::uuid;p:=(public.forum_thread(t)->'thread'->>'author_profile_id')::uuid;
+ perform public.forum_moderate('pin',t,'Useful discussion');
+ perform public.forum_moderate('lock',t,'Pause the discussion');
+ assert (public.forum_thread(t)->'thread'->>'pinned')::boolean and (public.forum_thread(t)->'thread'->>'locked')::boolean;
+ perform public.forum_moderate('timeout',p,'Please keep posts respectful',15);
+end$$;
+reset role;
+select set_config('request.jwt.claim.sub','da000000-0000-4000-8000-000000000001',true);
+select set_config('request.jwt.claims','{"session_id":"db000000-0000-4000-8000-000000000001"}',true);
+set local role authenticated;
+do $$begin
+ assert not (public.forum_status()->>'can_post')::boolean and private.is_student(),'Timeout affected notes access or failed';
+ begin perform public.forum_post('Ban bypass','Cannot post this while timed out','questions');raise exception 'Timed out user posted';exception when insufficient_privilege then null;end;
+end$$;
+reset role;
+update private.forum_restrictions set until_at=now()-interval '1 second';
+set local role authenticated;
+do $$declare t uuid;begin
+ assert (public.forum_status()->>'can_post')::boolean,'Timeout did not expire';
+ t:=(public.forum_list()->0->>'id')::uuid;
+ begin perform public.forum_post('','Locked reply','questions',t);raise exception 'Locked thread accepted reply';exception when raise_exception then assert sqlerrm<>'Locked thread accepted reply';end;
+end$$;
+reset role;
+select set_config('request.jwt.claim.sub','da000000-0000-4000-8000-000000000003',true);
+select set_config('request.jwt.claims','{}',true);
+set local role authenticated;
+do $$declare t uuid;r uuid;p uuid;begin
+ t:=(public.forum_list()->0->>'id')::uuid;p:=(public.forum_thread(t)->'thread'->>'author_profile_id')::uuid;r:=(public.forum_thread(t)->'replies'->0->>'id')::uuid;
+ perform public.forum_moderate('ban',p,'Repeated spam violation');
+ perform public.forum_moderate('hide_reply',r,'Reply needs review');
+ assert (public.forum_thread(t)->'replies'->0->>'hidden')::boolean;
+ perform public.forum_moderate('restore_reply',r,'Reply reviewed and restored');
+ perform public.forum_moderate('clear',null,'Archive the whole forum');
+ assert jsonb_array_length(public.forum_list())=0 and jsonb_array_length(public.forum_list('','',1,true))=1;
+ assert public.avatar_location(p) is null,'Archived post exposed private student photo';
+ perform public.forum_moderate('restore_thread',t,'Restore reviewed discussion');
+ perform public.forum_moderate('unlock',t,'Discussion can continue');
+ perform public.forum_moderate('unban',p,'Member restriction removed');
+ assert jsonb_array_length(public.forum_thread(t)->'replies')=1,'Clear lost replies';
+ assert jsonb_array_length(public.forum_admin_queue()->'events')>=8;
+end$$;
+reset role;
+-- A previously claimed ID can move to an existing administrator ONLY after a
+-- trusted preparation and native OTP. Neither Auth user nor note ownership merges.
+do $$declare c jsonb;begin
+ perform public.operator_prepare_staff_student_link('FORUM-001','da000000-0000-4000-8000-000000000003','old-student@example.test',0);
+ assert (select verified_email is null and recovery_email='existing-admin@example.test' and auth_user_id is null from private.approved_students where student_id='FORUM-001');
+ assert not exists(select 1 from private.student_sessions where user_id='da000000-0000-4000-8000-000000000001' and revoked_at is null),'Old student sessions survived';
+ c:=public.begin_student_claim('FORUM-UNCLAIMED','staff-mail-capture','existing-admin@example.test');
+ assert public.student_claim_delivery((c->>'challenge')::uuid) is null,'Unprepared ID captured staff mailbox';
+ c:=public.begin_student_claim('FORUM-001','prepared-staff-login',null);
+ assert public.student_claim_delivery((c->>'challenge')::uuid)->>'existing_user'='da000000-0000-4000-8000-000000000003';
+ assert public.attempt_student_challenge((c->>'challenge')::uuid)='existing-admin@example.test';
+ assert not public.complete_student_challenge((c->>'challenge')::uuid,'da000000-0000-4000-8000-000000000001','db000000-0000-4000-8000-000000000001'),'Wrong native user accepted';
+ assert public.complete_student_challenge((c->>'challenge')::uuid,'da000000-0000-4000-8000-000000000003','db000000-0000-4000-8000-000000000004'),'Prepared staff OTP failed';
+ assert (select source='student_admin' from public.staff_members where user_id='da000000-0000-4000-8000-000000000003');
+ assert (select count(*) from auth.users where id in ('da000000-0000-4000-8000-000000000001','da000000-0000-4000-8000-000000000003'))=2,'Auth users merged or removed';
+ assert (select email='old-student@example.test' from auth.users where id='da000000-0000-4000-8000-000000000001');
+end$$;
+select set_config('request.jwt.claim.sub','da000000-0000-4000-8000-000000000003',true);
+select set_config('request.jwt.claims','{"session_id":"db000000-0000-4000-8000-000000000004"}',true);
+set local role authenticated;
+do $$begin assert private.is_admin() and private.is_student();assert public.account_profile()->>'student_id'='FORUM-001';end$$;
+reset role;
+select set_config('request.jwt.claims','{"session_id":"db000000-0000-4000-8000-000000000003"}',true);
+set local role authenticated;
+do $$begin assert not private.is_admin() and not private.is_staff(),'Old password session bypassed OTP';assert not exists(select 1 from public.staff_members),'Staff membership leaked across invalid grant';end$$;
+reset role;
+set local role anon;
+do $$begin
+ assert not has_function_privilege('anon','public.forum_list(text,text,integer,boolean)','execute');
+ assert not has_function_privilege('anon','public.forum_post(text,text,text,uuid)','execute');
+end$$;
+reset role;
+rollback;

@@ -50,6 +50,9 @@ async function Dashboard() {
         <Link href="/admin/students" className="text-accent">
           Student access and recovery
         </Link>
+        <Link href="/admin/forum" className="text-accent">
+          Community settings
+        </Link>
         <Link href="/admin/messages" className="text-accent">
           Contact inbox
         </Link>
