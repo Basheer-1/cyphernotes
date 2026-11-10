@@ -21,18 +21,14 @@ export async function publicMedia(body: {
   const config = getSupabaseConfig();
   if (!config || !UUID.test(body.id)) return null;
   const reader = await getReader();
-  if (!reader) return null;
-  const {
-    data: { session },
-  } = await reader.db.auth.getSession();
-  if (!session) return null;
+  const session = reader ? (await reader.db.auth.getSession()).data.session : null;
   try {
     const response = await fetch(`${config.url}/functions/v1/note-media`, {
       method: "POST",
       headers: {
         apikey: config.key,
         "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`,
+        ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
       },
       body: JSON.stringify(body),
       cache: "no-store",
@@ -83,11 +79,6 @@ export async function pageResponse(
     return NextResponse.json(
       { error: "Page not found" },
       { status: 404, headers },
-    );
-  if (!preview && !(await getReader()))
-    return NextResponse.json(
-      { error: "Verification required" },
-      { status: 401, headers },
     );
   let result;
   if (preview) {
