@@ -55,7 +55,8 @@ select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000001'
 set local role authenticated;
 do $$declare draft uuid;begin
  assert private.is_staff(),'Approval did not grant current session';
- draft:=public.create_note_draft('cd000000-0000-4000-8000-000000000001','Private VIP draft');
+ draft:=public.create_note_draft('cd000000-0000-4000-8000-000000000001','Private VIP draft','',array[]::text[],array['Spoof Lecturer'],'Spoof Credit');
+ assert (select contributor_name='Alpha Student' and cardinality(assigned_lecturer_names)=0 from public.notes where id=draft),'Untrusted draft credit or lecturer override accepted';
  begin update public.notes set status='published' where id=draft;raise exception 'Contributor published';exception when insufficient_privilege then null;end;
  assert (public.account_profile()->>'role')='contributor';
 end$$;
