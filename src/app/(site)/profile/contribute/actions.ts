@@ -20,11 +20,44 @@ export async function applyContributor(
     p_phone: input.phone,
     p_reason: input.reason,
   });
-  if (error)
+  if (error) {
+    // Distinguish a real pending application from a failed insert.
+    // The RPC never returns sensitive internal errors to the browser.
+    const status = await db.rpc("my_applications");
+    if (!status.error && status.data) {
+      const applications = status.data.applications as Array<{
+        status: string;
+        updated_at: string;
+      }>;
+      const active = applications.find(
+        (a) => a.status === "pending" || a.status === "under_review",
+      );
+      if (active) {
+        revalidatePath("/profile/contribute");
+        return {
+          success: "Your application is under review. You do not need to submit it again.",
+        };
+      }
+      const recent = applications.some(
+        (a) => (a.status === "rejected" || a.status === "approved") &&
+          Date.parse(a.updated_at) > Date.now() - 7 * 24 * 60 * 60 * 1000,
+      );
+      const events = status.data.events as Array<{
+        action: string;
+        created_at: string;
+      }>;
+      const recentRevocation = events.some(
+        (e) => e.action === "revoked" &&
+          Date.parse(e.created_at) > Date.now() - 7 * 24 * 60 * 60 * 1000,
+      );
+      if (recent || recentRevocation) {
+        return { error: "You can apply again seven days after your last decision or revocation." };
+      }
+    }
     return {
-      error:
-        "Unable to submit. You may already have an active request or need to wait seven days after your last decision. Refresh to see your status.",
+      error: "We could not save your application. Nothing has been confirmed yet. Please retry or contact the team if the problem continues.",
     };
+  }
   revalidatePath("/profile/contribute");
   revalidatePath("/admin/contributors");
   return {

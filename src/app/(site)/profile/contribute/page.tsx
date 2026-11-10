@@ -59,11 +59,7 @@ async function Content() {
         </p>
       ) : active ? (
         <p role="status" className="rounded-xl bg-accent/10 p-4">
-          Your application is{" "}
-          {applications
-            .find((a) => a.status === "pending" || a.status === "under_review")
-            ?.status.replaceAll("_", " ")}
-          . No further action is needed.
+          Your application is under review. It has been received, and you do not need to submit it again.
         </p>
       ) : (
         <ActionForm action={applyContributor} label="Submit application">

@@ -29,6 +29,7 @@ const migrations = (
       !name.endsWith("_personal_library.sql") &&
       !name.endsWith("_public_readonly.sql") &&
       !name.endsWith("_community_forum_and_staff_otp.sql") &&
+      !name.endsWith("_fix_contributor_phone.sql") &&
       !name.endsWith("_contributor_experience.sql") &&
       !name.endsWith("_student_access.sql") &&
       !name.endsWith("_student_self_registration.sql") &&
