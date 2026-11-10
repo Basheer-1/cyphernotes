@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireReader } from "@/lib/students/access";
+import { getReader } from "@/lib/students/access";
+import { createClient } from "@/lib/supabase/server";
+import { AuthPrompt } from "@/components/auth/auth-prompt";
 import { UUID } from "@/lib/notes/validation";
 import { Avatar } from "@/components/ui/avatar";
 import { ActionForm } from "@/components/staff/action-form";
@@ -22,9 +24,10 @@ async function Content({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ page?: string }>;
 }) {
-  const { db } = await requireReader(),
-    { id } = await params,
-    p = await searchParams;
+  const reader = await getReader();
+  const db = reader?.db ?? await createClient();
+  const { id } = await params;
+  const p = await searchParams;
   if (!UUID.test(id)) notFound();
   const page = Math.max(
     1,
@@ -32,7 +35,7 @@ async function Content({
   );
   const [result, sr] = await Promise.all([
     db.rpc("forum_thread", { p_id: id, p_page: page }),
-    db.rpc("forum_status"),
+    reader ? db.rpc("forum_status") : Promise.resolve({ data: { can_post: false, is_admin: false, restriction: null }, error: null }),
   ]);
   if (result.error || sr.error)
     throw new Error("Unable to load this discussion.");
@@ -180,6 +183,11 @@ async function Content({
         <p className="text-sm text-muted">
           This discussion is closed to replies.
         </p>
+      ) : !reader ? (
+        <section className="glass-panel p-6">
+          <h2 className="mb-4 text-lg font-semibold">Want to reply?</h2>
+          <AuthPrompt label="Sign in to reply" />
+        </section>
       ) : null}
     </div>
   );
