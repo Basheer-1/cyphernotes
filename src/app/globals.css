@@ -15,7 +15,7 @@
   color-scheme: dark;
 
   --background: #0b0d10;
-  --surface: rgba(255, 255, 255, 0.06);
+  --surface: rgba(23, 25, 30, 0.96);
   --surface-solid: #17191e;
   --border: rgba(255, 255, 255, 0.1);
   --foreground: #e6e8eb;
@@ -32,7 +32,7 @@ html.light {
   color-scheme: light;
 
   --background: #f4f5f7;
-  --surface: rgba(255, 255, 255, 0.7);
+  --surface: rgba(255, 255, 255, 0.97);
   --surface-solid: #ffffff;
   --border: rgba(0, 0, 0, 0.08);
   --foreground: #14161a;
@@ -137,17 +137,17 @@ html.light .site-background {
   border-radius: var(--radius-card);
 }
 
-/*
- * Blur only when the browser supports it.
- * Avoid applying blur to long text and PDF pages.
+/* Opaque header and content surfaces prevent underlying text bleeding through.
+ * Keep depth via border/shadow rather than transparency or backdrop blur.
  */
-@supports (backdrop-filter: blur(14px)) {
-  .glass-navbar,
-  .glass-panel {
-    background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
+.glass-navbar {
+  position: relative;
+  isolation: isolate;
+  z-index: 50;
+  background: var(--surface-solid);
+}
+.glass-panel {
+  background: var(--surface-solid);
 }
 
 /* User accessibility preferences */
