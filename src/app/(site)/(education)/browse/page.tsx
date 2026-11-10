@@ -1,4 +1,3 @@
-import { requireReader } from "@/lib/students/access";
 import { Suspense } from "react";
 import Link from "next/link";
 import {
@@ -37,7 +36,6 @@ async function Results({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  await requireReader();
   const { filters, error } = parseFilters(await searchParams);
   if (error)
     return (

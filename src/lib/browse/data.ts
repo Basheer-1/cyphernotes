@@ -1,6 +1,6 @@
 import "server-only";
 import { effectiveLecturers } from "@/lib/notes/lecturers";
-import { requireReader } from "@/lib/students/access";
+import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import type { Department, Subject } from "@/lib/catalogue/data";
 import type { Filters } from "./filters";
@@ -20,9 +20,9 @@ export type PublishedNote = {
   lecturer_names: string[];
   contributor_name: string;
 };
-// Educational reads always carry the verified request session. Never shared-cache.
+// Public published-note metadata is guarded by PostgreSQL RLS. Never shared-cache.
 async function readerClient() {
-  return (await requireReader()).db;
+  return createClient();
 }
 export async function getPublicCatalogue() {
   await connection();
@@ -78,7 +78,6 @@ export async function publicResult<T>(
   load: () => Promise<T>,
 ): Promise<T | null> {
   await connection();
-  await requireReader();
   try {
     return await load();
   } catch {

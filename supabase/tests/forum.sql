@@ -118,7 +118,10 @@ do $$begin assert not private.is_admin() and not private.is_staff(),'Old passwor
 reset role;
 set local role anon;
 do $$begin
- assert not has_function_privilege('anon','public.forum_list(text,text,integer,boolean)','execute');
+ assert has_function_privilege('anon','public.forum_list(text,text,integer,boolean)','execute');
+ assert jsonb_array_length(public.forum_list())=1,'Public discussion list unavailable';
+ assert public.forum_thread((public.forum_list()->0->>'id')::uuid) is not null,'Guest cannot read discussion';
+ begin perform public.forum_list('','',1,true);raise exception 'Guest archive visible';exception when insufficient_privilege then null;end;
  assert not has_function_privilege('anon','public.forum_post(text,text,text,uuid)','execute');
 end$$;
 reset role;

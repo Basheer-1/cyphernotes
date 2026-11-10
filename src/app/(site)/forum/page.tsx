@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireReader } from "@/lib/students/access";
+import { getReader } from "@/lib/students/access";
+import { createClient } from "@/lib/supabase/server";
+import { AuthPrompt } from "@/components/auth/auth-prompt";
 import { Avatar } from "@/components/ui/avatar";
 import { Reveal } from "@/components/ui/reveal";
 import { Restriction } from "@/components/forum/restriction";
@@ -21,8 +23,9 @@ async function Content({
     archive?: string;
   }>;
 }) {
-  const { db } = await requireReader(),
-    p = await searchParams,
+  const reader = await getReader();
+  const db = reader?.db ?? await createClient();
+  const p = await searchParams,
     q = (p.q ?? "").slice(0, 100),
     category = forumCategories.some((c) => c[0] === p.category)
       ? p.category!
@@ -31,7 +34,9 @@ async function Content({
       1,
       Math.min(10000, Number.parseInt(p.page ?? "1", 10) || 1),
     );
-  const sr = await db.rpc("forum_status");
+  const sr = reader
+    ? await db.rpc("forum_status")
+    : { data: { can_post: false, is_admin: false, restriction: null }, error: null };
   if (sr.error) throw new Error("Unable to load community access.");
   const status = sr.data as ForumStatus,
     archive = p.archive === "1" && status.is_admin;
@@ -59,7 +64,7 @@ async function Content({
           discussions respectful and avoid posting private contact details.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-5">
-          {status.can_post && (
+          {!reader ? <AuthPrompt label="Start a discussion" /> : status.can_post && (
             <Link
               href="/forum/new"
               className="inline-flex min-h-11 items-center rounded-xl bg-accent-fill px-5 py-3 font-medium text-white"

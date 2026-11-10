@@ -1,5 +1,5 @@
 import { Reveal } from "@/components/ui/reveal";
-import { requireReader } from "@/lib/students/access";
+import { getReader } from "@/lib/students/access";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getPublishedNotes, publicResult } from "@/lib/browse/data";
@@ -26,13 +26,13 @@ async function LatestNotes() {
 }
 
 async function HomeContent() {
-  const reader = await requireReader();
+  const reader = await getReader();
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
       <p className="mx-auto mb-6 max-w-3xl text-center text-sm font-medium text-accent">
-        {reader.name
+        {reader?.name
           ? `Assalamu Alaikum, ${reader.name}!`
-          : "Welcome to CypherNotes, staff."}
+          : "Welcome to CypherNotes."}
       </p>
       <Reveal>
         <section className="mx-auto max-w-3xl text-center">
@@ -126,7 +126,7 @@ async function HomeContent() {
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<p role="status">Checking your access…</p>}>
+    <Suspense fallback={<p role="status">Loading study resources…</p>}>
       <HomeContent />
     </Suspense>
   );

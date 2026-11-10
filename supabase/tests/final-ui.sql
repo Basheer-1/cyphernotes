@@ -53,8 +53,8 @@ update private.student_sessions set revoked_at=now() where user_id='fa000000-000
 set local role authenticated;
 do $$begin
  assert public.current_student_profile() is null,'Revoked profile leaked';
- assert (select count(*) from public.browse_published_notes('',null,null,null,1,'recent',12,null))=0,'Revoked reader search';
- assert (select count(*) from public.reader_lecturers())=0,'Revoked lecturer directory';
+ assert (select count(*) from public.browse_published_notes('',null,null,null,1,'recent',12,null))=2,'Public published search unavailable after revocation';
+ assert (select count(*) from public.reader_lecturers())=2,'Public lecturer directory unavailable after revocation';
 end$$;
 reset role;
 select set_config('request.jwt.claim.sub','fa000000-0000-4000-8000-000000000002',true);
@@ -70,8 +70,9 @@ reset role;
 set local role anon;
 do $$begin
  assert not has_function_privilege('anon','public.current_student_profile()','execute');
- assert not has_function_privilege('anon','public.reader_lecturers()','execute');
- assert not has_function_privilege('anon','public.browse_published_notes(text,uuid,integer,uuid,integer,text,integer,text)','execute');
+ assert has_function_privilege('anon','public.reader_lecturers()','execute');
+ assert has_function_privilege('anon','public.browse_published_notes(text,uuid,integer,uuid,integer,text,integer,text)','execute');
+ assert (select count(*) from public.browse_published_notes())=2,'Published notes unavailable to guests';
  begin perform public.current_student_profile();raise exception 'Anonymous profile access';exception when insufficient_privilege then null;end;
 end$$;
 reset role;

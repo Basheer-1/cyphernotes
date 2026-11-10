@@ -75,7 +75,8 @@ Deno.serve(async (req: Request) => {
         }
       }
     }
-    if (!actor) return reply({ error: "Verification required" }, 401);
+    if (!actor && !["manifest", "page"].includes(op))
+      return reply({ error: "Verification required" }, 401);
     if (op === "manifest" || op === "page") {
       const { data: allowed, error: limitError } = await db.rpc(
         "consume_viewer_budget",
@@ -91,7 +92,8 @@ Deno.serve(async (req: Request) => {
       .select("id,title,description,status,contributor_id,active_render_id")
       .eq("id", id)
       .maybeSingle();
-    if (!note || !canRead(note, actor))
+    if (!note || !canRead(note, actor) ||
+        ((op === "manifest" || op === "page") && note.status === "published" && !note.active_render_id))
       return reply({ error: "Note not found" }, 404);
     const { data: render } = await db
       .from("note_renders")
