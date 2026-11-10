@@ -37,8 +37,9 @@ export async function createDraft(
     p_title: input.title,
     p_description: input.description,
     p_tags: input.tags,
-    p_contributor_name: input.contributorName,
-    p_lecturer_names: input.lecturerNames,
+    // Names are derived from verified identity and catalogue in the database.
+    p_contributor_name: "",
+    p_lecturer_names: [],
   });
   if (error || typeof id !== "string" || !UUID.test(id))
     return {
@@ -63,8 +64,6 @@ export async function updateDraft(
       title: input.title,
       description: input.description,
       tags: input.tags,
-      contributor_name: input.contributorName,
-      assigned_lecturer_names: input.lecturerNames,
       subject_id: input.subjectId,
     })
     .eq("id", id)

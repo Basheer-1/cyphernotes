@@ -62,7 +62,7 @@ set local role authenticated;
 do $$declare draft uuid;begin
  assert public.current_student_profile() is null,'Staff could impersonate student profile';
  draft:=public.create_note_draft('fd000000-0000-4000-8000-000000000001','Assigned draft','','{}',array['Staff Lecturer'],'');
- assert (select assigned_lecturer_names=array['Staff Lecturer'] from public.notes where id=draft),'Draft assignment lost';
+ assert (select cardinality(assigned_lecturer_names)=0 from public.notes where id=draft),'Draft did not inherit catalogue lecturers';
  update public.notes set assigned_lecturer_names=array['Edited Lecturer'] where id=draft;
  assert (select assigned_lecturer_names=array['Edited Lecturer'] from public.notes where id=draft),'Draft assignment edit failed';
 end$$;

@@ -106,7 +106,7 @@ export function NoteFields({
           <SubjectOptions subjects={subjects} departments={departments} />
         </select>
       </label>
-      <AttributionFields note={note} />
+      <p className="text-sm text-muted">Contributor credit comes from your verified student profile. Lecturer names are inherited from the subject catalogue.</p>
       <label className="block text-sm font-medium">
         Tags <span className="text-muted">(optional)</span>
         <input

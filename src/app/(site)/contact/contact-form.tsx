@@ -15,11 +15,13 @@ export function ContactForm({
   configured,
   siteKey,
   student,
+  department,
 }: {
   startedAt: number;
   configured: boolean;
   siteKey: string;
   student: boolean;
+  department: string | null;
 }) {
   const [state, action, pending] = useActionState(sendContact, {});
   const [active, setActive] = useState(false);
@@ -100,6 +102,12 @@ export function ContactForm({
                 />
               </label>
             </>
+          )}
+          {student && (
+            <div className="rounded-xl border border-line bg-surface-solid p-4 text-sm">
+              <span className="text-muted">Department</span>
+              <p className="mt-1 font-medium">{department || "Not specified"}</p>
+            </div>
           )}
           <label className="block text-sm font-medium">
             Issue category
