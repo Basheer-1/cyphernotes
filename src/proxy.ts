@@ -18,22 +18,10 @@ export async function proxy(request: NextRequest) {
     });
   }
   const path = request.nextUrl.pathname;
-  const education =
-    path === "/" ||
-    /^\/(browse|notes|contributors|profile|forum|api\/avatars|api\/notes)(\/|$)/.test(
-      path,
-    );
-  if (
-    !education &&
-    !/^\/(verify|recover|contact|login|staff|admin|api\/staff)(\/|$)/.test(path)
-  )
-    return NextResponse.next();
+  if (!/^\/(verify|recover|login|staff|admin|profile|forum|browse|notes|contributors|api\/staff|api\/notes|api\/avatars)(\/|$)/.test(path) && path !== "/") return NextResponse.next();
   let response = NextResponse.next({ request });
   const config = getSupabaseConfig();
-  if (!config)
-    return education
-      ? NextResponse.redirect(new URL("/verify", request.url))
-      : response;
+  if (!config) return response;
   const supabase = createServerClient(config.url, config.key, {
     cookieOptions: {
       httpOnly: true,
@@ -91,6 +79,16 @@ export async function proxy(request: NextRequest) {
   // Authenticated responses must never enter a shared cache.
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};  // Refresh sessions, but never require sign-in to read public pages.
+  await supabase.auth.getUser();
+  response.headers.set("Cache-Control", "private, no-store");
+  if (/^\/(admin|staff|profile|verify|recover|login)(\/|$)/.test(path))
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 
