@@ -14,7 +14,7 @@ export async function applyContributor(
   if (!input)
     return {
       error:
-        "Enter a phone number with country code, e.g. +923001234567. Keep the optional reason within 1,000 characters on one line.",
+        "Enter an 11-digit Pakistani mobile number, e.g. 03001234567. Keep the optional reason within 1,000 characters on one line.",
     };
   const { error } = await db.rpc("apply_contributor", {
     p_phone: input.phone,
