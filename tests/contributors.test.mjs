@@ -12,20 +12,22 @@ function form(phone, reason = "") {
   f.set("student_name", "Forged");
   return f;
 }
-test("application input normalizes international phones, ignores identity fields and rejects invalid data", () => {
-  assert.deepEqual(applicationInput(form("+92 (300) 123-4567", "My notes")), {
+test("application input accepts local 11-digit phones, ignores identity fields and rejects invalid data", () => {
+  assert.deepEqual(applicationInput(form("03001234567", "My notes")), {
     phone: "+923001234567",
     reason: "My notes",
   });
   for (const phone of [
-    "03001234567",
-    "+0123456789",
+    "+923001234567",
+    "+92 (300) 123-4567",
+    "0300123456",
+    "030012345678",
+    "02001234567",
+    "03001234abc",
     "+92javascript:alert(1)",
-    "+1",
-    "+1234567890123456",
   ])
     assert.equal(applicationInput(form(phone)), null);
-  assert.equal(applicationInput(form("+923001234567", "x".repeat(1001))), null);
+  assert.equal(applicationInput(form("03001234567", "x".repeat(1001))), null);
 });
 test("image decoder rejects spoofed, oversized and animated images; strips metadata and resizes", async () => {
   const jpg = await sharp({
