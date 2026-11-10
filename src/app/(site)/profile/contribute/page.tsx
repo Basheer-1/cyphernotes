@@ -74,8 +74,11 @@ async function Content() {
               type="tel"
               autoComplete="tel"
               required
-              maxLength={40}
-              placeholder="+923001234567"
+              maxLength={11}
+              minLength={11}
+              inputMode="numeric"
+              pattern="03[0-9]{9}"
+              placeholder="03001234567"
               aria-describedby="phone-help"
               className="vip-input mt-2"
             />
