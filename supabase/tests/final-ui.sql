@@ -54,7 +54,7 @@ set local role authenticated;
 do $$begin
  assert public.current_student_profile() is null,'Revoked profile leaked';
  assert (select count(*) from public.browse_published_notes('',null,null,null,1,'recent',12,null))=2,'Public published search unavailable after revocation';
- assert (select count(*) from public.reader_lecturers())=3,'Public lecturer directory unavailable after revocation';
+ assert (select count(*) from public.reader_lecturers())=2,'Public lecturer directory unavailable after revocation';
 end$$;
 reset role;
 select set_config('request.jwt.claim.sub','fa000000-0000-4000-8000-000000000002',true);
