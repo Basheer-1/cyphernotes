@@ -173,7 +173,8 @@ select public.apply_contributor('+923001234568','New examples after seven days')
 reset role;
 set local role anon;
 do $$begin
- assert not has_function_privilege('anon','public.contributor_directory(text,uuid,text,integer)','execute');
+ assert has_function_privilege('anon','public.contributor_directory(text,uuid,text,integer)','execute');
+ assert jsonb_array_length(public.contributor_directory())>0,'Public contributor directory unavailable';
  assert not has_function_privilege('anon','public.avatar_location(uuid)','execute');
  assert not exists(select 1 from storage.objects where bucket_id='avatars'),'Anonymous photo leaked';
 end$$;
