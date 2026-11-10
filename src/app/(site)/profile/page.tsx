@@ -27,6 +27,10 @@ async function Content() {
           <dd className="mt-1 break-all">{p.verified_email}</dd>
         </div>
         <div>
+          <dt className="text-muted">Department</dt>
+          <dd className="mt-1 break-words">{p.department || "Not specified"}</dd>
+        </div>
+        <div>
           <dt className="text-muted">Access</dt>
           <dd className="mt-1 capitalize">{p.role}</dd>
         </div>
