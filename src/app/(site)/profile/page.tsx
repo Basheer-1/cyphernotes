@@ -32,6 +32,11 @@ async function Content() {
         </div>
       </dl>
       <PhotoSettings profile={p} />
+      <div className="mt-8 rounded-xl border border-line p-5">
+        <h2 className="text-lg font-semibold">My study library</h2>
+        <p className="mt-2 text-sm text-muted">View bookmarks and track notes you have completed.</p>
+        <Link href="/profile/library" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent">Open my library →</Link>
+      </div>
       <div className="mt-8 border-t border-line pt-5">
         <Link
           href={p.role === "student" ? "/profile/contribute" : "/staff"}
