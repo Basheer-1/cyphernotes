@@ -11,7 +11,7 @@ async function SessionLayout({ children }: { children: ReactNode }) {
   const profile = reader ? await getStudentProfile(reader.db) : undefined;
   return (
     <div className="site-background flex min-h-dvh flex-col">
-      <Navbar profile={profile} />
+      <Navbar profile={profile} loginEnabled={process.env.STUDENT_OTP_ENABLED === "true" && Boolean(process.env.STUDENT_BROKER_KEY)} />
       <div className="flex-1">
         <PageMotion>{children}</PageMotion>
       </div>
