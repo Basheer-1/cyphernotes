@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getPublishedAttribution } from "@/lib/browse/data";
 import { publicMedia } from "@/lib/media/access";
 import { SecureViewer } from "@/components/viewer/secure-viewer";
+import { LibraryControls } from "@/components/viewer/library-controls";
+import { getReader } from "@/lib/students/access";
 export const metadata = {
   title: "Read notes",
   robots: { index: false, follow: false },
@@ -14,7 +16,13 @@ async function Reader({ params }: { params: Promise<{ id: string }> }) {
   if (!manifest) notFound();
   const attribution = await getPublishedAttribution(id);
   if (!attribution) notFound();
-  return <SecureViewer id={id} manifest={{ ...manifest, ...attribution }} />;
+  const reader = await getReader();
+  const state = reader ? await reader.db.from("note_library")
+    .select("saved,completed").eq("note_id", id).maybeSingle() : null;
+  return <>
+    {reader && <LibraryControls noteId={id} saved={state?.data?.saved ?? false} completed={state?.data?.completed ?? false} />}
+    <SecureViewer id={id} manifest={{ ...manifest, ...attribution }} />
+  </>;
 }
 export default function NotePage(props: { params: Promise<{ id: string }> }) {
   return (

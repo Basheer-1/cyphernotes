@@ -101,6 +101,13 @@ export function StudentProfile({ profile }: { profile: Profile }) {
           >
             Profile settings
           </Link>
+          <Link
+            href="/profile/library"
+            onClick={() => setOpen(false)}
+            className="min-h-11 rounded-xl px-4 py-3 hover:bg-accent/10"
+          >
+            My study library
+          </Link>
           {profile.role === "student" && (
             <Link
               href="/profile/contribute"
