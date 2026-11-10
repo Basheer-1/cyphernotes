@@ -20,9 +20,11 @@ export async function sendContact(
       error:
         "Please wait a few seconds before sending. Refresh an expired form.",
     };
-  const { getReader } = await import("@/lib/students/access");
+  const { getReader, hasStudentIdentity } = await import(
+    "@/lib/students/access"
+  );
   const reader = await getReader();
-  const student = reader?.role === "student";
+  const student = await hasStudentIdentity(reader);
   const subject =
     typeof form.get("subject") === "string"
       ? String(form.get("subject")).trim()

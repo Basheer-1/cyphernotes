@@ -57,3 +57,12 @@ next-env.d.ts
 *.csv
 !templates/students-template.csv
 __pycache__/
+
+
+# Off-site backup contents are never source artifacts.
+/backups/
+*.dump
+roles.sql
+schema.sql
+data.sql
+manifest.json

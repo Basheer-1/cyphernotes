@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/ui/reveal";
 import Link from "next/link";
 import { NoteAttribution } from "@/components/content/note-attribution";
 import type { PublishedNote } from "@/lib/browse/data";
@@ -12,39 +13,44 @@ export function NoteCards({
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {notes.map((note) => (
-        <article key={note.id} className="glass-panel flex flex-col p-6">
-          <p className="break-words text-sm text-accent">
-            {note.department_name} · {note.subject_code} · Semester{" "}
-            {note.semester}
-          </p>
-          <Heading className="mt-3 break-words text-xl font-semibold">
+        <Reveal key={note.id}>
+          <article className="glass-panel interactive-card flex h-full flex-col p-6">
+            <p className="break-words text-sm text-accent">
+              {note.department_name} · {note.subject_code} · Semester{" "}
+              {note.semester}
+            </p>
+            <Heading className="mt-3 break-words text-xl font-semibold">
+              <Link
+                prefetch={false}
+                href={`/notes/${note.id}`}
+                className="hover:text-accent"
+              >
+                {note.title}
+              </Link>
+            </Heading>
+            <p className="mt-3 line-clamp-3 break-words text-sm leading-relaxed text-muted">
+              {note.description ||
+                "Open these notes in the secure online reader."}
+            </p>
+            <p className="mt-5 text-sm text-muted">{note.subject_name}</p>
+            <NoteAttribution
+              lecturerNames={note.lecturer_names}
+              contributorName={note.contributor_name}
+            />
+            {note.tags?.length > 0 && (
+              <p className="mt-3 break-words text-xs text-muted">
+                Tags: {note.tags.join(" · ")}
+              </p>
+            )}
             <Link
               prefetch={false}
               href={`/notes/${note.id}`}
-              className="hover:text-accent"
+              className="mt-auto pt-6 text-sm font-semibold text-accent"
             >
-              {note.title}
+              Read notes <span aria-hidden="true">→</span>
             </Link>
-          </Heading>
-          <p className="mt-3 line-clamp-3 break-words text-sm leading-relaxed text-muted">
-            {note.description ||
-              "Open these notes in the secure online reader."}
-          </p>
-          <p className="mt-5 text-sm text-muted">{note.subject_name}</p>
-          <NoteAttribution lecturerNames={note.lecturer_names} contributorName={note.contributor_name} />
-          {note.tags?.length > 0 && (
-            <p className="mt-3 break-words text-xs text-muted">
-              Tags: {note.tags.join(" · ")}
-            </p>
-          )}
-          <Link
-            prefetch={false}
-            href={`/notes/${note.id}`}
-            className="mt-auto pt-6 text-sm font-semibold text-accent"
-          >
-            Read notes <span aria-hidden="true">→</span>
-          </Link>
-        </article>
+          </article>
+        </Reveal>
       ))}
     </div>
   );

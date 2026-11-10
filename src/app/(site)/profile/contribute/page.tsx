@@ -1,0 +1,164 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { requireReader } from "@/lib/students/access";
+import { getStudentProfile } from "@/lib/students/profile";
+import { ActionForm } from "@/components/staff/action-form";
+import { applyContributor } from "./actions";
+import type { Application, ContributorEvent } from "@/lib/contributors/types";
+export const metadata = { title: "Become a Contributor" };
+async function Content() {
+  const { db, role } = await requireReader();
+  const [profile, result] = await Promise.all([
+    getStudentProfile(db),
+    db.rpc("my_applications"),
+  ]);
+  if (result.error)
+    throw new Error("Unable to load applications. Please retry.");
+  const { applications, events } = result.data as {
+    applications: Application[];
+    events: ContributorEvent[];
+  };
+  const active = applications.some(
+    (a) => a.status === "pending" || a.status === "under_review",
+  );
+  return (
+    <section className="glass-panel p-6 sm:p-10">
+      <p className="text-sm font-medium text-accent">Share what you know</p>
+      <h1 className="mt-3 text-3xl font-bold">Become a Contributor</h1>
+      <p className="mt-4 leading-relaxed text-muted">
+        Help students learn with your own notes. The team reviews every
+        application, and only administrators publish notes.
+      </p>
+      <dl className="my-6 grid gap-4 rounded-xl border border-line p-5 text-sm sm:grid-cols-2">
+        <div>
+          <dt className="text-muted">Name</dt>
+          <dd className="mt-1 break-words">{profile.student_name}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">Student ID</dt>
+          <dd className="mt-1 break-all">
+            {profile.student_id || "Legacy staff account"}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted">Verified email</dt>
+          <dd className="mt-1 break-all">{profile.verified_email}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">Department</dt>
+          <dd className="mt-1">{profile.department || "Not specified"}</dd>
+        </div>
+      </dl>
+      {role !== "student" ? (
+        <p className="rounded-xl bg-accent/10 p-4">
+          Your account has {role} permissions.{" "}
+          <Link href="/staff" className="text-accent underline">
+            Open your dashboard
+          </Link>
+          .
+        </p>
+      ) : active ? (
+        <p role="status" className="rounded-xl bg-accent/10 p-4">
+          Your application is{" "}
+          {applications
+            .find((a) => a.status === "pending" || a.status === "under_review")
+            ?.status.replaceAll("_", " ")}
+          . No further action is needed.
+        </p>
+      ) : (
+        <ActionForm action={applyContributor} label="Submit application">
+          <label className="block text-sm font-medium">
+            Phone number
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              required
+              maxLength={40}
+              placeholder="+923001234567"
+              aria-describedby="phone-help"
+              className="vip-input mt-2"
+            />
+          </label>
+          <p id="phone-help" className="text-xs leading-relaxed text-muted">
+            Used only by the team for application-related contact. Your phone
+            number is never shown in the contributor directory.
+          </p>
+          <label className="block text-sm font-medium">
+            Reason for applying <span className="text-muted">(optional)</span>
+            <input
+              name="reason"
+              maxLength={1000}
+              className="vip-input mt-2"
+              placeholder="What would you like to contribute?"
+            />
+          </label>
+          <p className="text-xs text-muted">
+            After a rejection or revocation, you can reapply after seven days.
+            Duplicate pending applications are blocked.
+          </p>
+        </ActionForm>
+      )}
+      {applications.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-lg font-semibold">Application history</h2>
+          <ul className="mt-4 divide-y divide-line">
+            {applications.map((a) => (
+              <li key={a.id} className="py-4 text-sm">
+                <p className="font-medium capitalize">
+                  {a.status.replaceAll("_", " ")}{" "}
+                  <span className="ml-2 font-normal text-muted">
+                    {new Date(a.created_at).toLocaleDateString("en-GB", {
+                      timeZone: "Asia/Karachi",
+                    })}
+                  </span>
+                </p>
+                {a.decision_reason && (
+                  <p className="mt-2 break-words text-muted">
+                    {a.decision_reason}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {events.length > 0 && (
+        <details className="mt-6">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm text-accent">
+            Review timeline
+          </summary>
+          <ul className="space-y-3 text-sm">
+            {events.map((e, i) => (
+              <li key={i} className="break-words">
+                <span className="capitalize">
+                  {e.action.replaceAll("_", " ")}
+                </span>{" "}
+                ·{" "}
+                {new Date(e.created_at).toLocaleDateString("en-GB", {
+                  timeZone: "Asia/Karachi",
+                })}
+                {e.reason && ` — ${e.reason}`}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <Link
+        href="/profile"
+        className="mt-8 inline-flex min-h-11 items-center text-sm text-accent"
+      >
+        ← Profile settings
+      </Link>
+    </section>
+  );
+}
+export default function ApplyPage() {
+  return (
+    <main className="mx-auto w-full max-w-3xl px-4 py-12">
+      <Suspense fallback={<p role="status">Loading your application…</p>}>
+        <Content />
+      </Suspense>
+    </main>
+  );
+}

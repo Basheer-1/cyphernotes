@@ -10,3 +10,15 @@ export async function requireReader() {
   if (!reader) redirect("/verify");
   return reader;
 }
+
+/** Contributor promotion preserves the student's verified Contact identity. */
+export async function hasStudentIdentity(
+  reader: Awaited<ReturnType<typeof getReader>>,
+) {
+  if (!reader) return false;
+  if (reader.role === "student") return true;
+  const { data, error } = await reader.db.rpc("student_reader_profile");
+  if (error)
+    throw new Error("Unable to verify your account identity. Please retry.");
+  return typeof data === "string" && Boolean(data);
+}

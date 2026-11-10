@@ -1,0 +1,57 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { requireReader } from "@/lib/students/access";
+import { getStudentProfile } from "@/lib/students/profile";
+import { PhotoSettings } from "./photo-settings";
+export const metadata = { title: "Profile settings" };
+async function Content() {
+  const { db } = await requireReader(),
+    p = await getStudentProfile(db);
+  return (
+    <section className="glass-panel p-6 sm:p-10">
+      <p className="text-sm font-medium text-accent">Your account</p>
+      <h1 className="mt-3 text-3xl font-bold">Profile settings</h1>
+      <dl className="my-7 space-y-4 text-sm">
+        <div>
+          <dt className="text-muted">Name</dt>
+          <dd className="mt-1 break-words font-medium">{p.student_name}</dd>
+        </div>
+        {p.student_id && (
+          <div>
+            <dt className="text-muted">Student ID</dt>
+            <dd className="mt-1">{p.student_id}</dd>
+          </div>
+        )}
+        <div>
+          <dt className="text-muted">Verified email</dt>
+          <dd className="mt-1 break-all">{p.verified_email}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">Access</dt>
+          <dd className="mt-1 capitalize">{p.role}</dd>
+        </div>
+      </dl>
+      <PhotoSettings profile={p} />
+      <div className="mt-8 border-t border-line pt-5">
+        <Link
+          href={p.role === "student" ? "/profile/contribute" : "/staff"}
+          className="inline-flex min-h-11 items-center text-sm font-medium text-accent"
+        >
+          {p.role === "student"
+            ? "Become a Contributor"
+            : "Contributor Dashboard"}{" "}
+          →
+        </Link>
+      </div>
+    </section>
+  );
+}
+export default function ProfilePage() {
+  return (
+    <main className="mx-auto w-full max-w-2xl px-4 py-12">
+      <Suspense fallback={<p role="status">Loading profile…</p>}>
+        <Content />
+      </Suspense>
+    </main>
+  );
+}

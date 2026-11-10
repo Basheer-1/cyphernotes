@@ -55,7 +55,11 @@ Deno.serve(async (req: Request) => {
         data: { user },
       } = await db.auth.getUser(token);
       if (user) {
-        const { data: member } = await db
+        const scoped = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+          global: { headers: { Authorization: `Bearer ${token}` } },
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const { data: member } = await scoped
           .from("staff_members")
           .select("role")
           .eq("user_id", user.id)
@@ -63,10 +67,6 @@ Deno.serve(async (req: Request) => {
         if (member && ["admin", "contributor"].includes(member.role))
           actor = { id: user.id, role: member.role };
         else {
-          const scoped = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
-            global: { headers: { Authorization: `Bearer ${token}` } },
-            auth: { persistSession: false, autoRefreshToken: false },
-          });
           const { data: name, error } = await scoped.rpc(
             "student_reader_profile",
           );

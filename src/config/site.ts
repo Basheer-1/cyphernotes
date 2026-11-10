@@ -16,6 +16,7 @@ export const siteConfig = {
 
   navigation: [
     { label: "Home", href: "/" },
+    { label: "Contributors", href: "/contributors" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ],

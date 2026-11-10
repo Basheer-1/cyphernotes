@@ -2,24 +2,25 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 export type StudentProfile = {
   student_name: string;
-  student_id: string;
+  student_id: string | null;
   verified_email: string;
   account_status: string;
+  department: string | null;
+  role: "student" | "contributor" | "admin";
+  profile_id: string;
+  avatar_version: string | null;
 };
-/** Current signed-in identity only; never a directory lookup or shared cache. */
+/** Own-account data only; never use in shared caches or directory responses. */
 export async function getStudentProfile(
   db: SupabaseClient,
 ): Promise<StudentProfile> {
-  const { data, error } = await db.rpc("current_student_profile");
+  const { data, error } = await db.rpc("account_profile");
   if (
     error ||
     !data ||
     typeof data.student_name !== "string" ||
-    typeof data.student_id !== "string" ||
-    typeof data.verified_email !== "string"
+    typeof data.profile_id !== "string"
   )
-    throw new Error(
-      "Unable to load your profile. Please refresh or sign in again.",
-    );
+    throw new Error("Unable to load your profile. Please sign in again.");
   return data as StudentProfile;
 }

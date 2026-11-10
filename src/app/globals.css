@@ -244,3 +244,116 @@ html.light .site-background::before {
     max-height: calc(100dvh - 6rem);
   }
 }
+
+/* Lightweight interactions: no continuous blur, parallax or animation dependency. */
+@keyframes vip-enter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter,
+.directory-results {
+  animation: vip-enter 220ms ease-out both;
+}
+.reveal-visible {
+  animation: vip-enter 280ms ease-out both;
+}
+.rank-row {
+  animation: vip-enter 200ms ease-out both;
+}
+.profile-disclosure {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out,
+    display 160ms allow-discrete;
+}
+.profile-disclosure[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translateY(-5px);
+}
+@starting-style {
+  .profile-disclosure:not([hidden]) {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+.interactive-card {
+  transition:
+    transform 180ms ease-out,
+    box-shadow 180ms ease-out,
+    border-color 180ms ease-out;
+}
+.interactive-card:focus-within {
+  border-color: var(--accent);
+}
+@media (hover: hover) {
+  .interactive-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    box-shadow: 0 12px 28px -18px
+      color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}
+button,
+a,
+input,
+select,
+textarea {
+  transition:
+    background-color 160ms,
+    color 160ms,
+    border-color 160ms,
+    box-shadow 160ms;
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.vip-input {
+  display: block;
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--surface-solid);
+  color: var(--foreground);
+}
+.skeleton {
+  background: linear-gradient(110deg, var(--surface), var(--surface-solid));
+}
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  .page-enter,
+  .directory-results,
+  .reveal-visible,
+  .rank-row {
+    animation: none;
+  }
+  .interactive-card,
+  .profile-disclosure {
+    transition: none;
+  }
+  .interactive-card:hover,
+  button:active {
+    transform: none;
+  }
+}
+
+html[data-low-motion="true"]
+  :is(.page-enter, .directory-results, .reveal-visible, .rank-row) {
+  animation: none;
+}
+html[data-low-motion="true"] .interactive-card:hover {
+  transform: none;
+}

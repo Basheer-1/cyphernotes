@@ -11,3 +11,8 @@ verify_jwt = false
 # Trusted Next broker key is checked independently; OTP remains disabled by default.
 [functions.student-auth]
 verify_jwt = false
+
+
+# Broker key + live native Auth/session are validated inside the handler.
+[functions.avatar-media]
+verify_jwt = false

@@ -27,8 +27,15 @@ export default function LoginPage() {
           Welcome back.
         </h1>
         <p className="mt-3 text-muted">
-          Sign in with your approved staff account.
+          Students and approved contributors use Student ID + email OTP.
+          Existing administrator and legacy staff accounts can continue below.
         </p>
+        <Link
+          href="/verify"
+          className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-accent-fill px-5 py-3 text-white"
+        >
+          Continue with Student ID
+        </Link>
         <Suspense
           fallback={<p className="mt-8 text-muted">Loading sign-in…</p>}
         >

@@ -49,6 +49,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Avoid corrupted persisted Turbopack databases when switching dev/build workspaces.
   experimental: {
+    serverActions: { bodySizeLimit: "3mb" },
     turbopackFileSystemCacheForDev: false,
     turbopackFileSystemCacheForBuild: false,
   },

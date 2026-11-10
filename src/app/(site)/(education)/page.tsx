@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/ui/reveal";
 import { requireReader } from "@/lib/students/access";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -33,86 +34,92 @@ async function HomeContent() {
           ? `Assalamu Alaikum, ${reader.name}!`
           : "Welcome to CypherNotes, staff."}
       </p>
-      <section className="mx-auto max-w-3xl text-center">
-        <div className="glass-panel px-6 py-14 sm:px-12 sm:py-20">
-          <p className="mb-5 text-sm font-medium tracking-widest text-accent uppercase">
-            {siteConfig.name}
-          </p>
+      <Reveal>
+        <section className="mx-auto max-w-3xl text-center">
+          <div className="glass-panel px-6 py-14 sm:px-12 sm:py-20">
+            <p className="mb-5 text-sm font-medium tracking-widest text-accent uppercase">
+              {siteConfig.name}
+            </p>
 
-          <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-            Your Notes, <span className="text-accent">Simply</span> Organized.
-          </h1>
+            <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+              Your Notes, <span className="text-accent">Simply</span> Organized.
+            </h1>
 
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Find the notes you need for your SMIU courses, all in one place.
-          </p>
+            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+              Find the notes you need for your SMIU courses, all in one place.
+            </p>
 
-          <div className="mt-10">
-            <Link
-              href="/browse"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent-fill px-7 py-3 text-sm font-semibold text-white"
+            <div className="mt-10">
+              <Link
+                href="/browse"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent-fill px-7 py-3 text-sm font-semibold text-white"
+              >
+                Browse notes
+              </Link>
+            </div>
+          </div>
+        </section>
+      </Reveal>
+      <Reveal>
+        <section aria-label="Find notes" className="mx-auto mt-10 max-w-3xl">
+          <form
+            action="/browse"
+            method="get"
+            role="search"
+            className="glass-panel flex flex-col gap-3 p-5 sm:flex-row"
+          >
+            <label htmlFor="home-search" className="sr-only">
+              Search published notes
+            </label>
+            <input
+              id="home-search"
+              type="search"
+              name="q"
+              maxLength={100}
+              placeholder="Search notes or course codes…"
+              className="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface-solid px-4"
+            />
+            <button
+              type="submit"
+              className="min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white"
             >
-              Browse notes
+              Search
+            </button>
+          </form>
+          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            {siteConfig.browseLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="glass-panel interactive-card p-5 text-center font-semibold hover:text-accent"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </section>
+      </Reveal>
+      <Reveal>
+        <section aria-labelledby="latest-heading" className="mt-16">
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <h2 id="latest-heading" className="text-2xl font-semibold">
+              Latest notes
+            </h2>
+            <Link href="/browse" className="text-sm text-accent">
+              View all notes →
             </Link>
           </div>
-        </div>
-      </section>
-      <section aria-label="Find notes" className="mx-auto mt-10 max-w-3xl">
-        <form
-          action="/browse"
-          method="get"
-          role="search"
-          className="glass-panel flex flex-col gap-3 p-5 sm:flex-row"
-        >
-          <label htmlFor="home-search" className="sr-only">
-            Search published notes
-          </label>
-          <input
-            id="home-search"
-            type="search"
-            name="q"
-            maxLength={100}
-            placeholder="Search notes or course codes…"
-            className="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface-solid px-4"
-          />
-          <button
-            type="submit"
-            className="min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white"
+          <Suspense
+            fallback={
+              <div className="min-h-80">
+                <BrowseLoading />
+              </div>
+            }
           >
-            Search
-          </button>
-        </form>
-        <div className="mt-5 grid gap-4 sm:grid-cols-3">
-          {siteConfig.browseLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="glass-panel p-5 text-center font-semibold hover:text-accent"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section aria-labelledby="latest-heading" className="mt-16">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <h2 id="latest-heading" className="text-2xl font-semibold">
-            Latest notes
-          </h2>
-          <Link href="/browse" className="text-sm text-accent">
-            View all notes →
-          </Link>
-        </div>
-        <Suspense
-          fallback={
-            <div className="min-h-80">
-              <BrowseLoading />
-            </div>
-          }
-        >
-          <LatestNotes />
-        </Suspense>
-      </section>
+            <LatestNotes />
+          </Suspense>
+        </section>
+      </Reveal>
     </main>
   );
 }

@@ -159,6 +159,52 @@ const fixture = createServer(async (req, res) => {
   }
   if (url.pathname === "/rest/v1/rpc/admin_manage_student")
     return role === "admin" ? json(null) : json({}, 403);
+  if (url.pathname === "/rest/v1/rpc/account_profile")
+    return role && (role !== "student" || studentGrant)
+      ? json({
+          student_name:
+            role === "student" ? "Example Student" : "Fixture Staff",
+          student_id: role === "student" ? "TEST-001" : null,
+          verified_email: users[role].email,
+          account_status: "active",
+          department: department.name,
+          role: role === "peer" ? "contributor" : role,
+          profile_id: ids[role],
+          avatar_version: null,
+        })
+      : json({}, 403);
+  if (url.pathname === "/rest/v1/rpc/my_applications")
+    return json({ applications: [], events: [] });
+  if (url.pathname === "/rest/v1/rpc/contributor_admin_list")
+    return role === "admin"
+      ? json({ applications: [], members: [] })
+      : json({}, 403);
+  if (url.pathname === "/rest/v1/rpc/contributor_directory")
+    return json([
+      {
+        id: ids.contributor,
+        name: "Fixture Contributor",
+        avatar_version: null,
+        notes: 2,
+        departments: [department.name],
+      },
+    ]);
+  if (url.pathname === "/rest/v1/rpc/contributor_leaderboards")
+    return json([
+      {
+        id: department.id,
+        name: department.name,
+        leaders: [
+          {
+            id: ids.contributor,
+            name: "Fixture Contributor",
+            avatar_version: null,
+            notes: 2,
+            rank: 1,
+          },
+        ],
+      },
+    ]);
   if (url.pathname === "/rest/v1/rpc/current_student_profile")
     return json(
       role === "student" && studentGrant
@@ -816,7 +862,7 @@ async function checkHttp() {
     const { html } = await request("/staff");
     // Only the sign-out form, not any other action on the page.
     const markup = (html.match(/<form[^>]*>[\s\S]*?<\/form>/g) ?? []).find(
-      (f) => f.includes("Sign out"),
+      (f) => f.includes("Sign out") && !f.includes("all devices"),
     );
     assert.ok(markup, "Sign-out form missing");
     const result = await request("/staff", {
@@ -848,6 +894,11 @@ async function checkHttp() {
     assert.ok(denied(await request(path)), path + " anonymous access");
   console.log("PASS five anonymous routes denied in development");
   await signIn("admin");
+  assert.ok(
+    (await request("/admin/contributors")).html.includes(
+      "Contributor applications",
+    ),
+  );
   const markers = [
     "Admin dashboard",
     "Staff workspace",
@@ -892,8 +943,9 @@ async function checkHttp() {
       entry.exportedName === "manageStudent",
   )?.[0];
   assert.ok(manageId);
-  const { encodeReply } =
-    await import("next/dist/compiled/react-server-dom-webpack/client.node.js");
+  const { encodeReply } = await import(
+    "next/dist/compiled/react-server-dom-webpack/client.node.js"
+  );
   const managementBody = new FormData();
   managementBody.set("student_id", "TEST-ADMIN");
   managementBody.set("generation", "0");
@@ -1058,7 +1110,7 @@ async function checkHttp() {
     const home = await request("/");
     assert.equal(home.response.status, 200);
     assert.ok(home.html.includes("Assalamu Alaikum, Example Student!"));
-    assert.ok(home.html.includes("Open student profile"));
+    assert.ok(home.html.includes("Open profile"));
     assert.ok(
       home.html.includes("TEST-001") &&
         home.html.includes("student@example.test"),
@@ -1068,6 +1120,27 @@ async function checkHttp() {
       "Profile must start closed",
     );
   }
+  for (const [path, expected] of [
+    ["/contributors", "The people behind your notes."],
+    ["/profile", "Profile settings"],
+    ["/profile/contribute", "Submit application"],
+  ]) {
+    const result = await request(path);
+    assert.equal(result.response.status, 200);
+    assert.ok(result.html.includes(expected), `${path} did not render`);
+    assert.ok(
+      !result.html.includes("Unable to load"),
+      `${path} data load failed`,
+    );
+  }
+  const deniedAdmin = await request("/admin/contributors");
+  assert.ok(
+    deniedAdmin.response.status === 307 || deniedAdmin.html.includes("/login"),
+    "Student accessed admin contributor panel",
+  );
+  console.log(
+    "PASS contributor directory, profile settings, application form and student/admin route boundaries (real Next HTTP, isolated fixtures)",
+  );
   const studentHome = await request("/");
   const logoutForm = (
     studentHome.html.match(/<form[^>]*>[\s\S]*?<\/form>/g) ?? []

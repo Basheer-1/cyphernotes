@@ -44,6 +44,9 @@ async function Dashboard() {
         >
           Manage catalogue
         </Link>
+        <Link href="/admin/contributors" className="text-accent">
+          Contributor applications
+        </Link>
         <Link href="/admin/students" className="text-accent">
           Student access and recovery
         </Link>

@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { PageMotion } from "@/components/ui/page-motion";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { AccessBackdrop } from "@/components/layout/access-backdrop";
@@ -9,12 +10,13 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 async function SessionLayout({ children }: { children: ReactNode }) {
   const reader = getSupabaseConfig() ? await getReader() : null;
   if (!reader) return <AccessBackdrop>{children}</AccessBackdrop>;
-  const profile =
-    reader.role === "student" ? await getStudentProfile(reader.db) : undefined;
+  const profile = await getStudentProfile(reader.db);
   return (
     <div className="site-background flex min-h-dvh flex-col">
       <Navbar profile={profile} />
-      <div className="flex-1">{children}</div>
+      <div className="flex-1">
+        <PageMotion>{children}</PageMotion>
+      </div>
       <Footer />
     </div>
   );

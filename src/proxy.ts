@@ -19,7 +19,10 @@ export async function proxy(request: NextRequest) {
   }
   const path = request.nextUrl.pathname;
   const education =
-    path === "/" || /^\/(browse|notes|api\/notes)(\/|$)/.test(path);
+    path === "/" ||
+    /^\/(browse|notes|contributors|profile|api\/avatars|api\/notes)(\/|$)/.test(
+      path,
+    );
   if (
     !education &&
     !/^\/(verify|recover|contact|login|staff|admin|api\/staff)(\/|$)/.test(path)

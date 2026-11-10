@@ -32,6 +32,10 @@ try {
   console.log(
     "PASS own-profile privacy, lecturer search/filter, timestamp and legacy compatibility",
   );
+  await db.exec(await readFile("supabase/tests/contributors.sql", "utf8"));
+  console.log(
+    "PASS contributor decisions, OTP continuity, revocation, draft ownership, private photos and rankings",
+  );
   // Concurrent caller promises are serialized by this single-engine PostgreSQL
   // harness. They prove one winner/no overwrite, not multi-process lock load.
   await db.exec(`insert into auth.users(id,email) values('e1000000-0000-4000-8000-000000000001','race-one@example.com'),('e1000000-0000-4000-8000-000000000002','race-two@example.com');

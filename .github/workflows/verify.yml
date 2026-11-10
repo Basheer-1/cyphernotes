@@ -11,7 +11,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
       - run: npm ci
       - run: npm run audit:secrets
@@ -19,6 +19,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run typecheck:edge
+      - run: npm run test:students:db
+      - run: npm run test:contributors
       - run: npm run test:security
       - run: npm run test:auth && npm run test:notes && npm run test:browse && npm run test:contact && npm run test:media && npm run test:conversion && npm run test:production
       - run: npm run build
