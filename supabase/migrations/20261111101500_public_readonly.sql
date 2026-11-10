@@ -4,6 +4,8 @@ begin;
 -- Rows and grants are both required. Anonymous readers never see drafts.
 create policy notes_anon_published on public.notes for select to anon
  using (status='published' and active_render_id is not null);
+create policy notes_authenticated_published on public.notes for select to authenticated
+ using (status='published' and active_render_id is not null);
 grant select on public.notes to anon;
 
 drop policy departments_read on public.departments;
