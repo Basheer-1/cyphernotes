@@ -8,25 +8,28 @@ import { siteConfig } from "@/config/site";
 import { StudentProfile } from "./student-profile";
 import type { StudentProfile as Profile } from "@/lib/students/profile";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { AuthDialog } from "@/components/auth/auth-dialog";
 
 const browseLinks = siteConfig.browseLinks;
 
-export function Navbar({ profile }: { profile?: Profile }) {
+export function Navbar({ profile, loginEnabled = false }: { profile?: Profile; loginEnabled?: boolean }) {
   const pathname = usePathname();
-  return <NavbarContent pathname={pathname} profile={profile} />;
+  return <NavbarContent pathname={pathname} profile={profile} loginEnabled={loginEnabled} />;
 }
 
 /** Preserve the same navigation layout while dynamic URL data streams in. */
 export function NavbarFallback() {
-  return <NavbarContent pathname="" />;
+  return <NavbarContent pathname="" loginEnabled={false} />;
 }
 
 function NavbarContent({
   pathname,
   profile,
+  loginEnabled,
 }: {
   pathname: string;
   profile?: Profile;
+  loginEnabled: boolean;
 }) {
   const [browseOpen, setBrowseOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -187,7 +190,10 @@ function NavbarContent({
 
         {/* Actions */}
         <div className="flex items-center gap-2">
-          {profile ? <StudentProfile profile={profile} /> : <ThemeToggle />}
+          {profile ? <StudentProfile profile={profile} /> : <>
+            <ThemeToggle />
+            <AuthDialog label="Sign in" enabled={loginEnabled} className="min-h-11 rounded-xl border border-accent/40 px-3 text-sm font-semibold text-accent" />
+          </>}
 
           {/* Mobile navigation toggle */}
           <button
