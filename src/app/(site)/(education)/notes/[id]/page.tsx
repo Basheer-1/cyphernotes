@@ -4,6 +4,7 @@ import { getPublishedAttribution } from "@/lib/browse/data";
 import { publicMedia } from "@/lib/media/access";
 import { SecureViewer } from "@/components/viewer/secure-viewer";
 import { LibraryControls } from "@/components/viewer/library-controls";
+import { AuthPrompt } from "@/components/auth/auth-prompt";
 import { getReader } from "@/lib/students/access";
 export const metadata = {
   title: "Read notes",
@@ -20,7 +21,7 @@ async function Reader({ params }: { params: Promise<{ id: string }> }) {
   const state = reader ? await reader.db.from("note_library")
     .select("saved,completed").eq("note_id", id).maybeSingle() : null;
   return <>
-    {reader && <LibraryControls noteId={id} saved={state?.data?.saved ?? false} completed={state?.data?.completed ?? false} />}
+    {reader ? <LibraryControls noteId={id} saved={state?.data?.saved ?? false} completed={state?.data?.completed ?? false} /> : <div className="glass-panel mb-5 flex flex-wrap gap-3 p-4"><AuthPrompt label="Bookmark note" /><AuthPrompt label="Track completion" /></div>}
     <SecureViewer id={id} manifest={{ ...manifest, ...attribution }} />
   </>;
 }
