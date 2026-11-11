@@ -11,7 +11,7 @@ async function Verification() {
   if (error || !check) throw new Error("Unable to load verification. Please retry.");
   const status = String(check.status);
   const deadline = typeof check.expires_at === "string" ? new Date(check.expires_at) : null;
-  const withinWindow = deadline && deadline.getTime() > Date.now();
+  const withinWindow = check.can_upload === true;
   return (
     <section className="glass-panel p-6 sm:p-10">
       <p className="text-sm text-accent">Student identity</p>
