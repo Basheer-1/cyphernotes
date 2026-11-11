@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/staff/action-form";
 import { inputClass } from "@/components/staff/fields";
 import { reviewRecovery } from "./actions";
 import { StudentManagement } from "./student-management";
+import { StudentCardQueue } from "./card-queue";
 export const metadata = {
   title: "Student access and recovery",
   robots: { index: false, follow: false },
@@ -42,6 +43,7 @@ async function Students() {
         </p>
         <StudentManagement />
       </section>
+      <StudentCardQueue />
       <section className="glass-panel space-y-5 p-6 sm:p-10">
         <h2 className="text-xl font-semibold">Pending recovery reviews</h2>
         <p className="text-sm text-muted">
