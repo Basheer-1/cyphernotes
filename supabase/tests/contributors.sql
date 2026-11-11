@@ -167,7 +167,7 @@ do $$declare a jsonb;begin a:=public.contributor_admin_list()->'applications'->0
 reset role;
 select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000002',true);
 set local role authenticated;
-do $begin perform public.apply_contributor('+923001234568','Reapply immediately');
+do $$begin perform public.apply_contributor('+923001234568','Reapply immediately');
  assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Immediate reapplication failed';
  perform public.apply_contributor('+923001234568','Duplicate pending');
  assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Duplicate pending accepted';end$;
