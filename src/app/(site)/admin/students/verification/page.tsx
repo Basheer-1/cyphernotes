@@ -42,7 +42,7 @@ async function Queue() {
           className="max-h-72 rounded-xl border border-line object-contain" />
       </>}
       {row.verification_status === "submitted" &&
-        row.provisional_until && new Date(row.provisional_until).getTime() > Date.now() ? (
+        row.provisional_until ? (
         <ActionForm action={reviewStudentCard} label="Record identity review"
           confirm="Confirm you independently checked the student identity before recording this decision.">
           <input type="hidden" name="student_id" value={row.student_id} />
