@@ -29,7 +29,8 @@ where d.account_status='active' and d.auth_user_id is not null and d.verified_em
 create function private.initialize_student_verification() returns trigger
 language plpgsql security definer set search_path='' as $$
 begin
- if new.verified_email is not null and old.verified_email is null and new.account_status='active' then
+ if new.verified_email is not null and new.account_status='active'
+   and (TG_OP='INSERT' or old.verified_email is null) then
    new.verification_status:='pending';
    new.provisional_until:=now()+interval '72 hours';
    new.student_card_verified_at:=null;
@@ -37,7 +38,7 @@ begin
  return new;
 end $$;
 create trigger approved_student_new_claim_verification
- before update on private.approved_students
+ before insert or update on private.approved_students
  for each row execute function private.initialize_student_verification();
 
 create or replace function private.is_student() returns boolean
