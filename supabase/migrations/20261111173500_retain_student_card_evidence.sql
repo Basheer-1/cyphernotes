@@ -1,17 +1,22 @@
 -- Retain reviewed Student Cards as private verification evidence.
 -- Do not restore previously deleted files. New reviewed files remain private.
 begin;
+create function private.can_remove_unsubmitted_card(p_path text)
+returns boolean language sql stable security definer set search_path='' as $
+ select auth.uid() is not null
+  and private.is_student()
+  and p_path like auth.uid()::text||'/%'
+  and not exists(select 1 from private.student_card_submissions c where c.object_path=p_path);
+$;
+revoke all on function private.can_remove_unsubmitted_card(text) from public,anon;
+grant execute on function private.can_remove_unsubmitted_card(text) to authenticated;
 drop policy if exists student_cards_owner_cleanup on storage.objects;
 create policy student_cards_owner_cleanup on storage.objects for delete to authenticated
  using (
   bucket_id='student-cards'
   and (
    private.is_admin()
-   or (
-    private.is_student()
-    and name like auth.uid()::text||'/%'
-    and not exists(select 1 from private.student_card_submissions c where c.object_path=name)
-   )
+   or private.can_remove_unsubmitted_card(name)
   )
  );
 
