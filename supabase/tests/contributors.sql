@@ -150,7 +150,8 @@ set local role authenticated;
 do $$begin
  assert private.is_student() and not private.is_staff();
  assert public.account_profile()->>'role'='student';
- begin perform public.apply_contributor('+923001234567','Retry');raise exception 'Reapplication cooldown bypass';exception when raise_exception then assert sqlerrm<>'Reapplication cooldown bypass';end;
+ perform public.apply_contributor('+923001234567','Retry after revocation');
+ assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Immediate reapplication after revocation failed';
 end$$;
 reset role;
 do $$begin assert (select count(*) from public.notes where contributor_id='ca000000-0000-4000-8000-000000000001')=3,'Revocation deleted notes';end$$;
@@ -166,11 +167,12 @@ do $$declare a jsonb;begin a:=public.contributor_admin_list()->'applications'->0
 reset role;
 select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000002',true);
 set local role authenticated;
-do $$begin begin perform public.apply_contributor('+923001234568','Too soon');raise exception 'Rejection cooldown bypass';exception when raise_exception then assert sqlerrm<>'Rejection cooldown bypass';end;end$$;
+do $begin perform public.apply_contributor('+923001234568','Retry immediately after rejection');
+ assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Immediate reapplication after rejection failed';
+ begin perform public.apply_contributor('+923001234568','Duplicate pending');raise exception 'Duplicate bypass';exception when raise_exception then assert sqlerrm<>'Duplicate bypass';end;
+end$;
 reset role;
-update private.contributor_applications set updated_at=now()-interval '8 days' where user_id='ca000000-0000-4000-8000-000000000002';
-set local role authenticated;
-select public.apply_contributor('+923001234568','New examples after seven days');
+-- Pending submissions remain unique even without a seven-day cooldown.
 reset role;
 set local role anon;
 do $$begin
