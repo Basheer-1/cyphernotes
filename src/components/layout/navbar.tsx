@@ -193,7 +193,7 @@ function NavbarContent({
         {/* Actions */}
         <div className="flex items-center gap-2">
           {profile && <Link href="/notifications" aria-label={`Notifications${unreadNotifications ? ` (${unreadNotifications} unread)` : ""}`} title="Notifications" className="relative inline-flex h-11 min-w-11 items-center justify-center rounded-xl border border-line text-foreground hover:text-accent">
-            <span aria-hidden="true" className="text-lg">♧</span>
+            <span aria-hidden="true" className="text-lg">🔔</span>
             {unreadNotifications > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-accent-fill px-1.5 py-0.5 text-xs font-bold text-white">{Math.min(unreadNotifications,99)}</span>}
           </Link>}
           {profile ? <StudentProfile profile={profile} /> : <>
