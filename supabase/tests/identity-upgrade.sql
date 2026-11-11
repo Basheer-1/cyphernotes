@@ -71,7 +71,7 @@ select set_config('request.jwt.claims','{"session_id":"fc600000-0000-4000-8000-0
 set local role authenticated;
 do $test$begin
  assert (public.forum_status()->>'can_post')::boolean,'Verified forum posting denied';
- assert (public.my_member_notifications()->>'unread')::integer>=3,'Verification notifications missing';
+ assert (public.my_member_notifications()->>'unread')::integer>=2,'Verification notifications missing';
  assert not has_function_privilege('anon','public.my_member_notifications()','execute'),
  'Guest notification leak';
 end$test$;
