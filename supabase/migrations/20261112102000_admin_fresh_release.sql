@@ -33,6 +33,8 @@ begin
  update private.student_sessions set revoked_at=now() where user_id=d.auth_user_id;
  update private.student_challenges set consumed=true where student_id=d.student_id;
  if p_operation='release' then
+  if exists(select 1 from public.staff_members m where m.user_id=d.auth_user_id and m.role='admin')
+  then raise exception 'Cannot release an administrator-linked Student ID';end if;
   -- Preserve an audit trail and reviewed identity document without attaching
   -- the previous claimant's personal actions to a future claim.
   select * into c from private.student_card_submissions where student_id=d.student_id for update;
