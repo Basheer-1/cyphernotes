@@ -34,7 +34,7 @@ async function Queue() {
       {row.provisional_until && <p className="text-sm text-muted">
         Deadline: {new Date(row.provisional_until).toLocaleString("en-PK", {timeZone:"Asia/Karachi"})} PKT
       </p>}
-      {row.object_path && row.verification_status === "submitted" && <>
+      {row.object_path && ["submitted","expired"].includes(row.verification_status) && <>
         <p className="text-sm font-medium">Private Student Card — admin review only</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt="Private Student Card submitted for identity review"
