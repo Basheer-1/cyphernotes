@@ -40,6 +40,8 @@ try {
   console.log(
     "PASS forum permissions, moderation, cooldowns and OTP-proven staff rebinding",
   );
+  await db.exec(await readFile("supabase/tests/provisional-verification.sql", "utf8"));
+  console.log("PASS provisional verification deadline, privacy and expiry cleanup");
   // Concurrent caller promises are serialized by this single-engine PostgreSQL
   // harness. They prove one winner/no overwrite, not multi-process lock load.
   await db.exec(`insert into auth.users(id,email) values('e1000000-0000-4000-8000-000000000001','race-one@example.com'),('e1000000-0000-4000-8000-000000000002','race-two@example.com');
