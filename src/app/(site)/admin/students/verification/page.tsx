@@ -19,6 +19,7 @@ async function Queue() {
   return <section className="glass-panel space-y-6 p-6 sm:p-10">
     <Link href="/admin/students" className="text-accent">← Student management</Link>
     <h1 className="text-3xl font-bold">Student identity reviews</h1>
+    <Link href="/admin/students/cards" className="inline-flex min-h-11 items-center rounded-xl border border-line px-5 py-3 text-sm font-semibold text-accent">View reviewed Student Cards archive →</Link>
     <p className="text-sm text-muted">
       Email OTP proves mailbox control only. Compare the Student Card with trusted university records.
       Never approve a Student ID just because someone knows the name or number.
