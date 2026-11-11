@@ -82,18 +82,21 @@ export async function verifyStudentOtp(
   const code = otpCode(form.get("code"));
   const challenge = (await cookies()).get(cookieName)?.value;
   if (!code || !challenge) return { error: FAILURE };
+  let needsCard = false;
   try {
     const result = await broker({ op: "verify", challenge, code });
     if (!result?.session) return { error: FAILURE };
     const db = await createClient();
     const { error } = await db.auth.setSession(result.session);
     if (error) return { error: FAILURE };
+    const { data: status } = await db.rpc("student_card_status");
+    needsCard = status?.status === "pending" || status?.status === "rejected";
     (await cookies()).delete(cookieName);
   } catch {
     return { error: FAILURE };
   }
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(needsCard ? "/profile/verify-card" : "/");
 }
 export async function studentLogout(form: FormData) {
   const db = await createClient();
