@@ -30,7 +30,7 @@ async function Content() {
         {status?.expires_at && <div className="mt-3"><dt className="text-muted">Provisional access ends</dt><dd>{new Date(status.expires_at).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })} PKT</dd></div>}
       </dl>
       {status?.status === "verified" ? (
-        <p role="status" className="rounded-xl border border-line p-4">Your student identity has been approved.</p>
+        <p role="status" className="rounded-xl border border-line p-4">Your student identity has been approved. You can continue using CypherNotes.</p>
       ) : status?.status === "submitted" ? (
         <p role="status" className="rounded-xl border border-line p-4">Your card is awaiting administrator review. You retain provisional access until the deadline.</p>
       ) : status?.status === "pending" ? (
@@ -40,7 +40,7 @@ async function Content() {
             <input name="card" type="file" accept="image/jpeg,image/png,image/webp" required
               className="mt-2 block w-full rounded-xl border border-line p-4" />
           </label>
-          <p className="text-sm text-muted">Max 2.5 MB. Your Student Card is retained securely after approval or rejection for future identity checks, accessible only to authorized administrators. You can request deletion through Contact. Do not upload someone else&apos;s card.</p>
+          <p className="text-sm text-muted">Max 2.5 MB. You may cover the photograph on your card for privacy. Keep your name, Student ID and any university-issued identifying details clearly readable. Only authorized administrators can view the upload, and the image is retained for future identity review. You may request deletion through Contact. Do not upload someone else&apos;s card.</p>
         </ActionForm>
       ) : <p className="text-muted">Sign in again or contact an administrator if your provisional access has expired.</p>}
       <div className="flex flex-wrap gap-5">
