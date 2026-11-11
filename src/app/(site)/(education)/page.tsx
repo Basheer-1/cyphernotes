@@ -63,12 +63,12 @@ async function HomeContent() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
               <h2 id="student-verification-reminder" className="text-lg font-semibold">
-                {status.status === "submitted"
+                {status?.status === "submitted"
                   ? "Your Student Card is under review"
                   : "Your Student ID is not verified yet"}
               </h2>
               <p className="text-sm leading-relaxed text-muted">
-                {status.status === "submitted"
+                {status?.status === "submitted"
                   ? "Your card was received. An administrator still needs to approve your identity."
                   : "Please verify your Student ID by uploading your Student Card. Email OTP alone does not verify your student identity."}
               </p>
@@ -85,7 +85,7 @@ async function HomeContent() {
               href="/profile/verification"
               className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-accent-fill px-5 py-3 text-sm font-semibold text-white"
             >
-              {status.status === "submitted" ? "View review status" : "Verify now"}
+              {status?.status === "submitted" ? "View review status" : "Verify now"}
             </Link>
           </div>
         </section>
