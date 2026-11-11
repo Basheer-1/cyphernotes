@@ -38,24 +38,9 @@ export async function applyContributor(
           success: "Your application is under review. You do not need to submit it again.",
         };
       }
-      const recent = applications.some(
-        (a) => (a.status === "rejected" || a.status === "approved") &&
-          Date.parse(a.updated_at) > Date.now() - 7 * 24 * 60 * 60 * 1000,
-      );
-      const events = status.data.events as Array<{
-        action: string;
-        created_at: string;
-      }>;
-      const recentRevocation = events.some(
-        (e) => e.action === "revoked" &&
-          Date.parse(e.created_at) > Date.now() - 7 * 24 * 60 * 60 * 1000,
-      );
-      if (recent || recentRevocation) {
-        return { error: "You can apply again seven days after your last decision or revocation." };
-      }
     }
     return {
-      error: "We could not save your application. Nothing has been confirmed yet. Please retry or contact the team if the problem continues.",
+      error: "Your application was not saved. Please try again or contact the team if the issue continues.",
     };
   }
   revalidatePath("/profile/contribute");

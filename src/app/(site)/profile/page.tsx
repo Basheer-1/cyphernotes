@@ -35,6 +35,11 @@ async function Content() {
           <dd className="mt-1 capitalize">{p.role}</dd>
         </div>
       </dl>
+      <div className="mt-6 rounded-xl border border-line bg-surface-solid p-5">
+        <h2 className="text-lg font-semibold">Student identity verification</h2>
+        <p className="mt-2 text-sm text-muted">Email verification and Student Card verification are separate. Check your provisional deadline and review status.</p>
+        <Link className="mt-3 inline-flex min-h-11 items-center py-2 font-medium text-accent" href="/profile/verification">Check verification status →</Link>
+      </div>
       <PhotoSettings profile={p} />
       <div className="mt-8 rounded-xl border border-line p-5">
         <h2 className="text-lg font-semibold">My study library</h2>

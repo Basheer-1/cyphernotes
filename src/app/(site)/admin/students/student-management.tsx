@@ -80,15 +80,15 @@ export function StudentManagement() {
             <label className="block">
               Action
               <select name="operation" className={inputClass}>
-                <option value="suspend">Suspend access</option>
+                <option value="suspend">Ban / suspend student access</option>
                 <option value="reactivate">
-                  Reactivate verified/recovery account
+                  Unban / reactivate verified or recovery account
                 </option>
                 <option value="reset">
                   Reset association and keep suspended
                 </option>
                 <option value="recover">
-                  Reset; OTP only to reviewed recovery email
+                  Change email (reset; OTP to admin-reviewed new email)
                 </option>
               </select>
             </label>

@@ -18,7 +18,11 @@ try {
       await db.exec(await readFile("supabase/tests/students.sql", "utf8"));
       console.log("PASS historical registered-email policy");
     }
-    await db.exec(await readFile("supabase/migrations/" + name, "utf8"));
+    // pg_cron runs on hosted Supabase, not in the embedded PGlite test engine.
+    const migration = await readFile("supabase/migrations/" + name, "utf8");
+    await db.exec(name.endsWith("_provisional_student_card_verification.sql")
+      ? migration.slice(0, migration.indexOf("create extension if not exists pg_cron")) + "commit;"
+      : migration);
     console.log("PASS " + name);
   }
   await db.exec(

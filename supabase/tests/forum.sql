@@ -12,7 +12,7 @@ set local role authenticated;
 do $$declare t uuid;j jsonb;begin
  assert (public.forum_status()->>'can_post')::boolean;
  t:=public.forum_post('A real study question','A plain text explanation with <script>literal text</script>','questions');
- j:=public.forum_thread(t);assert j->'thread'->>'author_name'='Forum Student';
+ j:=public.forum_thread(t);assert j->'thread'->>'author_name'='Provisional Student';
  assert not (j->'thread' ?| array['author_id','student_id','email','verified_email','phone']);
  begin perform public.forum_post('Too soon','Another valid discussion message','questions');raise exception 'Cooldown bypass';exception when raise_exception then assert sqlerrm<>'Cooldown bypass';end;
  begin perform public.forum_moderate('clear',null,'Unauthorized clear');raise exception 'Student moderated';exception when insufficient_privilege then null;end;

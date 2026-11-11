@@ -93,8 +93,7 @@ async function Content() {
             />
           </label>
           <p className="text-xs text-muted">
-            After a rejection or revocation, you can reapply after seven days.
-            Duplicate pending applications are blocked.
+            You can reapply after a rejection or revocation. Only one pending application is allowed at a time.
           </p>
         </ActionForm>
       )}
