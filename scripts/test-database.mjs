@@ -28,6 +28,7 @@ const migrations = (
       name.endsWith(".sql") &&
       !name.endsWith("_provisional_forum_byline.sql") &&
       !name.endsWith("_admin_recovery_email_validation.sql") &&
+      !name.endsWith("_retain_student_card_evidence.sql") &&
       !name.endsWith("_provisional_student_card_verification.sql") &&
       !name.endsWith("_contributor_no_cooldown.sql") &&
       !name.endsWith("_personal_library.sql") &&
