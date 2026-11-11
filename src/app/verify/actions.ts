@@ -93,7 +93,8 @@ export async function verifyStudentOtp(
     return { error: FAILURE };
   }
   revalidatePath("/", "layout");
-  redirect("/");
+  const { data: verification } = await db.rpc("student_verification_status");
+  redirect(verification?.status === "verified" ? "/" : "/profile/verification");
 }
 export async function studentLogout(form: FormData) {
   const db = await createClient();
