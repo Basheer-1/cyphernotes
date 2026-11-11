@@ -36,7 +36,7 @@ export default function PrivacyPage() {
       <section>
         <h2 className="text-xl font-semibold">Student Card evidence retention</h2>
         <p className="mt-3 text-muted">
-          Students may submit an image of their Student Card to verify identity.
+          Students may submit an image of their Student Card to verify identity. The face photograph may be covered for privacy, provided the Student ID, name and relevant printed details remain clearly readable.
           CypherNotes stores card images in a private Supabase Storage bucket,
           separate from database records containing the Student ID and review
           decision. Approved and rejected card images are retained for future
@@ -77,6 +77,17 @@ export default function PrivacyPage() {
           revokes reader grants. Email and hosting providers process the
           necessary delivery and technical data. Contact the team for
           enrollment, correction or deletion requests.
+        </p>
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">Member notifications</h2>
+        <p className="mt-3 text-muted">
+          Signed-in members and administrators receive private in-app notifications
+          for Student ID reviews, contributor decisions and essential account events.
+          Notification content, read status and timestamps are stored in a restricted
+          database table. Guests cannot access an inbox, and notifications are not public.
+          There is currently no automatic notification expiry date. You can request
+          account data deletion through Contact, subject to required security records.
         </p>
       </section>
       <section>
