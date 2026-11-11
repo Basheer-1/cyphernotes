@@ -26,6 +26,9 @@ const migrations = (
   .filter(
     (name) =>
       name.endsWith(".sql") &&
+      !name.endsWith("_identity_verification_safeguards.sql") &&
+      !name.endsWith("_member_notifications.sql") &&
+      !name.endsWith("_resubmission_storage_limit.sql") &&
       !name.endsWith("_provisional_forum_byline.sql") &&
       !name.endsWith("_admin_recovery_email_validation.sql") &&
       !name.endsWith("_retain_student_card_evidence.sql") &&
