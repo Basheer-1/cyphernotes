@@ -170,7 +170,7 @@ set local role authenticated;
 do $$begin perform public.apply_contributor('+923001234568','Reapply immediately');
  assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Immediate reapplication failed';
  perform public.apply_contributor('+923001234568','Duplicate pending');
- assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Duplicate pending accepted';end$;
+ assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Duplicate pending accepted';end$$;
 reset role;
 
 set local role anon;
