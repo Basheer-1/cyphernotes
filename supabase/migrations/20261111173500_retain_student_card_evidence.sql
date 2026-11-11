@@ -2,12 +2,12 @@
 -- Do not restore previously deleted files. New reviewed files remain private.
 begin;
 create function private.can_remove_unsubmitted_card(p_path text)
-returns boolean language sql stable security definer set search_path='' as $
+returns boolean language sql stable security definer set search_path='' as $func$
  select auth.uid() is not null
   and private.is_student()
   and p_path like auth.uid()::text||'/%'
   and not exists(select 1 from private.student_card_submissions c where c.object_path=p_path);
-$;
+$func$;
 revoke all on function private.can_remove_unsubmitted_card(text) from public,anon;
 grant execute on function private.can_remove_unsubmitted_card(text) to authenticated;
 drop policy if exists student_cards_owner_cleanup on storage.objects;
