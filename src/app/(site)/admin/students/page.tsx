@@ -40,6 +40,7 @@ async function Students() {
           disputed claims independently; knowledge of an ID/name alone is not
           evidence.
         </p>
+        <Link href="/admin/students/verification" className="inline-flex min-h-11 items-center rounded-xl bg-accent-fill px-5 py-3 font-medium text-white">Review Student Cards and provisional accounts</Link>
         <StudentManagement />
       </section>
       <section className="glass-panel space-y-5 p-6 sm:p-10">
