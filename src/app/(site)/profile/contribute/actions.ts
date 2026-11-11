@@ -10,6 +10,9 @@ export async function applyContributor(
   const { db, role } = await requireReader();
   if (role !== "student")
     return { error: "This account already has staff access." };
+  const { data: verification, error: statusError } = await db.rpc("student_verification_status");
+  if (statusError || verification?.status !== "verified")
+    return { error: "Your Student Card must be approved before applying as a contributor." };
   const input = applicationInput(form);
   if (!input)
     return {
