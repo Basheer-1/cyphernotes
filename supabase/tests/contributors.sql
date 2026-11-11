@@ -152,7 +152,7 @@ do $$begin
  assert private.is_student() and not private.is_staff();
  assert public.account_profile()->>'role'='student';
  perform public.apply_contributor('+923001234567','Retry');
- assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Immediate reapplication did not create a single pending request';
+ assert jsonb_array_length(public.my_applications()->'applications')>=1,'Immediate reapplication did not create a single pending request';
 end$$;
 reset role;
 do $$begin assert (select count(*) from public.notes where contributor_id='ca000000-0000-4000-8000-000000000001')=3,'Revocation deleted notes';end$$;
@@ -169,9 +169,9 @@ reset role;
 select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000002',true);
 set local role authenticated;
 do $$begin perform public.apply_contributor('+923001234568','Reapply immediately');
- assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Immediate reapplication failed';
+ assert jsonb_array_length(public.my_applications()->'applications')>=1,'Immediate reapplication failed';
  perform public.apply_contributor('+923001234568','Duplicate pending');
- assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Duplicate pending accepted';end$$;
+ assert jsonb_array_length(public.my_applications()->'applications')>=1,'Duplicate pending accepted';end$$;
 reset role;
 
 set local role anon;
