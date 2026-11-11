@@ -3,6 +3,7 @@ insert into auth.users(id,email) values('da000000-0000-4000-8000-000000000001','
 insert into auth.sessions(id,user_id) values('db000000-0000-4000-8000-000000000001','da000000-0000-4000-8000-000000000001'),('db000000-0000-4000-8000-000000000002','da000000-0000-4000-8000-000000000002'),('db000000-0000-4000-8000-000000000003','da000000-0000-4000-8000-000000000003'),('db000000-0000-4000-8000-000000000004','da000000-0000-4000-8000-000000000003');
 insert into private.approved_students(student_id,student_name,verified_email,email_verified_at,auth_user_id,account_status) values('FORUM-001','Forum Student','old-student@example.test',now(),'da000000-0000-4000-8000-000000000001','active'),('FORUM-002','Forum Peer','peer@example.test',now(),'da000000-0000-4000-8000-000000000002','active');
 insert into private.approved_students(student_id,student_name) values('FORUM-UNCLAIMED','Unclaimed Student');
+update private.approved_students set verification_status='verified',student_card_verified_at=now(),provisional_until=null where student_id in ('FORUM-001','FORUM-002');
 insert into private.student_identities(user_id,student_id) values('da000000-0000-4000-8000-000000000001','FORUM-001'),('da000000-0000-4000-8000-000000000002','FORUM-002');
 insert into private.student_sessions(session_id,user_id) values('db000000-0000-4000-8000-000000000001','da000000-0000-4000-8000-000000000001'),('db000000-0000-4000-8000-000000000002','da000000-0000-4000-8000-000000000002');
 insert into public.staff_members(user_id,role) values('da000000-0000-4000-8000-000000000003','admin');
@@ -12,7 +13,7 @@ set local role authenticated;
 do $$declare t uuid;j jsonb;begin
  assert (public.forum_status()->>'can_post')::boolean;
  t:=public.forum_post('A real study question','A plain text explanation with <script>literal text</script>','questions');
- j:=public.forum_thread(t);assert j->'thread'->>'author_name'='Provisional Student';
+ j:=public.forum_thread(t);assert j->'thread'->>'author_name'='Forum Student';
  assert not (j->'thread' ?| array['author_id','student_id','email','verified_email','phone']);
  begin perform public.forum_post('Too soon','Another valid discussion message','questions');raise exception 'Cooldown bypass';exception when raise_exception then assert sqlerrm<>'Cooldown bypass';end;
  begin perform public.forum_moderate('clear',null,'Unauthorized clear');raise exception 'Student moderated';exception when insufficient_privilege then null;end;
