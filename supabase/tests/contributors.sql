@@ -23,7 +23,8 @@ do $$begin
  assert not private.is_staff();
  perform public.account_profile();
  perform public.apply_contributor('+923001234567','Own original notes');
- begin perform public.apply_contributor('+923001234567','Duplicate');raise exception 'Duplicate accepted';exception when raise_exception then assert sqlerrm<>'Duplicate accepted';end;
+ perform public.apply_contributor('+923001234567','Duplicate');
+ assert jsonb_array_length(public.my_applications()->'applications')=1,'Duplicate pending request was inserted';
  begin perform public.review_contributor(gen_random_uuid(),'approved','pending','');raise exception 'Student approved';exception when insufficient_privilege then null;end;
  begin perform * from private.contributor_applications;raise exception 'Applications leaked';exception when insufficient_privilege then null;end;
  begin insert into public.staff_members(user_id,role,source) values(auth.uid(),'admin','legacy');raise exception 'Self elevation';exception when insufficient_privilege then null;end;
