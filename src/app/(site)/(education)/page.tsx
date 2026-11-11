@@ -27,6 +27,26 @@ async function LatestNotes() {
 
 async function HomeContent() {
   const reader = await getReader();
+  // Verification is separate from email OTP. Query the current, private
+  // session status on every visit; never cache student identity information.
+  const verification = reader
+    ? await reader.db.rpc("student_verification_status")
+    : null;
+  const status = !verification?.error && verification?.data
+    ? (verification.data as {
+        status: string;
+        expires_at: string | null;
+      })
+    : null;
+  const needsVerification =
+    status?.status === "pending" || status?.status === "submitted";
+  const deadline = status?.expires_at
+    ? new Date(status.expires_at).toLocaleString("en-PK", {
+        timeZone: "Asia/Karachi",
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
+    : null;
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
       <p className="mx-auto mb-6 max-w-3xl text-center text-sm font-medium text-accent">
@@ -34,6 +54,42 @@ async function HomeContent() {
           ? `Assalamu Alaikum, ${reader.name}!`
           : "Welcome to CypherNotes."}
       </p>
+      {needsVerification && (
+        <section
+          aria-labelledby="student-verification-reminder"
+          role="status"
+          className="glass-panel mx-auto mb-8 max-w-3xl border border-amber-500/50 p-5 sm:p-6"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-2">
+              <h2 id="student-verification-reminder" className="text-lg font-semibold">
+                {status?.status === "submitted"
+                  ? "Your Student Card is under review"
+                  : "Your Student ID is not verified yet"}
+              </h2>
+              <p className="text-sm leading-relaxed text-muted">
+                {status?.status === "submitted"
+                  ? "Your card was received. An administrator still needs to approve your identity."
+                  : "Please verify your Student ID by uploading your Student Card. Email OTP alone does not verify your student identity."}
+              </p>
+              {deadline && (
+                <p className="text-sm font-medium">
+                  Provisional account access ends: {deadline} (Pakistan time).
+                </p>
+              )}
+              <p className="text-xs text-muted">
+                You can continue browsing for now, but unverified access expires after 72 hours.
+              </p>
+            </div>
+            <Link
+              href="/profile/verification"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-accent-fill px-5 py-3 text-sm font-semibold text-white"
+            >
+              {status?.status === "submitted" ? "View review status" : "Verify now"}
+            </Link>
+          </div>
+        </section>
+      )}
       <Reveal>
         <section className="mx-auto max-w-3xl text-center">
           <div className="glass-panel px-6 py-14 sm:px-12 sm:py-20">

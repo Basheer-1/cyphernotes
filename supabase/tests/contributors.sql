@@ -163,7 +163,7 @@ select public.apply_contributor('+923001234568','Original peer notes');
 reset role;
 select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000003',true);
 set local role authenticated;
-do $$declare a jsonb;begin a:=public.contributor_admin_list()->'applications'->0;perform public.review_contributor((a->>'id')::uuid,'rejected','pending','Please add examples');end$$;
+do $$declare a jsonb;begin select value into a from jsonb_array_elements(public.contributor_admin_list(1,'all')->'applications') where value->>'user_id'='ca000000-0000-4000-8000-000000000002' and value->>'status'='pending' limit 1; assert a is not null,'Target student application missing'; perform public.review_contributor((a->>'id')::uuid,'rejected','pending','Please add examples');end$$;
 reset role;
 select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000002',true);
 set local role authenticated;
