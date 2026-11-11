@@ -8,12 +8,14 @@ import type { Application, ContributorEvent } from "@/lib/contributors/types";
 export const metadata = { title: "Become a Contributor" };
 async function Content() {
   const { db, role } = await requireReader();
-  const [profile, result] = await Promise.all([
+  const [profile, result, verification] = await Promise.all([
     getStudentProfile(db),
     db.rpc("my_applications"),
+    db.rpc("student_verification_status"),
   ]);
   if (result.error)
     throw new Error("Unable to load applications. Please retry.");
+  const isCardVerified = !verification.error && verification.data?.status === "verified";
   const { applications, events } = result.data as {
     applications: Application[];
     events: ContributorEvent[];
@@ -56,6 +58,11 @@ async function Content() {
             Open your dashboard
           </Link>
           .
+        </p>
+      ) : !isCardVerified ? (
+        <p role="status" className="rounded-xl border border-line p-5 text-sm">
+          Your Student ID must be approved before you can apply as a contributor. You can view this page now, but the application is locked until verification.{" "}
+          <Link href="/profile/verification" className="font-semibold text-accent underline">Verify your Student ID</Link>.
         </p>
       ) : active ? (
         <p role="status" className="rounded-xl bg-accent/10 p-4">
