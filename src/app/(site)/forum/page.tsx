@@ -85,6 +85,9 @@ async function Content({
         </div>
       </section>
       <Restriction status={status} />
+      {reader && !status.can_post && !status.restriction && (
+        <p className="glass-panel p-5 text-sm text-muted">Posting is available after Student Card verification. You can read discussions now.{" "}<Link href="/profile/verification" className="font-medium text-accent underline">Verify your Student ID</Link>.</p>
+      )}
       <form
         action="/forum"
         className="glass-panel grid gap-4 p-5 sm:grid-cols-[1fr_auto_auto]"
