@@ -150,11 +150,12 @@ set local role authenticated;
 do $$begin
  assert private.is_student() and not private.is_staff();
  assert public.account_profile()->>'role'='student';
- begin perform public.apply_contributor('+923001234567','Retry');raise exception 'Reapplication cooldown bypass';exception when raise_exception then assert sqlerrm<>'Reapplication cooldown bypass';end;
+ perform public.apply_contributor('+923001234567','Retry');
+ assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Immediate reapplication did not create a single pending request';
 end$$;
 reset role;
 do $$begin assert (select count(*) from public.notes where contributor_id='ca000000-0000-4000-8000-000000000001')=3,'Revocation deleted notes';end$$;
--- Rejection cooldown and controlled reapplication on the same existing identity.
+-- Rejection permits immediate reapplication, but still only one active request.
 select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000002',true);
 select set_config('request.jwt.claims','{"session_id":"cb000000-0000-4000-8000-000000000002"}',true);
 set local role authenticated;
@@ -166,12 +167,12 @@ do $$declare a jsonb;begin a:=public.contributor_admin_list()->'applications'->0
 reset role;
 select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000002',true);
 set local role authenticated;
-do $$begin begin perform public.apply_contributor('+923001234568','Too soon');raise exception 'Rejection cooldown bypass';exception when raise_exception then assert sqlerrm<>'Rejection cooldown bypass';end;end$$;
+do $begin perform public.apply_contributor('+923001234568','Reapply immediately');
+ assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Immediate reapplication failed';
+ perform public.apply_contributor('+923001234568','Duplicate pending');
+ assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Duplicate pending accepted';end$;
 reset role;
-update private.contributor_applications set updated_at=now()-interval '8 days' where user_id='ca000000-0000-4000-8000-000000000002';
-set local role authenticated;
-select public.apply_contributor('+923001234568','New examples after seven days');
-reset role;
+
 set local role anon;
 do $$begin
  assert has_function_privilege('anon','public.contributor_directory(text,uuid,text,integer)','execute');
