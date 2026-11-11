@@ -20,7 +20,7 @@ export async function manageStudent(
   const email = candidateEmail(form.get("recovery_email"));
   if (
     !id ||
-    !["suspend", "reactivate", "reset", "recover"].includes(operation) ||
+    !["suspend", "reactivate", "reset", "recover", "release"].includes(operation) ||
     reason.length < 5 ||
     reason.length > 500 ||
     /[\x00-\x1f\x7f]/.test(reason) ||
@@ -45,7 +45,9 @@ export async function manageStudent(
   revalidatePath("/", "layout");
   return {
     success:
-      "Student status updated. Prior reader grants and pending codes were revoked. No email was sent.",
+      operation === "release"
+        ? "Student ID released for a fresh registration. Previous sessions and personal library data were cleared; old public posts are hidden."
+        : "Student status updated. Prior reader grants and pending codes were revoked. No email was sent.",
   };
 }
 export async function reviewRecovery(

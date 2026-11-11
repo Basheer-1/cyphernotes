@@ -96,8 +96,7 @@ export function VerificationForm({
               />
             </label>
             <p id="registration-help" className="text-sm text-muted">
-              Use an email you own. It will be linked only after you verify the
-              code.
+              Use the same email address you supplied in your SMIU admission application, if available. A code proves email access only; an administrator must separately verify Student ID ownership. If the address changed, contact support.
             </p>
           </div>
         )}

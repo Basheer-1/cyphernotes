@@ -84,6 +84,7 @@ export function StudentManagement() {
                 <option value="reactivate">
                   Unban / reactivate verified or recovery account
                 </option>
+                <option value="release">Release Student ID for fresh registration (clears old personal activity)</option>
                 <option value="reset">
                   Reset association and keep suspended
                 </option>
@@ -114,7 +115,7 @@ export function StudentManagement() {
             </label>
             <p className="text-sm text-muted">
               Independently verify the requester first. Do not record passwords,
-              OTPs or document details. Reset preserves Auth users/notes and
+              OTPs or document details. Release clears the prior claimant’s bookmarks and hides their forum posts; it does not delete original Auth accounts or audit records. Reset preserves Auth users/notes and
               keeps claiming blocked. Recovery does not mark an email verified
               or send mail. Look up the record again after applying an action.
             </p>

@@ -1,0 +1,25 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { requireReader } from "@/lib/students/access";
+import type { ActionState } from "@/components/staff/action-form";
+
+export async function readNotification(_state: ActionState, form: FormData): Promise<ActionState> {
+  const { db } = await requireReader();
+  const id = form.get("notification_id");
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id))
+    return { error: "Invalid notification." };
+  const { error } = await db.rpc("mark_member_notification_read", { p_id: id });
+  if (error) return { error: "Unable to mark notification as read." };
+  revalidatePath("/notifications");
+  revalidatePath("/");
+  return { success: "Marked as read." };
+}
+export async function acknowledgeApproval(id: string) {
+  const { db } = await requireReader();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  const { error } = await db.rpc("mark_member_notification_read", { p_id: id });
+  if (!error) {
+    revalidatePath("/notifications");
+    revalidatePath("/");
+  }
+}

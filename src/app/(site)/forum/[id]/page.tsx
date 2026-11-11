@@ -162,6 +162,9 @@ async function Content({
         </nav>
       </section>
       <Restriction status={status} />
+      {reader && !status.can_post && !status.restriction && (
+        <p className="glass-panel p-5 text-sm text-muted">To reply, first complete your Student Card verification.{" "}<Link href="/profile/verification" className="font-semibold text-accent underline">Check verification status</Link>.</p>
+      )}
       {!t.hidden && !t.locked && status.can_post ? (
         <section className="glass-panel p-6">
           <h2 className="mb-4 text-xl font-semibold">Add a reply</h2>

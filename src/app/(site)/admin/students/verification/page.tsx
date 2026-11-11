@@ -23,7 +23,7 @@ async function Queue() {
     <p className="text-sm text-muted">
       Email OTP proves mailbox control only. Compare the Student Card with trusted university records.
       Never approve a Student ID just because someone knows the name or number.
-      Expired unverified accounts remain flagged for review but cannot be approved without a new verified claim.
+      Before approval, compare the name, Student ID and university application email against a trusted institutional record whenever available. Do not rely on a user-uploaded image or email OTP alone. For mismatched or unreadable cards, request a corrected submission. This resets the card form and grants a fresh 72-hour provisional window without banning the account. Independently verify ownership against trusted university records; a photograph or email OTP alone is insufficient.
     </p>
     {(data as Request[] ?? []).length === 0 && <p>No verification requests currently need review.</p>}
     {(data as Request[] ?? []).map((row) => <article key={row.student_id}
@@ -52,7 +52,7 @@ async function Queue() {
             <select name="decision" required defaultValue="" className="vip-input mt-2">
               <option value="" disabled>Select</option>
               <option value="approved">Approve verified Student ID</option>
-              <option value="rejected">Reject / suspend</option>
+              <option value="rejected">Request corrected Student Card (keep account active)</option>
             </select>
           </label>
           <label className="block text-sm">Review notes

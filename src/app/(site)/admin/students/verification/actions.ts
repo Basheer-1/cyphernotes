@@ -24,5 +24,5 @@ export async function reviewStudentCard(_state: ActionState, form: FormData): Pr
   revalidatePath("/admin/students/verification");
   revalidatePath("/admin/students");
   revalidatePath("/admin/students/cards");
-  return { success: "Review recorded. Student Card securely retained for future identity checks." };
+  return { success: decision === "rejected" ? "Correction requested. Student account remains active and can upload a new card within 72 hours. Previous evidence remains securely archived." : "Student identity approved. Card securely retained for future checks." };
 }

@@ -18,6 +18,7 @@ type Evidence = {
   reviewed_at: string | null;
   reason: string | null;
   image_available: boolean;
+  evidence_path: string;
 };
 
 async function Archive({ searchParams }: { searchParams: Promise<{page?: string}> }) {
@@ -57,7 +58,7 @@ async function Archive({ searchParams }: { searchParams: Promise<{page?: string}
                 <p className="text-sm font-medium">Retained Student Card (private)</p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`/api/admin/student-card/${encodeURIComponent(record.student_id)}`}
+                  src={`/api/admin/student-card/evidence?path=${encodeURIComponent(record.evidence_path)}`}
                   alt="Private student identity card for administrator verification"
                   loading="lazy"
                   className="max-h-80 max-w-full rounded-lg border border-line object-contain"

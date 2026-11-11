@@ -10,6 +10,7 @@ import {
   BrowseUnavailable,
 } from "@/components/browse/note-cards";
 import { siteConfig } from "@/config/site";
+import { VerificationWelcome } from "@/components/students/verification-welcome";
 
 async function LatestNotes() {
   const notes = await publicResult(() =>
@@ -38,6 +39,10 @@ async function HomeContent() {
         expires_at: string | null;
       })
     : null;
+  const notificationResult = reader ? await reader.db.rpc("my_member_notifications") : null;
+  const approvalNotification = !notificationResult?.error
+    ? (notificationResult?.data?.items as Array<{id:string;category:string;title:string;read_at:string|null}> | undefined)?.find(n=>n.category==="verification" && n.title==="Student ID verified" && !n.read_at)
+    : undefined;
   const needsVerification =
     status?.status === "pending" || status?.status === "submitted";
   const deadline = status?.expires_at
@@ -49,6 +54,7 @@ async function HomeContent() {
     : null;
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+      {approvalNotification && <VerificationWelcome notificationId={approvalNotification.id} />}
       <p className="mx-auto mb-6 max-w-3xl text-center text-sm font-medium text-accent">
         {reader?.name
           ? `Assalamu Alaikum, ${reader.name}!`

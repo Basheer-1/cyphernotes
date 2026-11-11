@@ -9,9 +9,11 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 async function SessionLayout({ children }: { children: ReactNode }) {
   const reader = getSupabaseConfig() ? await getReader() : null;
   const profile = reader ? await getStudentProfile(reader.db) : undefined;
+  const notifications = reader ? await reader.db.rpc("my_member_notifications") : null;
+  const unreadNotifications = !notifications?.error ? Number(notifications?.data?.unread ?? 0) : 0;
   return (
     <div className="site-background flex min-h-dvh flex-col">
-      <Navbar profile={profile} loginEnabled={process.env.STUDENT_OTP_ENABLED === "true" && Boolean(process.env.STUDENT_BROKER_KEY)} />
+      <Navbar profile={profile} unreadNotifications={unreadNotifications} loginEnabled={process.env.STUDENT_OTP_ENABLED === "true" && Boolean(process.env.STUDENT_BROKER_KEY)} />
       <div className="flex-1">
         <PageMotion>{children}</PageMotion>
       </div>

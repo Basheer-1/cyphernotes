@@ -11,6 +11,7 @@ insert into auth.sessions(id,user_id) values
 insert into private.approved_students(student_id,student_name,verified_email,email_verified_at,auth_user_id,account_status,department) values
 ('VIP-001','Alpha Student','applicant@example.test',now(),'ca000000-0000-4000-8000-000000000001','active','VIP One'),
 ('VIP-002','Beta Student','peer@example.test',now(),'ca000000-0000-4000-8000-000000000002','active','VIP Two');
+update private.approved_students set verification_status='verified', student_card_verified_at=now(),provisional_until=null where student_id in ('VIP-001','VIP-002');
 insert into private.student_identities(user_id,student_id) values('ca000000-0000-4000-8000-000000000001','VIP-001'),('ca000000-0000-4000-8000-000000000002','VIP-002');
 insert into private.student_sessions(session_id,user_id) values('cb000000-0000-4000-8000-000000000001','ca000000-0000-4000-8000-000000000001'),('cb000000-0000-4000-8000-000000000002','ca000000-0000-4000-8000-000000000002');
 insert into public.staff_members(user_id,role) values('ca000000-0000-4000-8000-000000000003','admin');
