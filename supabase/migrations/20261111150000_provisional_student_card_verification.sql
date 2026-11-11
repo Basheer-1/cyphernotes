@@ -229,7 +229,7 @@ grant execute on function public.admin_review_student_card(text,integer,text,tex
 
 -- Hard deadline is enforced in private.is_student() on every protected request,
 -- even between scheduled cleanups. Expiry preserves a minimal admin review marker.
-create function private.expire_provisional_students() returns integer
+create function private.expire_provisional_claims_72h() returns integer
 language plpgsql security definer set search_path='' as $$
 declare d private.approved_students%rowtype; total integer:=0;
 begin
@@ -258,11 +258,11 @@ begin
  end loop;
  return total;
 end $$;
-revoke all on function private.expire_provisional_students() from public,anon,authenticated;
-grant execute on function private.expire_provisional_students() to service_role;
+revoke all on function private.expire_provisional_claims_72h() from public,anon,authenticated;
+grant execute on function private.expire_provisional_claims_72h() to service_role;
 
 -- Automation uses the hosted DB scheduler; no client-side deadline enforcement.
 create extension if not exists pg_cron with schema pg_catalog;
 select cron.schedule('cyphernotes-expire-provisional-students','*/10 * * * *',
- $$select private.expire_provisional_students()$$);
+ $$select private.expire_provisional_claims_72h()$$);
 commit;
