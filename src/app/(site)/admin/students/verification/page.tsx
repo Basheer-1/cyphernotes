@@ -23,7 +23,7 @@ async function Queue() {
     <p className="text-sm text-muted">
       Email OTP proves mailbox control only. Compare the Student Card with trusted university records.
       Never approve a Student ID just because someone knows the name or number.
-      For mismatched or unreadable cards, request a corrected submission. This resets the card form and grants a fresh 72-hour provisional window without banning the account. Independently verify ownership against trusted university records; a photograph or email OTP alone is insufficient.
+      Before approval, compare the name, Student ID and university application email against a trusted institutional record whenever available. Do not rely on a user-uploaded image or email OTP alone. For mismatched or unreadable cards, request a corrected submission. This resets the card form and grants a fresh 72-hour provisional window without banning the account. Independently verify ownership against trusted university records; a photograph or email OTP alone is insufficient.
     </p>
     {(data as Request[] ?? []).length === 0 && <p>No verification requests currently need review.</p>}
     {(data as Request[] ?? []).map((row) => <article key={row.student_id}
