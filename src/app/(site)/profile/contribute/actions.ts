@@ -16,6 +16,9 @@ export async function applyContributor(
       error:
         "Enter an 11-digit Pakistani mobile number, e.g. 03001234567. Keep the optional reason within 1,000 characters on one line.",
     };
+  const { data: current } = await db.rpc("my_applications");
+  if (current?.applications?.some((a: {status: string}) => a.status === "pending" || a.status === "under_review"))
+    return { success: "You have already submitted an application. It is under review." };
   const { error } = await db.rpc("apply_contributor", {
     p_phone: input.phone,
     p_reason: input.reason,
@@ -38,21 +41,6 @@ export async function applyContributor(
           success: "Your application is under review. You do not need to submit it again.",
         };
       }
-      const recent = applications.some(
-        (a) => (a.status === "rejected" || a.status === "approved") &&
-          Date.parse(a.updated_at) > Date.now() - 7 * 24 * 60 * 60 * 1000,
-      );
-      const events = status.data.events as Array<{
-        action: string;
-        created_at: string;
-      }>;
-      const recentRevocation = events.some(
-        (e) => e.action === "revoked" &&
-          Date.parse(e.created_at) > Date.now() - 7 * 24 * 60 * 60 * 1000,
-      );
-      if (recent || recentRevocation) {
-        return { error: "You can apply again seven days after your last decision or revocation." };
-      }
     }
     return {
       error: "We could not save your application. Nothing has been confirmed yet. Please retry or contact the team if the problem continues.",
@@ -62,6 +50,6 @@ export async function applyContributor(
   revalidatePath("/admin/contributors");
   return {
     success:
-      "Application submitted. The team will review it and contact you if needed.",
+      "Application submitted successfully. If previously submitted, it is already under review.",
   };
 }
