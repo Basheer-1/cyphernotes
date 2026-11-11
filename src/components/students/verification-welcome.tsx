@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { acknowledgeApproval } from "@/app/(site)/notifications/actions";
@@ -10,14 +10,10 @@ import { acknowledgeApproval } from "@/app/(site)/notifications/actions";
  * page-relative positioning on mobile browsers.
  */
 export function VerificationWelcome({ notificationId }: { notificationId: string }) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [visible, setVisible] = useState(true);
   const [pending, startTransition] = useTransition();
   const continueRef = useRef<HTMLAnchorElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!mounted || !visible) return;
