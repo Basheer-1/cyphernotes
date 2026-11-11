@@ -82,6 +82,7 @@ export async function verifyStudentOtp(
   const code = otpCode(form.get("code"));
   const challenge = (await cookies()).get(cookieName)?.value;
   if (!code || !challenge) return { error: FAILURE };
+  let nextPath = "/profile/verification";
   try {
     const result = await broker({ op: "verify", challenge, code });
     if (!result?.session) return { error: FAILURE };
@@ -89,12 +90,13 @@ export async function verifyStudentOtp(
     const { error } = await db.auth.setSession(result.session);
     if (error) return { error: FAILURE };
     (await cookies()).delete(cookieName);
+    const { data: verification } = await db.rpc("student_verification_status");
+    if (verification?.status === "verified") nextPath = "/";
   } catch {
     return { error: FAILURE };
   }
   revalidatePath("/", "layout");
-  const { data: verification } = await db.rpc("student_verification_status");
-  redirect(verification?.status === "verified" ? "/" : "/profile/verification");
+  redirect(nextPath);
 }
 export async function studentLogout(form: FormData) {
   const db = await createClient();
