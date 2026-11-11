@@ -7,7 +7,12 @@ export const metadata = { title: "Profile settings" };
 async function Content() {
   const { db } = await requireReader(),
     p = await getStudentProfile(db);
-  const { data: verification } = await db.rpc("student_verification_status");
+  const { data: verification, error: verificationError } = await db.rpc("student_verification_status");
+  if (verificationError && p.role === "student")
+    throw new Error("Unable to check Student ID verification. Please retry.");
+  const needsStudentVerification =
+    p.role === "student" &&
+    (verification?.status === "pending" || verification?.status === "submitted");
   return (
     <section className="glass-panel p-6 sm:p-10">
       <p className="text-sm font-medium text-accent">Your account</p>
@@ -36,12 +41,13 @@ async function Content() {
           <dd className="mt-1 capitalize">{p.role}</dd>
         </div>
       </dl>
-      {verification?.status !== "verified" && verification?.status != null && <div className="mt-6 rounded-xl border border-line bg-surface-solid p-5">
+      {needsStudentVerification && (
+      <div className="mt-6 rounded-xl border border-line bg-surface-solid p-5">
         <h2 className="text-lg font-semibold">Student identity verification</h2>
         <p className="mt-2 text-sm text-muted">Email verification and Student Card verification are separate. Check your provisional deadline and review status.</p>
         <Link className="mt-3 inline-flex min-h-11 items-center py-2 font-medium text-accent" href="/profile/verification">Check verification status →</Link>
       </div>
-      }
+      )}
       <PhotoSettings profile={p} />
       <div className="mt-8 rounded-xl border border-line p-5">
         <h2 className="text-lg font-semibold">My study library</h2>
