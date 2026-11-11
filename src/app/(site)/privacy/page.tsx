@@ -34,6 +34,25 @@ export default function PrivacyPage() {
         </Link>
       </section>
       <section>
+        <h2 className="text-xl font-semibold">Student Card evidence retention</h2>
+        <p className="mt-3 text-muted">
+          Students may submit an image of their Student Card to verify identity.
+          CypherNotes stores card images in a private Supabase Storage bucket,
+          separate from database records containing the Student ID and review
+          decision. Approved and rejected card images are retained for future
+          identity investigations; they are not public, and only authorized
+          administrators may review them. This retention applies to new uploads:
+          cards deleted under an earlier policy cannot be restored.
+        </p>
+        <p className="mt-3 text-muted">
+          There is currently no automatic deletion date for retained card images.
+          To request deletion or access, use the
+          {" "}<Link href="/contact" className="text-accent">Contact form</Link>.
+          The team must review identity and any outstanding disputes before
+          processing a request; provider backups may follow separate retention rules.
+        </p>
+      </section>
+      <section>
         <h2 className="text-xl font-semibold">Contact messages</h2>
         <p className="mt-3 text-muted">
           The contact form collects your name, email, selected topic and message
