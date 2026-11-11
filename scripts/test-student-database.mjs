@@ -40,6 +40,8 @@ try {
   console.log(
     "PASS contributor decisions, OTP continuity, revocation, draft ownership, private photos and rankings",
   );
+  await db.exec(await readFile("supabase/tests/identity-upgrade.sql", "utf8"));
+  console.log("PASS identity upgrade: verified-only community/contributors, resubmission, notifications, clean release");
   await db.exec(await readFile("supabase/tests/forum.sql", "utf8"));
   console.log(
     "PASS forum permissions, moderation, cooldowns and OTP-proven staff rebinding",
