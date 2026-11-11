@@ -35,6 +35,11 @@ async function Content() {
           <dd className="mt-1 capitalize">{p.role}</dd>
         </div>
       </dl>
+      <div className="mt-7 rounded-xl border border-line p-5">
+        <h2 className="text-lg font-semibold">Student ID verification</h2>
+        <p className="mt-2 text-sm text-muted">Check your identity review status or upload your university Student Card.</p>
+        <Link href="/profile/verify-card" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent">Manage Student Card verification →</Link>
+      </div>
       <PhotoSettings profile={p} />
       <div className="mt-8 rounded-xl border border-line p-5">
         <h2 className="text-lg font-semibold">My study library</h2>
