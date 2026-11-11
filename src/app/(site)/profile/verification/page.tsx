@@ -40,7 +40,7 @@ async function Content() {
             <input name="card" type="file" accept="image/jpeg,image/png,image/webp" required
               className="mt-2 block w-full rounded-xl border border-line p-4" />
           </label>
-          <p className="text-sm text-muted">Max 2.5 MB. Keep your card private; only authorized administrators can review it. Do not upload someone else&apos;s card.</p>
+          <p className="text-sm text-muted">Max 2.5 MB. Your Student Card is retained securely after approval or rejection for future identity checks, accessible only to authorized administrators. You can request deletion through Contact. Do not upload someone else&apos;s card.</p>
         </ActionForm>
       ) : <p className="text-muted">Sign in again or contact an administrator if your provisional access has expired.</p>}
       <div className="flex flex-wrap gap-5">
