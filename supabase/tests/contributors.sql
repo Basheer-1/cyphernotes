@@ -151,7 +151,7 @@ do $$begin
  assert private.is_student() and not private.is_staff();
  assert public.account_profile()->>'role'='student';
  perform public.apply_contributor('+923001234567','Retry after revocation');
- assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Immediate reapplication after revocation failed';
+ assert (select count(*) from jsonb_array_elements(public.my_applications()->'applications') x where x->>'status'='pending')=1,'Immediate reapplication after revocation failed';
 end$$;
 reset role;
 do $$begin assert (select count(*) from public.notes where contributor_id='ca000000-0000-4000-8000-000000000001')=3,'Revocation deleted notes';end$$;
@@ -168,7 +168,7 @@ reset role;
 select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000002',true);
 set local role authenticated;
 do $$begin perform public.apply_contributor('+923001234568','Retry immediately after rejection');
- assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Immediate reapplication after rejection failed';
+ assert (select count(*) from jsonb_array_elements(public.my_applications()->'applications') x where x->>'status'='pending')=1,'Immediate reapplication after rejection failed';
  begin perform public.apply_contributor('+923001234568','Duplicate pending');raise exception 'Duplicate bypass';exception when raise_exception then assert sqlerrm<>'Duplicate bypass';end;
 end$$;
 reset role;
