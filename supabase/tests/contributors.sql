@@ -167,10 +167,10 @@ do $$declare a jsonb;begin a:=public.contributor_admin_list()->'applications'->0
 reset role;
 select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000002',true);
 set local role authenticated;
-do $begin perform public.apply_contributor('+923001234568','Retry immediately after rejection');
+do $$begin perform public.apply_contributor('+923001234568','Retry immediately after rejection');
  assert (select count(*) from private.contributor_applications where user_id=auth.uid() and status='pending')=1,'Immediate reapplication after rejection failed';
  begin perform public.apply_contributor('+923001234568','Duplicate pending');raise exception 'Duplicate bypass';exception when raise_exception then assert sqlerrm<>'Duplicate bypass';end;
-end$;
+end$$;
 reset role;
 -- Pending submissions remain unique even without a seven-day cooldown.
 reset role;
