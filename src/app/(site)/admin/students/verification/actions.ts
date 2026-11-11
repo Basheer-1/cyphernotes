@@ -14,7 +14,6 @@ export async function reviewStudentCard(_state: ActionState, form: FormData): Pr
       reason.length < 5 || reason.length > 500 || /[\x00-\x1f\x7f]/.test(reason))
     return { error: "Select a decision and enter a review reason (5–500 characters)." };
   const db = await createClient();
-  const { data: path } = await db.rpc("admin_student_card_path", { p_student_id: id });
   const { error } = await db.rpc("admin_review_student_card", {
     p_student_id: id,
     p_expected_generation: Number(version),
@@ -22,12 +21,8 @@ export async function reviewStudentCard(_state: ActionState, form: FormData): Pr
     p_reason: reason,
   });
   if (error) return { error: "Review not saved. Recheck the student's status and deadline." };
-  let warning = "";
-  if (typeof path === "string") {
-    const { error: removalError } = await db.storage.from("student-cards").remove([path]);
-    if (removalError) warning = " Card removal needs manual cleanup.";
-  }
   revalidatePath("/admin/students/verification");
   revalidatePath("/admin/students");
-  return { success: "Review recorded. Private card removed after review where permitted." + warning };
+  revalidatePath("/admin/students/cards");
+  return { success: "Review recorded. Student Card securely retained for future identity checks." };
 }
