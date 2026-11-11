@@ -41,6 +41,7 @@ async function Students() {
           evidence.
         </p>
         <Link href="/admin/students/verification" className="inline-flex min-h-11 items-center rounded-xl bg-accent-fill px-5 py-3 font-medium text-white">Review Student Cards and provisional accounts</Link>
+        <Link href="/admin/students/cards" className="inline-flex min-h-11 items-center rounded-xl border border-line px-5 py-3 font-medium text-accent">Stored Student Card evidence</Link>
         <StudentManagement />
       </section>
       <section className="glass-panel space-y-5 p-6 sm:p-10">
