@@ -18,6 +18,7 @@ export const siteConfig = {
     { label: "Home", href: "/" },
     { label: "Contributors", href: "/contributors" },
     { label: "Community", href: "/forum" },
+    { label: "Support", href: "/support" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ],
@@ -39,6 +40,7 @@ export const siteConfig = {
   ],
 
   footerLinks: [
+    { label: "Support CypherNotes", href: "/support" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
     { label: "Disclaimer", href: "/disclaimer" },

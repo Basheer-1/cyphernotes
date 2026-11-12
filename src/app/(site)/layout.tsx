@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { PageMotion } from "@/components/ui/page-motion";
 import { Navbar } from "@/components/layout/navbar";
 import { FirstVisitDisclaimer } from "@/components/layout/first-visit-disclaimer";
+import { SupportBanner } from "@/components/layout/support-banner";
 import { Footer } from "@/components/layout/footer";
 import { getReader } from "@/lib/students/access";
 import { getStudentProfile } from "@/lib/students/profile";
@@ -15,6 +16,7 @@ async function SessionLayout({ children }: { children: ReactNode }) {
   return (
     <div className="site-background flex min-h-dvh flex-col">
       <FirstVisitDisclaimer />
+      <SupportBanner />
       <Navbar profile={profile} unreadNotifications={unreadNotifications} loginEnabled={process.env.STUDENT_OTP_ENABLED === "true" && Boolean(process.env.STUDENT_BROKER_KEY)} />
       <div className="flex-1">
         <PageMotion>{children}</PageMotion>

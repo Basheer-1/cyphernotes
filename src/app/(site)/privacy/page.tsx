@@ -52,6 +52,30 @@ export default function PrivacyPage() {
           processing a request; provider backups may follow separate retention rules.
         </p>
       </section>
+      <section id="voluntary-support">
+        <h2 className="text-xl font-semibold">Optional website support</h2>
+        <p className="mt-3 text-muted">
+          Optional CypherNotes support payments are bank transfers made directly through
+          your own financial provider to the published recipient. CypherNotes does not
+          process cards or debit accounts. To claim a transfer, we privately store the
+          selected method, amount, transfer reference, submission time, review status,
+          optional message, and either your verified student account identity or a guest
+          display name and contact email. An authorized administrator checks real bank
+          records before confirming a claim. Submitted or unconfirmed claims are never
+          counted as received contributions.
+        </p>
+        <p className="mt-3 text-muted">
+          Name and department appear on the public Supporters Wall only if you expressly
+          opt in. Publishing your confirmed amount and leaderboard participation requires
+          separate consent. Guest emails, bank references and reviewer notes never appear
+          on the supporter wall. Financial reconciliation and security audit records may
+          be retained to investigate disputes; no automatic deletion deadline is currently
+          configured. To request a correction or privacy review, use the
+          {" "}<Link href="/contact" className="text-accent">contact form</Link>.
+          Optional contributions do not affect access to notes or university services.
+          Your bank or wallet provider may process payment information under its own policy.
+        </p>
+      </section>
       <section>
         <h2 className="text-xl font-semibold">Contact messages</h2>
         <p className="mt-3 text-muted">

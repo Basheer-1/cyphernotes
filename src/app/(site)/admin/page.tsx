@@ -53,6 +53,9 @@ async function Dashboard() {
         <Link href="/admin/forum" className="text-accent">
           Community settings
         </Link>
+        <Link href="/admin/support" className="text-accent">
+          Support payments and payment methods
+        </Link>
         <Link href="/admin/messages" className="text-accent">
           Contact inbox
         </Link>
