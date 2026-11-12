@@ -50,4 +50,43 @@ begin
  assert (v::text not like '%SYNTHETIC-QA-TRANSFER-001%'),'Bank reference leaked';
 end $test$;
 reset role;
+
+-- Verified student submissions must use trusted directory identity, ignoring
+-- all donor-name and guest-email values supplied by the browser.
+insert into auth.users(id,email) values
+('fb810000-0000-4000-8000-000000000001','verified-support-qa@example.test');
+insert into auth.sessions(id,user_id) values
+('fb810000-0000-4000-8000-000000000002','fb810000-0000-4000-8000-000000000001');
+insert into private.approved_students(student_id,student_name)
+values('SUPPORT-QA-001','Verified Support Fixture');
+update private.approved_students set verified_email='verified-support-qa@example.test',
+email_verified_at=now(),auth_user_id='fb810000-0000-4000-8000-000000000001',
+account_status='active' where student_id='SUPPORT-QA-001';
+update private.approved_students set verification_status='verified',
+student_card_verified_at=now(),provisional_until=null
+where student_id='SUPPORT-QA-001';
+insert into private.student_identities(user_id,student_id)
+values('fb810000-0000-4000-8000-000000000001','SUPPORT-QA-001');
+insert into private.student_sessions(session_id,user_id)
+values('fb810000-0000-4000-8000-000000000002','fb810000-0000-4000-8000-000000000001');
+select set_config('request.jwt.claim.sub','fb810000-0000-4000-8000-000000000001',true);
+select set_config('request.jwt.claims','{"session_id":"fb810000-0000-4000-8000-000000000002"}',true);
+set local role authenticated;
+do $test$begin
+ assert private.is_student_card_verified(),'QA account is not approved';
+end $test$;
+select public.submit_support_claim(
+ (select (value->>'id')::uuid from jsonb_array_elements(public.support_enabled_methods()) limit 1),
+ 50,'SYNTHETIC-QA-VERIFIED-002','Untrusted Form Alias','form-alias@example.test',
+ 'Synthetic student claim',true,false);
+reset role;
+do $test$begin
+ assert (select donor_name='Verified Support Fixture'
+   and student_id='SUPPORT-QA-001'
+   and guest_email is null
+   and user_id='fb810000-0000-4000-8000-000000000001'
+   from private.support_claims
+   where transfer_reference='SYNTHETIC-QA-VERIFIED-002'),
+ 'Verified student form unexpectedly overrode directory identity';
+end $test$;
 rollback;
