@@ -73,9 +73,12 @@ export async function submitSupportClaim(
   if (!kind)
     return { error: "Receipt is not a valid JPG, PNG or WebP image." };
 
-  const { data, error } = await db.rpc("reserve_support_proof_claim", {
+  // Generate one opaque path on the server. Do not deserialize a reservation
+  // response to discover its ID: JSON RPC envelopes can vary by client.
+  const path = `${crypto.randomUUID()}.${kind.ext}`;
+  const { error } = await db.rpc("reserve_support_proof_claim_v2", {
     p_method_id: id, p_amount: amount, p_name: name, p_phone: phone,
-    p_note: note, p_ext: kind.ext,
+    p_note: note, p_path: path,
     p_public_name: form.get("public_name") === "yes",
     p_public_amount: form.get("public_amount") === "yes",
   });
@@ -83,23 +86,17 @@ export async function submitSupportClaim(
     if (error.code === "42501")
       return { error: "Your Student Card must be verified before submitting support." };
     if (error.message.includes("limit"))
-      return { error: "Too many submissions. Please try again later." };
-    return { error: "Unable to reserve a secure receipt slot. No payment was collected by this form." };
+      return { error: "Too many submissions. Please try again later; incomplete attempts expire after 10 minutes." };
+    return { error: "Unable to reserve a secure receipt slot. Check your details and try again." };
   }
-  const claimId: unknown = data?.id;
-  const path: unknown = data?.path;
-  if (typeof claimId !== "string" || !UUID.test(claimId) ||
-      typeof path !== "string" || path !== `${claimId}.${kind.ext}`)
-    return { error: "Unexpected upload reservation. Please contact the team." };
-
   const { error: uploadError } = await db.storage.from("support-receipts")
     .upload(path, bytes, { contentType: kind.mime, cacheControl: "0", upsert: false });
   if (uploadError) {
     // Only incomplete reservations may be cancelled; retain audited real submissions.
-    await db.rpc("cancel_support_proof", { p_id: claimId });
+    await db.rpc("cancel_support_proof_v2", { p_path: path });
     return { error: "Receipt upload failed. Please retry with a smaller JPG/PNG/WebP image." };
   }
-  const { error: finalizeError } = await db.rpc("finalize_support_proof", { p_id: claimId });
+  const { error: finalizeError } = await db.rpc("finalize_support_proof_v2", { p_path: path });
   if (finalizeError)
     return { error: "Your receipt uploaded, but its review submission could not be finalized. Contact the team before making another transfer." };
   revalidatePath("/support");
