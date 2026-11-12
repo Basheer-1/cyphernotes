@@ -5,6 +5,7 @@ import { getReader } from "@/lib/students/access";
 import { createClient } from "@/lib/supabase/server";
 import { getStudentProfile } from "@/lib/students/profile";
 import { SupportForm, type SupportMethod } from "./support-form";
+import { SearchSuggestions } from "@/components/ui/search-suggestions";
 
 export const metadata = {
   title: "Support CypherNotes — Keep Student Notes Free",
@@ -25,15 +26,26 @@ async function supportFormTimestamp(){
   await connection();
   return Date.now();
 }
-async function Content() {
+type DirectoryParams={q?:string;department?:string;page?:string};
+async function Content({searchParams}:{searchParams:Promise<DirectoryParams>}) {
   await connection();
+  const params=await searchParams;
+  const query=typeof params.q==="string"?params.q.slice(0,100):"";
+  const department=typeof params.department==="string"?params.department.slice(0,120):"";
+  const rawPage=Number(params.page??1);
+  const directoryPage=Number.isInteger(rawPage)&&rawPage>=1&&rawPage<=10000?rawPage:1;
   const reader = await getReader();
   const db = reader?.db ?? await createClient();
-  const [m,w] = await Promise.all([
+  const [m,w,directory] = await Promise.all([
     db.rpc("support_enabled_methods"),
     db.rpc("support_public_wall"),
+    db.rpc("support_student_directory",{p_query:query,p_department:department,p_page:directoryPage,p_size:20}),
   ]);
-  if (m.error || w.error) throw new Error("Support details are temporarily unavailable.");
+  if (m.error || w.error || directory.error) throw new Error("Support details are temporarily unavailable.");
+  const directoryData=(directory.data??{items:[],total:0,page:1,size:20,departments:[]}) as {
+    items:Array<{name:string;department:string|null}>;total:number;page:number;size:number;departments:string[];
+  };
+  const directoryHref=(page:number)=>"/support?"+new URLSearchParams({q:query,department,page:String(page)}).toString()+"#supporters";
   const startedAt = await supportFormTimestamp();
   const methods = (m.data ?? []) as SupportMethod[];
   const wall = (w.data ?? {
@@ -101,22 +113,48 @@ async function Content() {
         <section className="glass-panel p-6" aria-label="Verified student supporters">
           <h3 className="text-lg font-semibold">Students who support CypherNotes</h3>
           <p className="mt-2 text-sm text-muted">
-            {wall.student_supporter_count ?? 0} unique verified student supporter{wall.student_supporter_count===1?"":"s"}.
-            Only students who choose public recognition are named below.
-            Student IDs, contacts, and private payment information are never displayed.
+            Only verified students who opted into public recognition appear here.
+            Names come from approved student records; private student IDs, contacts and receipts are never displayed.
           </p>
-          {!wall.student_supporters?.length ?
-            <p className="mt-4 text-sm text-muted">Verified students who opt into public recognition will appear here after their contribution is confirmed.</p> :
-            <ul className="mt-4 space-y-3">
-              {wall.student_supporters.map((supporter,i)=>
+          <form action="/support" method="get" role="search"
+            className="mt-5 grid gap-3 sm:grid-cols-2">
+            <label className="text-sm">
+              Search by name
+              <SearchSuggestions kind="supporters" initialValue={query}
+                className="mt-2 min-h-11 w-full rounded-xl border border-line bg-surface-solid px-3"
+                placeholder="Find a student supporter"/>
+            </label>
+            <label className="text-sm">
+              Department
+              <select name="department" defaultValue={department}
+                className="mt-2 min-h-11 w-full rounded-xl border border-line bg-surface-solid px-3">
+                <option value="">All departments</option>
+                {directoryData.departments.map(d=><option key={d} value={d}>{d}</option>)}
+              </select>
+            </label>
+            <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+              <button type="submit" className="min-h-11 rounded-xl bg-accent-fill px-5 py-2 font-semibold text-white">Apply</button>
+              <Link href="/support#supporters" className="text-sm text-accent">Clear filters</Link>
+            </div>
+          </form>
+          <p role="status" className="mt-5 text-sm text-muted">
+            {directoryData.total} matching public supporter{directoryData.total===1?"":"s"} · Page {directoryPage}
+          </p>
+          {directoryData.items.length===0 ?
+            <p className="mt-4 text-sm text-muted">No consenting student supporters match these filters.</p>:
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {directoryData.items.map((supporter,i)=>
                 <li key={i} className="rounded-xl border border-line p-3">
                   <p className="break-words font-semibold">{supporter.name}</p>
                   {supporter.department && <p className="mt-1 text-xs text-muted">{supporter.department}</p>}
                 </li>
               )}
             </ul>}
-          {(wall.student_supporter_count??0)>100 &&
-            <p className="mt-3 text-xs text-muted">Showing up to 100 recently active, publicly opted-in students.</p>}
+          <nav className="mt-6 flex items-center justify-between gap-3 text-sm" aria-label="Student supporter pages">
+            {directoryPage>1?<Link className="text-accent" href={directoryHref(directoryPage-1)}>Previous</Link>:<span/>}
+            {directoryPage*directoryData.size<directoryData.total?
+              <Link className="text-accent" href={directoryHref(directoryPage+1)}>Next →</Link>:<span/>}
+          </nav>
         </section>
         <section className="glass-panel p-6" aria-label="Recent supporters">
           <h3 className="text-lg font-semibold">Recent supporters</h3>
@@ -153,6 +191,6 @@ async function Content() {
     </div>
   </main>;
 }
-export default function SupportPage() {
-  return <Suspense fallback={<p role="status" className="p-10 text-center text-muted">Loading secure support options…</p>}><Content/></Suspense>;
+export default function SupportPage({searchParams}:{searchParams:Promise<DirectoryParams>}) {
+  return <Suspense fallback={<p role="status" className="p-10 text-center text-muted">Loading secure support options…</p>}><Content searchParams={searchParams}/></Suspense>;
 }
