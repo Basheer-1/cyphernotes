@@ -52,6 +52,23 @@ export async function getPublicCatalogue() {
     lecturers: (lecturers.data ?? []) as string[],
   };
 }
+export type NoteFilterFacet = {
+  department_id: string;
+  semester: number;
+  subject_id: string;
+  subject_code: string;
+  subject_name: string;
+  lecturer_name: string | null;
+};
+
+/** Only published notes contribute filter choices, including per-note lecturer overrides. */
+export async function getNoteFilterFacets(): Promise<NoteFilterFacet[]> {
+  await connection();
+  const { data, error } = await (await readerClient()).rpc("reader_note_filter_facets");
+  if (error) throw new Error("Unable to load published note filters.");
+  return (data ?? []) as NoteFilterFacet[];
+}
+
 export async function getPublishedNotes(filters: Filters, size = 12) {
   await connection();
   const { data, error } = await (
