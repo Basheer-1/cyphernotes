@@ -106,9 +106,11 @@ async function Content({
             </p>
             <p className="mt-2 text-sm">
               Phone:{" "}
-              <a href={`tel:${a.phone}`} className="text-accent underline">
-                {a.phone}
-              </a>
+              {a.phone ? (
+                <a href={`tel:${a.phone}`} className="text-accent underline">{a.phone}</a>
+              ) : (
+                <span className="text-muted">Needs unique number update — contributor access preserved</span>
+              )}
             </p>
             {a.reason && (
               <p className="my-4 break-words text-sm text-muted">{a.reason}</p>
