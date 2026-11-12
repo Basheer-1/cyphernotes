@@ -30,15 +30,30 @@ export async function submitSupportClaim(
   if (form.get("consent") !== "yes")
     return { error: "Please confirm that this contribution is optional." };
   const id = form.get("method_id");
-  const amount = Number(form.get("amount"));
+  const rawAmount = String(form.get("amount") ?? "").trim();
+  const amount = Number(rawAmount);
   const name = String(form.get("name") ?? "").trim();
-  const phone = String(form.get("phone") ?? "").trim();
+  const rawPhone = String(form.get("phone") ?? "").trim();
+  // Mobile autofill may use the international prefix even when the UI asks
+  // for the local 11-digit representation. Normalize without editing profile.
+  const compactPhone = rawPhone.replace(/[\s()-]/g, "");
+  const phone = /^\+923[0-9]{9}$/.test(compactPhone)
+    ? "0" + compactPhone.slice(3)
+    : compactPhone;
   const note = String(form.get("note") ?? "").trim();
-  if (typeof id !== "string" || !UUID.test(id) ||
-      !Number.isFinite(amount) || amount < 1 || amount > 1000000 ||
-      !Number.isInteger(amount*100) || name.length > 100 ||
-      !/^03[0-9]{9}$/.test(phone) || note.length > 350)
-    return { error: "Check your amount, 11-digit phone number and optional message." };
+  if (typeof id !== "string" || !UUID.test(id))
+    return { error: "Select an available bank transfer method and try again." };
+  // Validate the decimal spelling, not amount * 100 floating-point arithmetic.
+  if (!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?$/.test(rawAmount) ||
+      !Number.isFinite(amount) || amount < 1 || amount > 1000000)
+    return { error: "Enter a valid contribution amount between Rs. 1 and Rs. 1,000,000 (maximum 2 decimal places)." };
+  if (name.length > 100)
+    return { error: "The display name must be 100 characters or less." };
+  if (!/^03[0-9]{9}$/.test(phone))
+    return { error: "Enter an 11-digit Pakistani mobile number, e.g. 03001234567. No country code needed." };
+  // The optional message may be omitted entirely.
+  if (note.length > 350)
+    return { error: "Optional message must be 350 characters or less, or leave it blank." };
   const file = form.get("proof");
   if (!file || typeof file === "string" || !("arrayBuffer" in file) ||
       file.size < 2000 || file.size > MAX_PROOF_SIZE)
