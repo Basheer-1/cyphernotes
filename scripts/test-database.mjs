@@ -30,6 +30,7 @@ const migrations = (
       !name.endsWith("_verified_forum_byline_backfill.sql") &&
       !name.endsWith("_reader_note_filter_facets.sql") &&
       !name.endsWith("_browse_course_code_sort.sql") &&
+      !name.endsWith("_voluntary_support_ledger.sql") &&
       !name.endsWith("_clear_member_notifications.sql") &&
       !name.endsWith("_contributor_phone_change_confirmation.sql") &&
       !name.endsWith("_unique_contributor_contact_phone.sql") &&
