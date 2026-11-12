@@ -10,7 +10,7 @@ type Method={id:string;label:string;recipient_name:string;payment_identifier:str
  instructions:string;enabled:boolean;sort_order:number};
 type Claim={id:string;payment_method:string;student_id:string|null;donor_name:string;
  department:string|null;guest_email:string|null;contact_phone:string|null;amount_pkr:number;
- transfer_reference:string;donor_note:string;public_name:boolean;public_amount:boolean;
+ transfer_reference:string;has_proof:boolean;donor_note:string;public_name:boolean;public_amount:boolean;
  status:string;submitted_at:string;reviewed_at:string|null;review_reason:string|null};
 const input="mt-2 w-full rounded-xl border border-line bg-surface-solid px-4 py-3 text-foreground";
 async function Dashboard(){
@@ -27,7 +27,7 @@ async function Dashboard(){
      <p className="mt-3 max-w-3xl leading-relaxed text-muted">
        This website records voluntary bank-transfer claims; it does not collect money.
        <strong> Never approve from a screenshot or reference number alone.</strong>
-       Check amount, recipient account and reference against actual received bank transactions.
+       Check amount and recipient account against actual received bank transactions. A receipt screenshot is not sufficient proof of payment.
        Records are private; public donor recognition is opt-in only.
      </p>
      <p className="mt-5 text-sm font-semibold">
@@ -50,7 +50,11 @@ async function Dashboard(){
          <div><dt className="text-muted">Status</dt><dd className="capitalize font-medium">{c.status}</dd></div>
          <div><dt className="text-muted">Contact phone (private)</dt><dd>{c.contact_phone??"Not available"}</dd></div>
          <div><dt className="text-muted">Method</dt><dd>{c.payment_method}</dd></div>
-         <div><dt className="text-muted">Transfer reference (private)</dt><dd className="break-all font-mono">{c.transfer_reference}</dd></div>
+         <div><dt className="text-muted">Payment proof</dt><dd>{c.has_proof ?
+           <a href={`/api/admin/support-receipt/${c.id}`} target="_blank" rel="noopener noreferrer"
+             className="font-semibold text-accent underline">View private receipt</a> :
+           "Legacy claim — reference only"}</dd></div>
+         {!c.has_proof && <div><dt className="text-muted">Legacy transfer reference</dt><dd className="break-all font-mono">{c.transfer_reference}</dd></div>}
          <div><dt className="text-muted">Submitted</dt><dd>{new Date(c.submitted_at).toLocaleString("en-PK",{timeZone:"Asia/Karachi"})} PKT</dd></div>
          <div><dt className="text-muted">Public name permission</dt><dd>{c.public_name?"Yes":"No"}</dd></div>
          <div><dt className="text-muted">Public amount permission</dt><dd>{c.public_amount?"Yes":"No"}</dd></div>
