@@ -222,14 +222,14 @@ function NavbarContent({
         </div>
       </nav>
 
-      {/* Mobile navigation disclosure panel */}
+      {/* Mobile navigation overlays the document rather than changing layout height. */}
       {mobileOpen && (
         <div
           id="mobile-navigation"
           ref={mobilePanelRef}
           className="
-            border-t border-line bg-surface-solid
-            px-4 py-3 md:hidden
+            absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain
+            border-b border-line bg-surface-solid px-4 py-3 shadow-2xl md:hidden
           "
         >
           <div className="mx-auto flex max-w-7xl flex-col">
