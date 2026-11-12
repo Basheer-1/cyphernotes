@@ -28,6 +28,9 @@ const migrations = (
       name.endsWith(".sql") &&
       !name.endsWith("_admin_fresh_release.sql") &&
       !name.endsWith("_verified_forum_byline_backfill.sql") &&
+      !name.endsWith("_reader_note_filter_facets.sql") &&
+      !name.endsWith("_browse_course_code_sort.sql") &&
+      !name.endsWith("_unique_contributor_contact_phone.sql") &&
       !name.endsWith("_verified_forum_byline_only.sql") &&
       !name.endsWith("_identity_verification_safeguards.sql") &&
       !name.endsWith("_member_notifications.sql") &&
