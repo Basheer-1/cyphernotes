@@ -98,25 +98,6 @@ async function Content() {
           signedIn={Boolean(user)} startedAt={startedAt}/>
       </section>
       <aside id="supporters" className="scroll-mt-28 space-y-5">
-        <div className="glass-panel p-6">
-          <p className="text-sm font-semibold text-accent">A small thank-you</p>
-          <h2 className="mt-2 text-2xl font-bold">Our Student Supporters</h2>
-          <p className="mt-3 text-sm text-muted">
-            Every confirmed contribution matters. Names appear only with supporter permission,
-            and payment amounts are optional. No one needs to donate to belong here.
-          </p>
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-line p-3">
-              <p className="text-2xl font-bold text-accent">{wall.supporter_count ?? 0}</p>
-              <p className="mt-1 text-xs text-muted">Unique supporters</p>
-            </div>
-            <div className="rounded-xl border border-line p-3">
-              <p className="text-2xl font-bold text-accent">{wall.verified_count}</p>
-              <p className="mt-1 text-xs text-muted">Confirmed contributions</p>
-            </div>
-          </div>
-          <p className="mt-3 text-xs text-muted">A supporter is counted once even after multiple verified contributions. The total includes student and guest supporters; names appear only with permission.</p>
-        </div>
         <section className="glass-panel p-6" aria-label="Verified student supporters">
           <h3 className="text-lg font-semibold">Students who support CypherNotes</h3>
           <p className="mt-2 text-sm text-muted">
