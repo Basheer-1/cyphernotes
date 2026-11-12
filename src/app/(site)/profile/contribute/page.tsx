@@ -106,7 +106,7 @@ async function Content() {
         </ActionForm>
       )}
       {applications.length > 0 && !phoneStatus.error && (
-        <details className="mt-8 rounded-xl border border-line p-5">
+        <details className="contact-disclosure mt-8 rounded-xl border border-line p-5">
           <summary className="min-h-11 cursor-pointer py-3 text-lg font-semibold text-accent">
             {phoneStatus.data?.has_phone ? "Update contributor contact number" : "Add missing contributor contact number"}
           </summary>
