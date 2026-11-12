@@ -21,7 +21,7 @@ with safe as (
  order by c.user_id,c.reviewed_at desc nulls last,c.id desc
 ), matching as (
  select c.* from consenting c cross join safe s
- where (s.q='' or c.name ilike '%'||replace(replace(replace(s.q,'\\','\\\\'),'%','\\%'),'_','\\_')||'%' escape '\\')
+ where (s.q='' or position(lower(s.q) in lower(c.name))>0)
  and (s.dep='' or c.department=s.dep)
 ), items as (
  select name,department,last_supported
