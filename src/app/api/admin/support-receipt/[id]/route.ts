@@ -81,6 +81,7 @@ export async function GET(_request: Request, { params }: {params: Promise<{id:st
       return unavailable();
     }
   }
+  if (!blob) return unavailable();
   const bytes=new Uint8Array(await blob.arrayBuffer());
   if (bytes.length<2000 || bytes.length>2500000 || !imageMatches(bytes,ext)) {
     diagnostic("proof-content","invalid-image");
