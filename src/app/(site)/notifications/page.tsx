@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireReader } from "@/lib/students/access";
 import { ActionForm } from "@/components/staff/action-form";
-import { readNotification } from "./actions";
+import { readNotification, clearNotifications } from "./actions";
 export const metadata = { title: "Notifications", robots: { index: false, follow: false } };
 type Notification = {
   id:string; category:string; title:string; message:string; href:string;
@@ -15,7 +15,10 @@ async function Content() {
   const items = (data?.items ?? []) as Notification[];
   return <section className="glass-panel space-y-6 p-6 sm:p-10">
     <Link href="/" className="text-sm text-accent">← Home</Link>
-    <h1 className="font-heading text-3xl font-bold">Notifications</h1>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="font-heading text-3xl font-bold">Notifications</h1>
+      {items.length > 0 && <ActionForm action={clearNotifications} label="Clear all notifications" confirm="Clear all notifications from your inbox? This cannot be undone." />}
+    </div>
     <p className="text-sm text-muted">
       Private updates about your Student ID verification, contributor requests and essential account activity.
       This inbox is available only to signed-in members.
