@@ -1,4 +1,5 @@
 import { Reveal } from "@/components/ui/reveal";
+import { SearchSuggestions } from "@/components/ui/search-suggestions";
 import { getReader } from "@/lib/students/access";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -133,14 +134,9 @@ async function HomeContent() {
             <label htmlFor="home-search" className="sr-only">
               Search published notes
             </label>
-            <input
-              id="home-search"
-              type="search"
-              name="q"
-              maxLength={100}
-              placeholder="Search notes or course codes…"
-              className="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface-solid px-4"
-            />
+            <SearchSuggestions kind="notes" id="home-search"
+              className="min-h-12 w-full min-w-0 rounded-xl border border-line bg-surface-solid px-4"
+              placeholder="Search notes or course codes…" />
             <button
               type="submit"
               className="min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white"
