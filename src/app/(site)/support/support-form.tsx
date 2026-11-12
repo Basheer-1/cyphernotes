@@ -66,7 +66,7 @@ export function SupportForm({
       <h2 className="text-xl font-bold">2. Tell us about your transfer</h2>
       <p className="text-sm text-muted">
         Complete this form <strong>only after making a bank transfer.</strong> Claims are checked against bank records by the administrator.
-        Do not upload screenshots containing banking passwords or account balances.
+        Your receipt is evidence for review, not confirmation of payment. The admin will independently check the bank credit.
       </p>
       <input type="hidden" name="method_id" value={chosen}/>
       <input type="hidden" name="started_at" value={startedAt}/>
@@ -97,15 +97,15 @@ export function SupportForm({
 
         </>}
         <label className="block text-sm font-medium">Contact phone number (private)
-          <input name="phone" type="tel" required pattern="\\+923[0-9]{9}"
-            maxLength={13} autoComplete="tel" defaultValue={student ? savedPhone ?? "" : ""}
-            className={field} placeholder="+923001234567"/>
-          <span className="mt-1 block text-xs text-muted">Pakistan mobile number in +923XXXXXXXXX format. Used only for this transfer claim; it will not change your student profile.</span>
+          <input name="phone" type="tel" required pattern="03[0-9]{9}"
+            maxLength={11} inputMode="numeric" autoComplete="tel-national" defaultValue={student && savedPhone?.startsWith("+92") ? "0"+savedPhone.slice(3) : ""}
+            className={field} placeholder="03001234567"/>
+          <span className="mt-1 block text-xs text-muted">Enter your 11-digit mobile number starting with 03. Used only for this transfer claim; it will not change your student profile.</span>
         </label>
-        <label className="block text-sm font-medium">Transfer reference / transaction ID
-          <input name="reference" required minLength={5} maxLength={120} className={field}
-            placeholder="Reference shown by your bank"/>
-          <span className="mt-1 block text-xs text-muted">This stays private. Do not enter a card number, OTP or banking password.</span>
+        <label className="block text-sm font-medium">Payment proof (screenshot or receipt)
+          <input name="proof" type="file" required accept="image/jpeg,image/png,image/webp"
+            className={field}/>
+          <span className="mt-1 block text-xs text-muted">Upload a clear JPG, PNG or WebP image (2 KB–2.5 MB). Hide unrelated balances, full card/account numbers, passwords and OTPs before uploading. Your receipt is private and reviewed only by the admin.</span>
         </label>
         <label className="block text-sm font-medium">Optional message to the team
           <textarea name="note" maxLength={350} rows={3} className={field}
