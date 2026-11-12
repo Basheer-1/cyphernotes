@@ -21,6 +21,9 @@ update public.notes n set status='published',active_render_id=r.id from public.n
 set local role anon;
 do $$ begin
  assert (select count(*) from public.browse_published_notes(p_query=>'loops'))=2,'Stemming failed or draft leaked';
+ assert (select count(*) from public.reader_note_filter_facets())=2,'Published-only facets should exclude drafts';
+ assert (select string_agg(subject_code,',' order by subject_code) from public.reader_note_filter_facets())='CS101,DB201','Facet order/code incorrect';
+ assert (select subject_code from public.browse_published_notes(p_sort=>'course',p_page_size=>1))='CS101','Course-code sort incorrect';
  assert (select title from public.browse_published_notes(p_query=>'loops',p_sort=>'relevance',p_page_size=>1))='Loop patterns','Title ranking failed';
  assert (select count(*) from public.browse_published_notes(p_query=>'"loop patterns"'))=1,'Quoted phrase failed';
  assert (select count(*) from public.browse_published_notes(p_query=>'iteration'))=1,'Tag not indexed';
