@@ -4,7 +4,7 @@ begin;
 alter table private.support_claims add column proof_path text unique,
  add column proof_ready boolean not null default false;
 alter table private.support_claims add constraint support_proof_path_shape
- check(proof_path is null or proof_path ~ '^[0-9a-f-]{36}\.(jpg|png|webp)$');
+ check(proof_path is null or proof_path ~ '^[0-9a-f-]{36}[.](jpg|png|webp)$');
 -- Internally continue storing normalized E.164 numbers; UI collects 03XXXXXXXXX.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values ('support-receipts','support-receipts',false,2500000,
