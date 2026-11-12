@@ -85,9 +85,9 @@ test("note cards link to the reader without prefetching signed media", async () 
   );
 });
 
-test("search defaults to relevance and paging preserves an explicit recent order", () => {
+test("default course-code sort and paging preserve explicit recent order", () => {
   const initial = parseFilters({ q: "loops" }).filters;
-  assert.equal(initial.sort, "relevance");
+  assert.equal(initial.sort, "course");
   const recent = { ...initial, sort: "recent" };
   const params = Object.fromEntries(
     new URL(browseUrl(recent, 2), "https://example.test").searchParams,
