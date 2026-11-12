@@ -106,27 +106,37 @@ async function Content() {
         </ActionForm>
       )}
       {applications.length > 0 && !phoneStatus.error && (
-        <section className="mt-8 rounded-xl border border-line p-5">
-          <h2 className="text-lg font-semibold">Contributor contact number</h2>
-          <p role="status" className="mt-2 text-sm text-muted">
+        <details className="mt-8 rounded-xl border border-line p-5">
+          <summary className="min-h-11 cursor-pointer py-3 text-lg font-semibold text-accent">
+            {phoneStatus.data?.has_phone ? "Update contributor contact number" : "Add missing contributor contact number"}
+          </summary>
+          <p role="status" className="mt-3 text-sm text-muted">
             {phoneStatus.data?.has_phone
-              ? `Current contact: ${phoneStatus.data.masked_phone}. You can update it below.`
-              : "Your contributor contact number needs updating. Your contributor role and notes remain unchanged."}
+              ? `Current contact ends with ${phoneStatus.data.masked_phone?.slice(-4)}. To make changes, enter the current number first.`
+              : "Your previous number was cleared due to a duplicate. No old number is required; your verified account can set a new unique number. Your contributor permissions remain unchanged."}
           </p>
-          <div className="mt-4">
-            <ActionForm action={updateContributorPhone} label="Save contact number">
+          <div className="mt-5">
+            <ActionForm action={updateContributorPhone} label="Confirm and update contact">
+              {phoneStatus.data?.has_phone && (
+                <label className="block text-sm font-medium">
+                  Existing phone number
+                  <input name="existing_phone" type="tel" autoComplete="off"
+                    required maxLength={11} minLength={11} pattern="03[0-9]{9}"
+                    inputMode="numeric" placeholder="03XXXXXXXXX" className="vip-input mt-2"/>
+                </label>
+              )}
               <label className="block text-sm font-medium">
-                Your unique 11-digit mobile number
+                New unique 11-digit phone number
                 <input name="phone" type="tel" autoComplete="tel"
                   required maxLength={11} minLength={11} pattern="03[0-9]{9}"
                   inputMode="numeric" placeholder="03001234567" className="vip-input mt-2"/>
               </label>
-              <p className="text-xs text-muted">
-                Every student must provide a different phone number. This number is visible only to administrators.
+              <p className="text-xs leading-relaxed text-muted">
+                Only authorized users may change contact details. An old-number match checks our record, but does not prove SIM ownership. Don't share your OTP or use someone else’s number.
               </p>
             </ActionForm>
           </div>
-        </section>
+        </details>
       )}
       {applications.length > 0 && (
         <section className="mt-10">
