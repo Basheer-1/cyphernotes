@@ -18,7 +18,7 @@ returns table (
    private.effective_note_lecturers(n.assigned_lecturer_names,s.lecturer_names)
   ) as l(name) on true
   where n.status='published' and n.active_render_id is not null
-  order by s.code,s.id,l.name
+  order by 4,3,6
 $fn$;
 revoke all on function public.reader_note_filter_facets() from public;
 grant execute on function public.reader_note_filter_facets() to anon,authenticated;
