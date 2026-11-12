@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { related } from "@/lib/search/related";
 import { createClient } from "@/lib/supabase/server";
 import { getNoteFilterFacets } from "@/lib/browse/data";
 import { getPublicCatalogue } from "@/lib/browse/data";
@@ -15,14 +16,14 @@ export async function GET(request: NextRequest) {
       const term=q.toLocaleLowerCase();
       const options:Array<{label:string;value:string;href:string}>=[];
       for (const department of catalogue.departments) {
-        if (department.name.toLocaleLowerCase().includes(term) &&
+        if (related(department.name,term) &&
             facets.some(f=>f.department_id===department.id))
           options.push({label:`Department · ${department.name}`,value:department.name,
             href:`/browse?department=${encodeURIComponent(department.id)}`});
       }
       const seen=new Set<string>();
       for (const f of facets) {
-        if (!seen.has(f.subject_id) && `${f.subject_code} ${f.subject_name}`.toLocaleLowerCase().includes(term)) {
+        if (!seen.has(f.subject_id) && related(`${f.subject_code} ${f.subject_name}`,term)) {
           options.push({label:`Subject · ${f.subject_code} — ${f.subject_name}`,
             value:f.subject_name,href:`/browse?subject=${encodeURIComponent(f.subject_id)}`});
           seen.add(f.subject_id);
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
       }
       const lecturers=new Set(facets.map(f=>f.lecturer_name).filter((name):name is string=>!!name));
       for (const lecturer of lecturers) {
-        if (lecturer.toLocaleLowerCase().includes(term))
+        if (related(lecturer,term))
           options.push({label:`Lecturer · ${lecturer}`,value:lecturer,
             href:`/browse?lecturer=${encodeURIComponent(lecturer)}`});
       }
