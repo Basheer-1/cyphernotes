@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/staff/action-form";
-import { reviewSupportClaim,manageSupportMethod } from "./actions";
+import { reviewSupportClaim,manageSupportMethod,changeSupportVisibility } from "./actions";
 
 export const metadata={title:"Support Payments — Admin",robots:{index:false,follow:false}};
 type Method={id:string;label:string;recipient_name:string;payment_identifier:string;
@@ -55,6 +55,29 @@ async function Dashboard(){
          <div><dt className="text-muted">Public amount permission</dt><dd>{c.public_amount?"Yes":"No"}</dd></div>
        </dl>
        {c.donor_note && <p className="whitespace-pre-wrap break-words text-sm text-muted">Message: {c.donor_note}</p>}
+       {c.status==="verified" && (
+         <details className="rounded-xl border border-line p-4">
+           <summary className="cursor-pointer text-sm font-semibold text-accent">Manage public supporter recognition</summary>
+           <p className="mt-3 text-xs text-muted">Use this after a confirmed supporter requests to hide their name or amount. Review consent before enabling public visibility.</p>
+           <div className="mt-4">
+             <ActionForm action={changeSupportVisibility} label="Save recognition settings"
+               confirm="Update public supporter visibility? Confirm the donor's request before showing their name or amount.">
+               <input type="hidden" name="id" value={c.id}/>
+               <label className="flex items-start gap-3 text-sm">
+                 <input type="checkbox" name="public_name" value="yes" defaultChecked={c.public_name} className="mt-1"/>
+                 Show supporter name and department publicly
+               </label>
+               <label className="flex items-start gap-3 text-sm">
+                 <input type="checkbox" name="public_amount" value="yes" defaultChecked={c.public_amount} className="mt-1"/>
+                 Also show contribution amount and enter optional leaderboard (requires name)
+               </label>
+               <label className="block text-sm">Reason for changing consent
+                 <input name="reason" minLength={8} maxLength={500} required className={input}/>
+               </label>
+             </ActionForm>
+           </div>
+         </details>
+       )}
        {c.status==="pending" ? <ActionForm action={reviewSupportClaim} label="Record payment review"
          confirm="Only confirm payment after checking an independent bank statement or transaction record.">
          <input type="hidden" name="id" value={c.id}/>
