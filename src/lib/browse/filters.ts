@@ -5,7 +5,7 @@ export type Filters = {
   subject: string;
   semester: string;
   lecturer: string;
-  sort: "recent" | "title" | "relevance";
+  sort: "recent" | "title" | "relevance" | "course";
   page: number;
 };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -19,7 +19,7 @@ export function parseFilters(params: SearchParams): {
     subject: "",
     semester: "",
     lecturer: "",
-    sort: "relevance",
+    sort: "course",
     page: 1,
   };
   let error: string | null = null;
@@ -54,7 +54,7 @@ export function parseFilters(params: SearchParams): {
       if (!/^[1-8]$/.test(value)) error = "Choose a semester from 1 to 8.";
       else filters.semester = value;
     } else if (key === "sort") {
-      if (value !== "recent" && value !== "title" && value !== "relevance")
+      if (value !== "recent" && value !== "title" && value !== "relevance" && value !== "course")
         error = "Choose a valid sort order.";
       else filters.sort = value;
     } else {
@@ -75,7 +75,7 @@ export function browseUrl(filters: Filters, page = 1) {
     "lecturer",
   ] as const)
     if (filters[key]) params.set(key, filters[key]);
-  if (filters.sort !== "relevance") params.set("sort", filters.sort);
+  if (filters.sort !== "course") params.set("sort", filters.sort);
   if (page > 1) params.set("page", String(page));
   return "/browse" + (params.size ? `?${params}` : "");
 }
