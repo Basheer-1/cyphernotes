@@ -1,0 +1,130 @@
+"use client";
+import { useActionState, useState } from "react";
+import { submitSupportClaim } from "./actions";
+
+export type SupportMethod = {
+  id: string;
+  label: string;
+  recipient_name: string;
+  payment_identifier: string;
+  instructions: string;
+};
+const field = "mt-2 w-full rounded-xl border border-line bg-surface-solid px-4 py-3 text-foreground";
+const suggestions = [50,100,250,500];
+export function SupportForm({
+  methods, student, name, department, startedAt,
+}: {
+  methods: SupportMethod[];
+  student: boolean;
+  name: string | null;
+  department: string | null;
+  startedAt: number;
+}) {
+  const [state,action,pending] = useActionState(submitSupportClaim,{});
+  const [chosen,setChosen] = useState(methods[0]?.id ?? "");
+  const [amount,setAmount] = useState("100");
+  const [publicName,setPublicName] = useState(false);
+  const method = methods.find(m=>m.id===chosen);
+  return <div className="space-y-6">
+    <div className="rounded-2xl border border-line bg-surface-solid p-5 sm:p-7">
+      <h2 className="text-xl font-bold">1. Choose how you would like to support</h2>
+      {!methods.length && <p role="alert" className="mt-3 text-muted">
+        Payment methods are temporarily unavailable. Please check back later.
+      </p>}
+      {methods.length > 0 && <>
+        <label className="mt-5 block text-sm font-medium">
+          Available transfer method
+          <select className={field} value={chosen} onChange={e=>setChosen(e.target.value)}>
+            {methods.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}
+          </select>
+        </label>
+        <div className="mt-5 space-y-2 text-sm">
+          <p className="font-semibold">{method?.label}</p>
+          <p><span className="text-muted">Account beneficiary:</span> <strong>{method?.recipient_name}</strong></p>
+          <p className="text-muted">Account / IBAN:</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <code className="min-w-0 break-all rounded-lg border border-line bg-background p-3 font-mono text-sm">{method?.payment_identifier}</code>
+            <button type="button" className="min-h-11 rounded-xl border border-line px-4 text-sm font-semibold"
+              onClick={()=>{if(method)void navigator.clipboard.writeText(method.payment_identifier);}}>
+              Copy
+            </button>
+          </div>
+          {method?.instructions && <p className="text-muted">{method.instructions}</p>}
+          <p className="rounded-xl border border-line p-4 leading-relaxed text-muted">
+            Verify the beneficiary in your own banking app before transferring. The site cannot debit your account or confirm a transfer automatically.
+          </p>
+        </div>
+      </>}
+    </div>
+    {method && <form action={action} className="space-y-5 rounded-2xl border border-line bg-surface-solid p-5 sm:p-7">
+      <h2 className="text-xl font-bold">2. Tell us about your transfer</h2>
+      <p className="text-sm text-muted">
+        Complete this form <strong>only after making a bank transfer.</strong> Claims are checked against bank records by the administrator.
+        Do not upload screenshots containing banking passwords or account balances.
+      </p>
+      <input type="hidden" name="method_id" value={chosen}/>
+      <input type="hidden" name="started_at" value={startedAt}/>
+      <div className="hidden" aria-hidden="true"><label>Website <input name="website" tabIndex={-1} autoComplete="off"/></label></div>
+      <fieldset disabled={pending || Boolean(state.success)} className="space-y-5 disabled:opacity-65">
+        <div>
+          <p className="text-sm font-medium">Contribution amount (PKR)</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {suggestions.map(value=><button type="button" key={value} onClick={()=>setAmount(String(value))}
+              aria-pressed={amount===String(value)}
+              className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${amount===String(value)?"border-accent bg-accent/10 text-accent":"border-line"}`}>
+              Rs. {value}
+            </button>)}
+          </div>
+          <label className="mt-3 block text-sm">Or enter any amount you are comfortable with
+            <input type="number" name="amount" inputMode="decimal" min="1" max="1000000"
+              step="0.01" required className={field} value={amount} onChange={e=>setAmount(e.target.value)}/>
+          </label>
+        </div>
+        {student ? <div className="rounded-xl border border-line bg-background p-4 text-sm">
+          <p className="font-semibold">Supporting as {name}</p>
+          <p className="mt-1 text-muted">{department ?? "Department not listed"}</p>
+          <p className="mt-2 text-xs text-muted">Your verified student identity comes from your account. You cannot edit it in this form.</p>
+        </div> : <>
+          <label className="block text-sm font-medium">Display name for payment review
+            <input name="name" required minLength={2} maxLength={100} className={field} placeholder="Your name"/>
+          </label>
+          <label className="block text-sm font-medium">Contact email (private)
+            <input name="email" type="email" required maxLength={254} autoComplete="email"
+              className={field} placeholder="you@example.com"/>
+          </label>
+        </>}
+        <label className="block text-sm font-medium">Transfer reference / transaction ID
+          <input name="reference" required minLength={5} maxLength={120} className={field}
+            placeholder="Reference shown by your bank"/>
+          <span className="mt-1 block text-xs text-muted">This stays private. Do not enter a card number, OTP or banking password.</span>
+        </label>
+        <label className="block text-sm font-medium">Optional message to the team
+          <textarea name="note" maxLength={350} rows={3} className={field}
+            placeholder="A note of encouragement (optional)"/>
+        </label>
+        <div className="space-y-3 rounded-xl border border-line p-4">
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" name="public_name" value="yes" checked={publicName}
+              onChange={e=>setPublicName(e.target.checked)} className="mt-1"/>
+            <span>Show {student?"my verified name and department":"my display name"} on the public Supporters Wall (optional).</span>
+          </label>
+          {publicName && <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" name="public_amount" value="yes" className="mt-1"/>
+            <span>Also show my confirmed contribution amount and include me in the optional Top Supporters list.</span>
+          </label>}
+        </div>
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" name="consent" value="yes" required className="mt-1"/>
+          <span>I understand this is voluntary project support, not a purchase, charity/tax receipt or condition for accessing notes. My payment claim stays pending until an administrator checks the bank record.</span>
+        </label>
+        <button type="submit" className="min-h-12 w-full rounded-xl bg-accent-fill px-5 py-3 font-semibold text-white">
+          {pending?"Submitting claim…":"I transferred — submit for review"}
+        </button>
+      </fieldset>
+      <div aria-live="polite" aria-atomic="true">
+        {state.error && <p role="alert" className="rounded-xl border border-line p-4 text-sm">{state.error}</p>}
+        {state.success && <p role="status" className="rounded-xl border border-line p-4 text-sm text-accent">{state.success}</p>}
+      </div>
+    </form>}
+  </div>;
+}
