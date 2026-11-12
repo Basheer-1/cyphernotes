@@ -3,15 +3,16 @@ import Link from "next/link";
 import { requireReader } from "@/lib/students/access";
 import { getStudentProfile } from "@/lib/students/profile";
 import { ActionForm } from "@/components/staff/action-form";
-import { applyContributor } from "./actions";
+import { applyContributor, updateContributorPhone } from "./actions";
 import type { Application, ContributorEvent } from "@/lib/contributors/types";
 export const metadata = { title: "Become a Contributor" };
 async function Content() {
   const { db, role } = await requireReader();
-  const [profile, result, verification] = await Promise.all([
+  const [profile, result, verification, phoneStatus] = await Promise.all([
     getStudentProfile(db),
     db.rpc("my_applications"),
     db.rpc("student_verification_status"),
+    db.rpc("my_contributor_phone_status"),
   ]);
   if (result.error)
     throw new Error("Unable to load applications. Please retry.");
@@ -103,6 +104,29 @@ async function Content() {
             You can reapply after a rejection or revocation. Only one pending application is allowed at a time.
           </p>
         </ActionForm>
+      )}
+      {applications.length > 0 && !phoneStatus.error && (
+        <section className="mt-8 rounded-xl border border-line p-5">
+          <h2 className="text-lg font-semibold">Contributor contact number</h2>
+          <p role="status" className="mt-2 text-sm text-muted">
+            {phoneStatus.data?.has_phone
+              ? `Current contact: ${phoneStatus.data.masked_phone}. You can update it below.`
+              : "Your contributor contact number needs updating. Your contributor role and notes remain unchanged."}
+          </p>
+          <div className="mt-4">
+            <ActionForm action={updateContributorPhone} label="Save contact number">
+              <label className="block text-sm font-medium">
+                Your unique 11-digit mobile number
+                <input name="phone" type="tel" autoComplete="tel"
+                  required maxLength={11} minLength={11} pattern="03[0-9]{9}"
+                  inputMode="numeric" placeholder="03001234567" className="vip-input mt-2"/>
+              </label>
+              <p className="text-xs text-muted">
+                Every student must provide a different phone number. This number is visible only to administrators.
+              </p>
+            </ActionForm>
+          </div>
+        </section>
       )}
       {applications.length > 0 && (
         <section className="mt-10">
