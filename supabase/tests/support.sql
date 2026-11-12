@@ -89,4 +89,24 @@ do $test$begin
    where transfer_reference='SYNTHETIC-QA-VERIFIED-002'),
  'Verified student form unexpectedly overrode directory identity';
 end $test$;
+
+-- Admin can honor a privacy opt-out without deleting reconciliation records.
+select set_config('request.jwt.claim.sub','fb800000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+do $test$
+declare v_id uuid;
+begin
+ select (x->>'id')::uuid into v_id
+ from jsonb_array_elements(public.admin_support_dashboard()->'claims') x
+ where x->>'transfer_reference'='SYNTHETIC-QA-TRANSFER-001';
+ perform public.admin_change_support_visibility(v_id,false,false,
+  'Synthetic donor requested private recognition');
+end $test$;
+reset role;
+set local role anon;
+do $test$begin
+ assert jsonb_array_length(public.support_public_wall()->'recent')=0,
+  'Privacy opt-out did not remove donor from public wall';
+end $test$;
+reset role;
 rollback;
