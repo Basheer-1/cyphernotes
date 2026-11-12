@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getReader } from "@/lib/students/access";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/components/staff/action-form";
+import { resolveSupportMethodId } from "@/lib/support/resolve-method";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_PROOF_SIZE = 2_500_000;
@@ -49,14 +50,7 @@ export async function submitSupportClaim(
   const { data: available, error: methodsError } = await db.rpc("support_enabled_methods");
   if (methodsError || !Array.isArray(available))
     return { error: "Payment methods could not be loaded. Please refresh the page." };
-  const ids = available
-    .map((method: { id?: unknown }) => method.id)
-    .filter((value: unknown): value is string =>
-      typeof value === "string" && UUID.test(value));
-  const id = ids.length === 1
-    ? ids[0]
-    : (typeof submittedMethodId === "string" && ids.includes(submittedMethodId)
-      ? submittedMethodId : null);
+  const id = resolveSupportMethodId(available, submittedMethodId);
   if (!id)
     return { error: "Choose an enabled payment method and refresh the form if needed." };
   // Validate the decimal spelling, not amount * 100 floating-point arithmetic.
