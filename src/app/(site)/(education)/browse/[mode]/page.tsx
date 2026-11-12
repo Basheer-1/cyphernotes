@@ -47,7 +47,7 @@ async function Directory({ params }: { params: Promise<{ mode: string }> }) {
           detail: "Explore published notes in this department",
           href: `/browse?department=${d.id}`,
         }))
-      : subjects.map((s) => ({
+      : [...subjects].sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}) || a.name.localeCompare(b.name)).map((s) => ({
           id: s.id,
           title: `${s.code} — ${s.name}`,
           detail: `${names.get(s.department_id) ?? ""} · Semester ${s.semester}`,

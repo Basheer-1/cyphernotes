@@ -42,6 +42,8 @@ try {
   );
   await db.exec(await readFile("supabase/tests/identity-upgrade.sql", "utf8"));
   console.log("PASS identity upgrade: verified-only community/contributors, resubmission, notifications, clean release");
+  await db.exec(await readFile("supabase/tests/contributor-phone.sql", "utf8"));
+  console.log("PASS contributor contact phone uniqueness and preserved application history");
   await db.exec(await readFile("supabase/tests/forum.sql", "utf8"));
   console.log(
     "PASS forum permissions, moderation, cooldowns and OTP-proven staff rebinding",

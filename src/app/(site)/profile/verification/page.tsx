@@ -45,7 +45,7 @@ async function Content() {
       ) : <p className="text-muted">Sign in again or contact an administrator if your provisional access has expired.</p>}
       <div className="flex flex-wrap gap-5">
         <Link href="/" className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 py-3 text-accent">
-          {status?.status === "verified" ? "Continue to CypherNotes" : "Verify later — continue for now"}
+          {status?.status === "pending" ? "Verify later — continue for now" : "Proceed to Website"}
         </Link>
         <Link href="/contact" className="inline-flex min-h-11 items-center py-3 text-accent">Need help?</Link>
       </div>
