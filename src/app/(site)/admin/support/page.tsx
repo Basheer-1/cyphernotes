@@ -9,7 +9,7 @@ export const metadata={title:"Support Payments — Admin",robots:{index:false,fo
 type Method={id:string;label:string;recipient_name:string;payment_identifier:string;
  instructions:string;enabled:boolean;sort_order:number};
 type Claim={id:string;payment_method:string;student_id:string|null;donor_name:string;
- department:string|null;guest_email:string|null;amount_pkr:number;
+ department:string|null;guest_email:string|null;contact_phone:string|null;amount_pkr:number;
  transfer_reference:string;donor_note:string;public_name:boolean;public_amount:boolean;
  status:string;submitted_at:string;reviewed_at:string|null;review_reason:string|null};
 const input="mt-2 w-full rounded-xl border border-line bg-surface-solid px-4 py-3 text-foreground";
@@ -41,13 +41,14 @@ async function Dashboard(){
        <div className="flex flex-wrap items-start justify-between gap-3">
          <div><h3 className="break-words text-lg font-semibold">{c.donor_name}</h3>
            <p className="text-sm text-muted">{c.student_id? `Student ID: ${c.student_id}` :
-             `Guest contact: ${c.guest_email??"Not provided"}`}</p>
+             `Guest contact: ${c.contact_phone??c.guest_email??"Not provided"}`}</p>
            {c.department && <p className="text-xs text-muted">{c.department}</p>}
          </div>
          <p className="font-bold">PKR {Number(c.amount_pkr).toLocaleString("en-PK")}</p>
        </div>
        <dl className="grid gap-2 text-sm sm:grid-cols-2">
          <div><dt className="text-muted">Status</dt><dd className="capitalize font-medium">{c.status}</dd></div>
+         <div><dt className="text-muted">Contact phone (private)</dt><dd>{c.contact_phone??"Not available"}</dd></div>
          <div><dt className="text-muted">Method</dt><dd>{c.payment_method}</dd></div>
          <div><dt className="text-muted">Transfer reference (private)</dt><dd className="break-all font-mono">{c.transfer_reference}</dd></div>
          <div><dt className="text-muted">Submitted</dt><dd>{new Date(c.submitted_at).toLocaleString("en-PK",{timeZone:"Asia/Karachi"})} PKT</dd></div>

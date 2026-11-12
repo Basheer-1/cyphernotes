@@ -29,9 +29,12 @@ async function Content() {
   const startedAt = await supportFormTimestamp();
   const methods = (m.data ?? []) as SupportMethod[];
   const wall = (w.data ?? {verified_count:0,recent:[],top:[]}) as Wall;
-  const verification = reader ? await reader.db.rpc("student_verification_status") : null;
-  const student = !verification?.error && verification?.data?.status === "verified";
-  const profile = student && reader ? await getStudentProfile(reader.db) : null;
+  // Never silently treat a signed-in but unverified account as a guest.
+  const { data: { user } } = await db.auth.getUser();
+  const verification = user ? await db.rpc("student_verification_status") : null;
+  const student = Boolean(user && !verification?.error && verification?.data?.status === "verified");
+  const profile = student ? await getStudentProfile(db) : null;
+  const { data: savedPhone } = student ? await db.rpc("support_my_contact_phone") : { data: null };
   return <main className="mx-auto w-full max-w-6xl space-y-10 px-4 py-12 sm:px-6">
     <header className="glass-panel relative overflow-hidden p-7 sm:p-12">
       <p className="text-sm font-semibold uppercase tracking-[.18em] text-accent">Made by students · Kept free for students</p>
@@ -80,7 +83,8 @@ async function Content() {
           The recipient is a separate, authorized account holder, not SMIU.
         </p>
         <SupportForm methods={methods} student={student} name={profile?.student_name??null}
-          department={profile?.department??null} startedAt={startedAt}/>
+          department={profile?.department??null} savedPhone={savedPhone??null}
+          signedIn={Boolean(user)} startedAt={startedAt}/>
       </section>
       <aside id="supporters" className="scroll-mt-28 space-y-5">
         <div className="glass-panel p-6">

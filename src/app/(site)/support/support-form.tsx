@@ -12,12 +12,14 @@ export type SupportMethod = {
 const field = "mt-2 w-full rounded-xl border border-line bg-surface-solid px-4 py-3 text-foreground";
 const suggestions = [50,100,250,500];
 export function SupportForm({
-  methods, student, name, department, startedAt,
+  methods, student, name, department, savedPhone, signedIn, startedAt,
 }: {
   methods: SupportMethod[];
   student: boolean;
   name: string | null;
   department: string | null;
+  savedPhone: string | null;
+  signedIn: boolean;
   startedAt: number;
 }) {
   const [state,action,pending] = useActionState(submitSupportClaim,{});
@@ -56,7 +58,11 @@ export function SupportForm({
         </div>
       </>}
     </div>
-    {method && <form action={action} className="space-y-5 rounded-2xl border border-line bg-surface-solid p-5 sm:p-7">
+    {signedIn && !student && <div role="alert" className="rounded-xl border border-line bg-surface-solid p-5 text-sm text-muted">
+      Your Student Card must be verified before you can submit a support claim from this account.
+      <a className="ml-1 font-semibold text-accent underline" href="/profile/verification">Complete verification</a>.
+    </div>}
+    {method && (!signedIn || student) && <form action={action} className="space-y-5 rounded-2xl border border-line bg-surface-solid p-5 sm:p-7">
       <h2 className="text-xl font-bold">2. Tell us about your transfer</h2>
       <p className="text-sm text-muted">
         Complete this form <strong>only after making a bank transfer.</strong> Claims are checked against bank records by the administrator.
@@ -88,11 +94,14 @@ export function SupportForm({
           <label className="block text-sm font-medium">Display name for payment review
             <input name="name" required minLength={2} maxLength={100} className={field} placeholder="Your name"/>
           </label>
-          <label className="block text-sm font-medium">Contact email (private)
-            <input name="email" type="email" required maxLength={254} autoComplete="email"
-              className={field} placeholder="you@example.com"/>
-          </label>
+
         </>}
+        <label className="block text-sm font-medium">Contact phone number (private)
+          <input name="phone" type="tel" required pattern="\\+923[0-9]{9}"
+            maxLength={13} autoComplete="tel" defaultValue={student ? savedPhone ?? "" : ""}
+            className={field} placeholder="+923001234567"/>
+          <span className="mt-1 block text-xs text-muted">Pakistan mobile number in +923XXXXXXXXX format. Used only for this transfer claim; it will not change your student profile.</span>
+        </label>
         <label className="block text-sm font-medium">Transfer reference / transaction ID
           <input name="reference" required minLength={5} maxLength={120} className={field}
             placeholder="Reference shown by your bank"/>

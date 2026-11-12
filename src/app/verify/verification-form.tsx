@@ -113,6 +113,7 @@ export function VerificationForm({
                 ? "Resend code"
                 : "Send verification code"}
         </button>
+        <p className="text-sm text-muted">Didn’t receive the email OTP? Check your Spam/Junk and Promotions folders, then request a new code if needed.</p>
         <p role="status" aria-live="polite" className="text-sm text-muted">
           {sending.error || sending.message}
         </p>
