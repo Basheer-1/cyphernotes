@@ -119,11 +119,22 @@ begin
   'Synthetic confirmed bank transaction for rolled back test');
 end $test$;
 reset role;
+-- Second verified contribution from the same student is private and should
+-- increment contributions, not unique supporters or public name entries.
+insert into private.support_claims(
+ method_id,user_id,student_id,donor_name,department,contact_phone,
+ amount_pkr,transfer_reference,donor_note,public_name,public_amount,status
+) select id,'fb810000-0000-4000-8000-000000000001',
+ 'SUPPORT-QA-001','Verified Support Fixture',null,
+ '+923001119999',25,gen_random_uuid()::text,'Private second claim',
+ false,false,'verified'
+ from private.support_payment_methods limit 1;
 set local role anon;
 do $test$
 declare v jsonb;
 begin
  v:=public.support_public_wall();
+ assert (v->>'verified_count')::int=3,'Contribution total incorrect';
  assert (v->>'supporter_count')::int=2,'Unique supporter count incorrect';
  assert (v->>'student_supporter_count')::int=1,'Student count incorrect';
  assert jsonb_array_length(v->'student_supporters')=1,'Expected exactly one opted-in student';
@@ -149,7 +160,7 @@ end $test$;
 reset role;
 set local role anon;
 do $test$ begin
- assert jsonb_array_length(public.support_public_wall()->'recent')=0,
+ assert (public.support_public_wall()::text not like '%Fixture Donor%'),
   'Privacy opt-out did not hide donor';
 end $test$;
 reset role;
