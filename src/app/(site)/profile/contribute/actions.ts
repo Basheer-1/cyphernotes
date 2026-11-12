@@ -24,6 +24,9 @@ export async function applyContributor(
     p_reason: input.reason,
   });
   if (error) {
+    if (error.code === "23505") return {
+      error: "This phone number is already associated with another student's contributor application. Please use your own unique number.",
+    };
     // Distinguish a real pending application from a failed insert.
     // The RPC never returns sensitive internal errors to the browser.
     const status = await db.rpc("my_applications");
@@ -52,4 +55,25 @@ export async function applyContributor(
     success:
       "Application submitted. The team will review it and contact you if needed.",
   };
+}
+
+export async function updateContributorPhone(
+  _state: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { db } = await requireReader();
+  const value = form.get("phone");
+  if (typeof value !== "string" || !/^03[0-9]{9}$/.test(value))
+    return { error: "Enter your own valid 11-digit Pakistani mobile number." };
+  const phone = "+92" + value.slice(1);
+  const { error } = await db.rpc("update_my_contributor_phone", { p_phone: phone });
+  if (error) {
+    if (error.code === "23505") return {
+      error: "Another student already uses this number. Please provide your own unique contact number.",
+    };
+    return { error: "Phone number was not updated. Check your student verification and try again." };
+  }
+  revalidatePath("/profile/contribute");
+  revalidatePath("/admin/contributors");
+  return { success: "Your contributor contact number is updated." };
 }
