@@ -79,7 +79,7 @@ async function Content() {
         <h2 id="support-heading" className="font-heading text-2xl font-bold">Contribute any amount you&apos;re comfortable with</h2>
         <p className="text-sm text-muted">
           Bank transfers are made through your bank, not through this website.
-          We only record your transfer reference so an administrator can confirm receipt.
+          Upload your payment screenshot or receipt after transferring; the admin independently checks the bank credit.
           The recipient is a separate, authorized account holder, not SMIU.
         </p>
         <SupportForm methods={methods} student={student} name={profile?.student_name??null}
