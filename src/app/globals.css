@@ -141,7 +141,8 @@ html.light .site-background {
  * Keep depth via border/shadow rather than transparency or backdrop blur.
  */
 .glass-navbar {
-  position: relative;
+  position: sticky;
+  top: 0;
   isolation: isolate;
   z-index: 50;
   background: var(--surface-solid);
@@ -245,6 +246,13 @@ html.light .site-background::before {
   }
 }
 
+/* Accessible micro-interactions; avoid costly continuous animation. */
+@keyframes cn-menu-enter { from {opacity:0; transform:translateY(-7px) scale(.99)} to {opacity:1; transform:none} }
+#mobile-navigation { animation: cn-menu-enter 170ms ease-out both; }
+@media (prefers-reduced-motion:reduce), (update:slow) { #mobile-navigation {animation:none;} }
+@keyframes cn-disclosure-enter { from {opacity:0;transform:translateY(-5px)} to {opacity:1;transform:none} }
+.contact-disclosure[open] > :not(summary) { animation: cn-disclosure-enter 160ms ease-out both; }
+@media (prefers-reduced-motion:reduce), (update:slow) { .contact-disclosure[open] > :not(summary) {animation:none;} }
 /* Lightweight interactions: no continuous blur, parallax or animation dependency. */
 @keyframes vip-enter {
   from {
