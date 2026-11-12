@@ -132,7 +132,7 @@ async function Content() {
                   inputMode="numeric" placeholder="03001234567" className="vip-input mt-2"/>
               </label>
               <p className="text-xs leading-relaxed text-muted">
-                Only authorized users may change contact details. An old-number match checks our record, but does not prove SIM ownership. Don't share your OTP or use someone else’s number.
+                Only authorized users may change contact details. An old-number match checks our record, but does not prove SIM ownership. Do not share your OTP or use someone else’s number.
               </p>
             </ActionForm>
           </div>
