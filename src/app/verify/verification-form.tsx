@@ -64,7 +64,7 @@ export function VerificationForm({
           />
         </label>
         <p id="student-help" className="text-sm text-muted">
-          Returning student? Your code goes to your linked email.
+          Already registered? Keep “First time here” closed and select Send verification code. We will send the code to the email already linked to your Student ID.
         </p>
         <button
           type="button"
@@ -96,8 +96,9 @@ export function VerificationForm({
               />
             </label>
             <p id="registration-help" className="text-sm text-muted">
-              Use the same email address you supplied in your SMIU admission application, if available. A code proves email access only; an administrator must separately verify Student ID ownership. If the address changed, contact support.
+              Only use this option to register a Student ID for the first time. If your Student ID is already registered, close this section and sign in with the existing linked email. If the account belongs to you but the linked email is inaccessible, request account recovery. Never register using another student’s ID. OTP only confirms email access; Student Card approval is separate.
             </p>
+            <a href="/recover" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline">Already registered but cannot access your email? Request recovery</a>
           </div>
         )}
         <button
