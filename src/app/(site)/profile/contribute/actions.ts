@@ -66,10 +66,23 @@ export async function updateContributorPhone(
   if (typeof value !== "string" || !/^03[0-9]{9}$/.test(value))
     return { error: "Enter your own valid 11-digit Pakistani mobile number." };
   const phone = "+92" + value.slice(1);
-  const { error } = await db.rpc("update_my_contributor_phone", { p_phone: phone });
+  const oldRaw = form.get("existing_phone");
+  const oldPhone = typeof oldRaw === "string" && /^03[0-9]{9}$/.test(oldRaw)
+    ? "+92" + oldRaw.slice(1) : null;
+  const { data: status, error: statusError } = await db.rpc("my_contributor_phone_status");
+  if (statusError || !status?.has_application)
+    return { error: "You need an existing contributor application to change contact details." };
+  if (status?.has_phone && !oldPhone)
+    return { error: "Enter your existing phone number before changing it." };
+  const { error } = await db.rpc("update_my_contributor_phone", {
+    p_phone: phone, p_existing_phone: oldPhone,
+  });
   if (error) {
     if (error.code === "23505") return {
       error: "Another student already uses this number. Please provide your own unique contact number.",
+    };
+    if (error.code === "P0001") return {
+      error: "Your existing phone number did not match our record. Check it and try again.",
     };
     return { error: "Phone number was not updated. Check your student verification and try again." };
   }
