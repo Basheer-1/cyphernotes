@@ -4,6 +4,7 @@ import { getReader } from "@/lib/students/access";
 import { createClient } from "@/lib/supabase/server";
 import { AuthPrompt } from "@/components/auth/auth-prompt";
 import { Avatar } from "@/components/ui/avatar";
+import { SearchSuggestions } from "@/components/ui/search-suggestions";
 import { Reveal } from "@/components/ui/reveal";
 import type { Contributor, DepartmentLeaders } from "@/lib/contributors/types";
 import { UUID } from "@/lib/notes/validation";
@@ -173,14 +174,8 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
           <input type="hidden" name="departmentsPage" value={departmentPage} />
           <label className="text-sm">
             Search by name
-            <input
-              name="q"
-              type="search"
-              maxLength={100}
-              defaultValue={q}
-              className="vip-input mt-2"
-              placeholder="Find a contributor"
-            />
+            <SearchSuggestions kind="contributors" initialValue={q}
+              className="vip-input mt-2 w-full" placeholder="Find a contributor" />
           </label>
           <label className="text-sm">
             Department
