@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getReader } from "@/lib/students/access";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/components/staff/action-form";
+import { resolveSupportMethodId } from "@/lib/support/resolve-method";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_PROOF_SIZE = 2_500_000;
@@ -29,7 +30,7 @@ export async function submitSupportClaim(
     return { error: "Please review the payment details and refresh an expired form." };
   if (form.get("consent") !== "yes")
     return { error: "Please confirm that this contribution is optional." };
-  const id = form.get("method_id");
+  const submittedMethodId = form.get("method_id");
   const rawAmount = String(form.get("amount") ?? "").trim();
   const amount = Number(rawAmount);
   const name = String(form.get("name") ?? "").trim();
@@ -41,8 +42,17 @@ export async function submitSupportClaim(
     ? "0" + compactPhone.slice(3)
     : compactPhone;
   const note = String(form.get("note") ?? "").trim();
-  if (typeof id !== "string" || !UUID.test(id))
-    return { error: "Select an available bank transfer method and try again." };
+  // Resolve the live payment methods on the server, instead of trusting a hidden
+  // React field. When only one bank is available it is unambiguous even if the
+  // browser omitted or reset the hidden field during hydration/submission.
+  const reader = await getReader();
+  const db = reader?.db ?? await createClient();
+  const { data: available, error: methodsError } = await db.rpc("support_enabled_methods");
+  if (methodsError || !Array.isArray(available))
+    return { error: "Payment methods could not be loaded. Please refresh the page." };
+  const id = resolveSupportMethodId(available, submittedMethodId);
+  if (!id)
+    return { error: "Choose an enabled payment method and refresh the form if needed." };
   // Validate the decimal spelling, not amount * 100 floating-point arithmetic.
   if (!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?$/.test(rawAmount) ||
       !Number.isFinite(amount) || amount < 1 || amount > 1000000)
@@ -63,8 +73,6 @@ export async function submitSupportClaim(
   if (!kind)
     return { error: "Receipt is not a valid JPG, PNG or WebP image." };
 
-  const reader = await getReader();
-  const db = reader?.db ?? await createClient();
   const { data, error } = await db.rpc("reserve_support_proof_claim", {
     p_method_id: id, p_amount: amount, p_name: name, p_phone: phone,
     p_note: note, p_ext: kind.ext,
