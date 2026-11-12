@@ -26,6 +26,12 @@ export function SupportForm({
   const [chosen,setChosen] = useState(methods[0]?.id ?? "");
   const [amount,setAmount] = useState("100");
   const [publicName,setPublicName] = useState(false);
+  const initialPhone = savedPhone?.startsWith("+92") ? "0"+savedPhone.slice(3) : savedPhone ?? "";
+  const [phone,setPhone] = useState(student ? initialPhone : "");
+  const normalizePhone = (raw: string) => {
+    const compact = raw.replace(/[\s()-]/g,"");
+    return (/^\+923[0-9]{0,9}$/.test(compact) ? "0"+compact.slice(3) : compact).slice(0,11);
+  };
   const method = methods.find(m=>m.id===chosen);
   return <div className="space-y-6">
     <div className="rounded-2xl border border-line bg-surface-solid p-5 sm:p-7">
@@ -98,7 +104,8 @@ export function SupportForm({
         </>}
         <label className="block text-sm font-medium">Contact phone number (private)
           <input name="phone" type="tel" required pattern="03[0-9]{9}"
-            maxLength={11} inputMode="numeric" autoComplete="tel-national" defaultValue={student && savedPhone?.startsWith("+92") ? "0"+savedPhone.slice(3) : ""}
+            maxLength={16} inputMode="numeric" autoComplete="tel-national" value={phone}
+            onChange={event=>setPhone(normalizePhone(event.target.value))}
             className={field} placeholder="03001234567"/>
           <span className="mt-1 block text-xs text-muted">Enter your 11-digit mobile number starting with 03. Used only for this transfer claim; it will not change your student profile.</span>
         </label>
@@ -107,9 +114,9 @@ export function SupportForm({
             className={field}/>
           <span className="mt-1 block text-xs text-muted">Upload a clear JPG, PNG or WebP image (2 KB–2.5 MB). Hide unrelated balances, full card/account numbers, passwords and OTPs before uploading. Your receipt is private and reviewed only by the admin.</span>
         </label>
-        <label className="block text-sm font-medium">Optional message to the team
+        <label className="block text-sm font-medium">Message to the team (optional)
           <textarea name="note" maxLength={350} rows={3} className={field}
-            placeholder="A note of encouragement (optional)"/>
+            placeholder="Leave blank if you do not want to add a message"/>
         </label>
         <div className="space-y-3 rounded-xl border border-line p-4">
           <label className="flex items-start gap-3 text-sm">
