@@ -104,6 +104,47 @@ begin
   'Verified donor identity was not bound to student directory';
 end $test$;
 
+-- Public directory must deduplicate a student's multiple verified contributions
+-- and expose only their verified name/department with explicit consent.
+select set_config('request.jwt.claim.sub','fb800000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+do $test$
+declare v_id uuid;
+begin
+ select (x->>'id')::uuid into v_id
+ from jsonb_array_elements(public.admin_support_dashboard()->'claims') x
+ where x->>'donor_note'='Verified student synthetic receipt';
+ assert v_id is not null,'Student receipt missing from admin queue';
+ perform public.admin_review_support_claim(v_id,'verified',
+  'Synthetic confirmed bank transaction for rolled back test');
+end $test$;
+reset role;
+-- Second verified contribution from the same student is private and should
+-- increment contributions, not unique supporters or public name entries.
+insert into private.support_claims(
+ method_id,user_id,student_id,donor_name,department,contact_phone,
+ amount_pkr,transfer_reference,donor_note,public_name,public_amount,status
+) select id,'fb810000-0000-4000-8000-000000000001',
+ 'SUPPORT-QA-001','Verified Support Fixture',null,
+ '+923001119999',25,gen_random_uuid()::text,'Private second claim',
+ false,false,'verified'
+ from private.support_payment_methods limit 1;
+set local role anon;
+do $test$
+declare v jsonb;
+begin
+ v:=public.support_public_wall();
+ assert (v->>'verified_count')::int=3,'Contribution total incorrect';
+ assert (v->>'supporter_count')::int=2,'Unique supporter count incorrect';
+ assert (v->>'student_supporter_count')::int=1,'Student count incorrect';
+ assert jsonb_array_length(v->'student_supporters')=1,'Expected exactly one opted-in student';
+ assert v->'student_supporters'->0->>'name'='Verified Support Fixture',
+  'Public directory did not use approved student name';
+ assert v::text not like '%SUPPORT-QA-001%','Student ID exposed publicly';
+ assert v::text not like '%03009998888%','Private phone exposed publicly';
+ assert v::text not like '%verified-support-qa@example.test%','Email exposed publicly';
+end $test$;
+reset role;
 -- Admin opt-out must update public recognition without deleting the payment claim.
 select set_config('request.jwt.claim.sub','fb800000-0000-4000-8000-000000000001',true);
 set local role authenticated;
@@ -119,7 +160,7 @@ end $test$;
 reset role;
 set local role anon;
 do $test$ begin
- assert jsonb_array_length(public.support_public_wall()->'recent')=0,
+ assert (public.support_public_wall()::text not like '%Fixture Donor%'),
   'Privacy opt-out did not hide donor';
 end $test$;
 reset role;

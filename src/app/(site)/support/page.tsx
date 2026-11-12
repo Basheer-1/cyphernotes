@@ -12,7 +12,15 @@ export const metadata = {
 };
 type Supporter = { name:string; department:string|null; amount:number|null; reviewed_at:string };
 type TopSupporter = { name:string; department:string|null; total_amount:number; contributions:number };
-type Wall = { verified_count:number; recent:Supporter[]; top:TopSupporter[] };
+type StudentSupporter = { name:string; department:string|null; last_supported:string };
+type Wall = {
+  verified_count:number;
+  supporter_count:number;
+  student_supporter_count:number;
+  student_supporters:StudentSupporter[];
+  recent:Supporter[];
+  top:TopSupporter[];
+};
 async function supportFormTimestamp(){
   await connection();
   return Date.now();
@@ -28,7 +36,10 @@ async function Content() {
   if (m.error || w.error) throw new Error("Support details are temporarily unavailable.");
   const startedAt = await supportFormTimestamp();
   const methods = (m.data ?? []) as SupportMethod[];
-  const wall = (w.data ?? {verified_count:0,recent:[],top:[]}) as Wall;
+  const wall = (w.data ?? {
+    verified_count:0,supporter_count:0,student_supporter_count:0,
+    student_supporters:[],recent:[],top:[],
+  }) as Wall;
   // Never silently treat a signed-in but unverified account as a guest.
   const { data: { user } } = await db.auth.getUser();
   const verification = user ? await db.rpc("student_verification_status") : null;
@@ -94,8 +105,38 @@ async function Content() {
             Every confirmed contribution matters. Names appear only with supporter permission,
             and payment amounts are optional. No one needs to donate to belong here.
           </p>
-          <p className="mt-5 text-sm font-medium">{wall.verified_count} confirmed contribution{wall.verified_count===1?"":"s"}</p>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="rounded-xl border border-line p-3">
+              <p className="text-2xl font-bold text-accent">{wall.supporter_count ?? 0}</p>
+              <p className="mt-1 text-xs text-muted">Unique supporters</p>
+            </div>
+            <div className="rounded-xl border border-line p-3">
+              <p className="text-2xl font-bold text-accent">{wall.verified_count}</p>
+              <p className="mt-1 text-xs text-muted">Confirmed contributions</p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-muted">A supporter is counted once even after multiple verified contributions. The total includes student and guest supporters; names appear only with permission.</p>
         </div>
+        <section className="glass-panel p-6" aria-label="Verified student supporters">
+          <h3 className="text-lg font-semibold">Students who support CypherNotes</h3>
+          <p className="mt-2 text-sm text-muted">
+            {wall.student_supporter_count ?? 0} unique verified student supporter{wall.student_supporter_count===1?"":"s"}.
+            Only students who choose public recognition are named below.
+            Student IDs, contacts, and private payment information are never displayed.
+          </p>
+          {!wall.student_supporters?.length ?
+            <p className="mt-4 text-sm text-muted">Verified students who opt into public recognition will appear here after their contribution is confirmed.</p> :
+            <ul className="mt-4 space-y-3">
+              {wall.student_supporters.map((supporter,i)=>
+                <li key={i} className="rounded-xl border border-line p-3">
+                  <p className="break-words font-semibold">{supporter.name}</p>
+                  {supporter.department && <p className="mt-1 text-xs text-muted">{supporter.department}</p>}
+                </li>
+              )}
+            </ul>}
+          {(wall.student_supporter_count??0)>100 &&
+            <p className="mt-3 text-xs text-muted">Showing up to 100 recently active, publicly opted-in students.</p>}
+        </section>
         <section className="glass-panel p-6" aria-label="Recent supporters">
           <h3 className="text-lg font-semibold">Recent supporters</h3>
           {wall.recent.length===0 ? <p className="mt-3 text-sm text-muted">Supporters who choose to be recognized will appear here after bank confirmation.</p> :
