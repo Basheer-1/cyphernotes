@@ -29,6 +29,30 @@ function reconcile(changed: Field, incoming: Options, facets: NoteFilterFacet[])
   return chosen;
 }
 
+/** Match partial words and minor spelling errors without a network search. */
+function editDistance(a: string, b: string): number {
+  if (Math.abs(a.length-b.length)>2) return 3;
+  let previous=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){
+    const next=[i];
+    for(let j=1;j<=b.length;j++){
+      next[j]=Math.min(next[j-1]+1,previous[j]+1,
+        previous[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    previous=next;
+  }
+  return previous[b.length];
+}
+function related(phrase: string, query: string): boolean {
+  const text=phrase.toLocaleLowerCase();
+  if(text.includes(query)) return true;
+  const words=text.split(/[^a-z0-9]+/).filter(Boolean);
+  return query.split(/\s+/).every((term)=>words.some((word)=>
+    word.startsWith(term) || (term.length>=4 &&
+      editDistance(word,term)<= (term.length>=7?2:1))
+  ));
+}
+
 export function DependentFilters({
   filters,
   departments,
@@ -76,17 +100,17 @@ export function DependentFilters({
     if (term.length < 2) return [] as Array<{type: Field; value: string; label: string}>;
     const found: Array<{type: Field; value: string; label: string}> = [];
     for (const d of departments)
-      if (facets.some((row)=>row.department_id===d.id) && d.name.toLocaleLowerCase().includes(term))
+      if (facets.some((row)=>row.department_id===d.id) && related(d.name,term))
         found.push({type:"department",value:d.id,label:`Department · ${d.name}`});
     const seen = new Set<string>();
     for (const f of facets) {
-      if (!seen.has(f.subject_id) && `${f.subject_code} ${f.subject_name}`.toLocaleLowerCase().includes(term)) {
+      if (!seen.has(f.subject_id) && related(`${f.subject_code} ${f.subject_name}`,term)) {
         found.push({type:"subject",value:f.subject_id,label:`Subject · ${f.subject_code} — ${f.subject_name}`});
         seen.add(f.subject_id);
       }
     }
     for (const lecturer of [...new Set(facets.map((f)=>f.lecturer_name).filter((n):n is string=>!!n))])
-      if (lecturer.toLocaleLowerCase().includes(term))
+      if (related(lecturer,term))
         found.push({type:"lecturer",value:lecturer,label:`Lecturer · ${lecturer}`});
     return found.slice(0,8);
   }, [q, departments, facets]);
@@ -147,7 +171,7 @@ export function DependentFilters({
           onChange={(event)=>change("subject",event.target.value)}>
           <option value="">All subjects</option>
           {options.subjects.map((s)=><option key={s.subject_id} value={s.subject_id}>
-            {s.subject_code} — {s.subject_name} (Semester {s.semester})
+            {s.subject_code} — {s.subject_name} ({departments.find((d)=>d.id===s.department_id)?.name ?? "Department"}, Sem {s.semester})
           </option>)}
         </select>
       </label>
