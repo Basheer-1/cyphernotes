@@ -250,6 +250,9 @@ html.light .site-background::before {
 @keyframes cn-menu-enter { from {opacity:0; transform:translateY(-7px) scale(.99)} to {opacity:1; transform:none} }
 #mobile-navigation { animation: cn-menu-enter 170ms ease-out both; }
 @media (prefers-reduced-motion:reduce), (update:slow) { #mobile-navigation {animation:none;} }
+@keyframes cn-disclosure-enter { from {opacity:0;transform:translateY(-5px)} to {opacity:1;transform:none} }
+.contact-disclosure[open] > :not(summary) { animation: cn-disclosure-enter 160ms ease-out both; }
+@media (prefers-reduced-motion:reduce), (update:slow) { .contact-disclosure[open] > :not(summary) {animation:none;} }
 /* Lightweight interactions: no continuous blur, parallax or animation dependency. */
 @keyframes vip-enter {
   from {
