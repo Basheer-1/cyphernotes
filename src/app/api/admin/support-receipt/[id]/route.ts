@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -59,26 +60,45 @@ export async function GET(_request: Request, { params }: {params: Promise<{id:st
   if (!result.error && result.data) blob=result.data;
   else {
     diagnostic("authenticated-download",result.error?.name??"empty");
-    // Storage's authenticated download and short-lived signing endpoints take
-    // different code paths. Fall back to signing only after authorization above.
-    // The URL is fetched server-side; the signing token never reaches the browser.
-    const signed=await bucket.createSignedUrl(path,30);
-    if (signed.error || !signed.data?.signedUrl) {
-      diagnostic("signed-url",signed.error?.name??"empty");
-      return unavailable();
-    }
-    try {
-      const response=await fetch(signed.data.signedUrl,{
-        cache:"no-store",redirect:"error",
-      });
-      if (!response.ok) {
-        diagnostic("signed-fetch",String(response.status));
+    // A privileged storage fallback validates the real admin JWT and
+    // active session via an Edge Function before using a service credential.
+    const {data:{session}}=await db.auth.getSession();
+    const config=getSupabaseConfig();
+    if (session?.access_token && config) {
+      try {
+        const response=await fetch(`${config.url}/functions/v1/support-receipt-read`,{
+          method:"POST",
+          headers:{"Content-Type":"application/json",apikey:config.key,
+            Authorization:`Bearer ${session.access_token}`},
+          body:JSON.stringify({id}),cache:"no-store",redirect:"error",
+        });
+        if(response.ok && response.headers.get("content-type")?.startsWith("image/"))
+          blob=await response.blob();
+        else diagnostic("edge-read",String(response.status));
+      } catch { diagnostic("edge-read","network"); }
+    } else diagnostic("edge-read","missing-session");
+
+    if (!blob) {
+      // Final fallback: a short-lived signed URL, fetched server-side so its
+      // token is never exposed to the browser or included in donor records.
+      const signed=await bucket.createSignedUrl(path,30);
+      if (signed.error || !signed.data?.signedUrl) {
+        diagnostic("signed-url",signed.error?.name??"empty");
         return unavailable();
       }
-      blob=await response.blob();
-    } catch {
-      diagnostic("signed-fetch","network");
-      return unavailable();
+      try {
+        const response=await fetch(signed.data.signedUrl,{
+          cache:"no-store",redirect:"error",
+        });
+        if (!response.ok) {
+          diagnostic("signed-fetch",String(response.status));
+          return unavailable();
+        }
+        blob=await response.blob();
+      } catch {
+        diagnostic("signed-fetch","network");
+        return unavailable();
+      }
     }
   }
   if (!blob) return unavailable();
