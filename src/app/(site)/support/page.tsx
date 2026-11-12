@@ -13,6 +13,10 @@ export const metadata = {
 type Supporter = { name:string; department:string|null; amount:number|null; reviewed_at:string };
 type TopSupporter = { name:string; department:string|null; total_amount:number; contributions:number };
 type Wall = { verified_count:number; recent:Supporter[]; top:TopSupporter[] };
+async function supportFormTimestamp(){
+  await connection();
+  return Date.now();
+}
 async function Content() {
   await connection();
   const reader = await getReader();
@@ -22,6 +26,7 @@ async function Content() {
     db.rpc("support_public_wall"),
   ]);
   if (m.error || w.error) throw new Error("Support details are temporarily unavailable.");
+  const startedAt = await supportFormTimestamp();
   const methods = (m.data ?? []) as SupportMethod[];
   const wall = (w.data ?? {verified_count:0,recent:[],top:[]}) as Wall;
   const verification = reader ? await reader.db.rpc("student_verification_status") : null;
@@ -68,14 +73,14 @@ async function Content() {
 
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <section id="support-form" aria-labelledby="support-heading" className="scroll-mt-28 space-y-5">
-        <h2 id="support-heading" className="font-heading text-2xl font-bold">Contribute any amount you're comfortable with</h2>
+        <h2 id="support-heading" className="font-heading text-2xl font-bold">Contribute any amount you&apos;re comfortable with</h2>
         <p className="text-sm text-muted">
           Bank transfers are made through your bank, not through this website.
           We only record your transfer reference so an administrator can confirm receipt.
           The recipient is a separate, authorized account holder, not SMIU.
         </p>
         <SupportForm methods={methods} student={student} name={profile?.student_name??null}
-          department={profile?.department??null} startedAt={Date.now()}/>
+          department={profile?.department??null} startedAt={startedAt}/>
       </section>
       <aside id="supporters" className="scroll-mt-28 space-y-5">
         <div className="glass-panel p-6">
