@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 
 const storageKey = "cyphernotes:disclaimer:v1";
@@ -12,13 +12,20 @@ const subscribe = () => () => {};
 export function FirstVisitDisclaimer() {
   const firstVisit = useSyncExternalStore(subscribe, snapshot, () => false);
   const [dismissed, setDismissed] = useState(false);
-  if (!firstVisit || dismissed) return null;
+  const showing = firstVisit && !dismissed;
+  useEffect(() => {
+    if (!showing) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [showing]);
+  if (!showing) return null;
   function accept() {
     try { window.localStorage.setItem(storageKey, "accepted"); } catch { /* private browsing */ }
     setDismissed(true);
   }
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-black/75 px-4 py-6"
+    <div className="fixed inset-0 z-[1100] flex items-center justify-center overflow-y-auto bg-black/75 px-4 py-6"
       style={{minHeight:"100dvh",paddingTop:"max(1.5rem, env(safe-area-inset-top))",paddingBottom:"max(1.5rem, env(safe-area-inset-bottom))"}}>
       <section role="dialog" aria-modal="true" aria-labelledby="cn-disclaimer-heading"
         aria-describedby="cn-disclaimer-description"
