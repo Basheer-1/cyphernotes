@@ -24,7 +24,7 @@ export function Moderation({
         ? [
             [
               hidden ? "restore_reply" : "hide_reply",
-              hidden ? "Restore reply" : "Hide reply",
+              hidden ? "Restore reply" : "Delete reply (hide from public)",
             ],
           ]
         : [
@@ -32,7 +32,7 @@ export function Moderation({
             [locked ? "unlock" : "lock", locked ? "Unlock" : "Lock"],
             [
               hidden ? "restore_thread" : "hide_thread",
-              hidden ? "Restore discussion" : "Hide discussion",
+              hidden ? "Restore discussion" : "Delete discussion (hide from public)",
             ],
           ];
   return (
@@ -93,13 +93,13 @@ export function OwnRemoval({
   return (
     <details className="mt-4 text-sm">
       <summary className="cursor-pointer text-muted">
-        Remove your {reply ? "reply" : "discussion"}
+        Delete your {reply ? "reply" : "discussion"}
       </summary>
       <div className="pt-3">
         <ActionForm
           action={removeOwnPost}
-          label="Hide my post"
-          confirm="Hide this post? A moderator can restore it."
+          label={reply ? "Delete reply" : "Delete discussion"}
+          confirm="Delete this from public view? The moderation audit record remains, and a moderator can restore it."
         >
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="reply" value={String(reply)} />
