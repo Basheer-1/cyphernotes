@@ -63,3 +63,21 @@ export async function manageSupportMethod(
   "Payment method disabled for new contributions; past records preserved.":
   "Payment method saved. Public support options refreshed."};
 }
+
+export async function changeSupportVisibility(
+ _state:ActionState, form:FormData,
+):Promise<ActionState>{
+ await requireAdmin();
+ const id=text(form,"id"),reason=text(form,"reason");
+ const publicName=form.get("public_name")==="yes";
+ const publicAmount=publicName && form.get("public_amount")==="yes";
+ if(!uuid.test(id) || reason.length<8 || reason.length>500)
+  return {error:"Enter a valid support record and reason for the publicity change."};
+ const db=await createClient();
+ const {error}=await db.rpc("admin_change_support_visibility",{
+  p_id:id,p_public_name:publicName,p_public_amount:publicAmount,p_reason:reason,
+ });
+ if(error)return {error:"Unable to change public recognition. Only confirmed contributions can be changed."};
+ refresh();
+ return {success:"Public recognition updated. The supporter wall was refreshed."};
+}
