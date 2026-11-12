@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   getPublicCatalogue,
   getPublishedNotes,
+  getNoteFilterFacets,
   publicResult,
 } from "@/lib/browse/data";
 import {
@@ -11,6 +12,7 @@ import {
   type SearchParams,
   type Filters,
 } from "@/lib/browse/filters";
+import { DependentFilters } from "@/components/browse/dependent-filters";
 import {
   NoteCards,
   BrowseLoading,
@@ -29,8 +31,6 @@ export async function generateMetadata({
     robots: { index: !Object.values(params).some(Boolean), follow: true },
   };
 }
-const field =
-  "mt-2 w-full rounded-xl border border-line bg-surface-solid px-3 py-3 text-foreground";
 async function Results({
   searchParams,
 }: {
@@ -92,126 +92,12 @@ async function Results({
   );
 }
 async function FilterForm({ filters }: { filters: Filters }) {
-  const catalogue = await publicResult(getPublicCatalogue);
-  if (!catalogue) return <BrowseUnavailable />;
-  const subjects = catalogue.subjects.filter(
-    (s) =>
-      (!filters.department || s.department_id === filters.department) &&
-      (!filters.semester || s.semester === Number(filters.semester)),
-  );
-  const selectedSubject = catalogue.subjects.find(
-    (s) => s.id === filters.subject,
-  );
-  // Preserve a selected incompatible subject so a GET form never silently broadens the query.
-  if (selectedSubject && !subjects.some((s) => s.id === selectedSubject.id))
-    subjects.push(selectedSubject);
-  return (
-    <form
-      action="/browse"
-      method="get"
-      className="glass-panel mb-8 grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3"
-      role="search"
-      aria-label="Filter published notes"
-    >
-      <label className="text-sm">
-        Search notes
-        <input
-          className={field}
-          type="search"
-          name="q"
-          defaultValue={filters.q}
-          maxLength={100}
-          placeholder="Title, summary, tags, subject or lecturer"
-        />
-      </label>
-      <label className="text-sm">
-        Department
-        <select
-          className={field}
-          name="department"
-          defaultValue={filters.department}
-        >
-          <option value="">All departments</option>
-          {filters.department &&
-            !catalogue.departments.some((d) => d.id === filters.department) && (
-              <option value={filters.department}>Department unavailable</option>
-            )}
-          {catalogue.departments.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="text-sm">
-        Semester
-        <select
-          className={field}
-          name="semester"
-          defaultValue={filters.semester}
-        >
-          <option value="">All semesters</option>
-          {Array.from({ length: 8 }, (_, i) => (
-            <option key={i} value={i + 1}>
-              Semester {i + 1}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="text-sm">
-        Subject
-        <select className={field} name="subject" defaultValue={filters.subject}>
-          <option value="">All subjects</option>
-          {filters.subject && !selectedSubject && (
-            <option value={filters.subject}>Subject unavailable</option>
-          )}
-          {subjects.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.code} — {s.name} (Semester {s.semester})
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="text-sm">
-        Lecturer
-        <select
-          className={field}
-          name="lecturer"
-          defaultValue={filters.lecturer}
-        >
-          <option value="">All lecturers</option>
-          {filters.lecturer &&
-            !catalogue.lecturers.includes(filters.lecturer) && (
-              <option value={filters.lecturer}>{filters.lecturer}</option>
-            )}
-          {catalogue.lecturers.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="text-sm">
-        Sort by
-        <select className={field} name="sort" defaultValue={filters.sort}>
-          <option value="relevance">Best match</option>
-          <option value="recent">Recently updated</option>
-          <option value="title">Title A–Z</option>
-        </select>
-      </label>
-      <div className="flex items-end gap-5">
-        <button
-          type="submit"
-          className="min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white"
-        >
-          Search
-        </button>
-        <Link href="/browse" className="py-3 text-sm text-accent">
-          Clear filters
-        </Link>
-      </div>
-    </form>
-  );
+  const [catalogue, facets] = await Promise.all([
+    publicResult(getPublicCatalogue),
+    publicResult(getNoteFilterFacets),
+  ]);
+  if (!catalogue || !facets) return <BrowseUnavailable />;
+  return <DependentFilters filters={filters} departments={catalogue.departments} facets={facets} />;
 }
 async function MatchingNotes({ filters }: { filters: Filters }) {
   const notes = await publicResult(() => getPublishedNotes(filters));
