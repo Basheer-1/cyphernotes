@@ -51,8 +51,7 @@ do $test$begin
    if sqlerrm='Incorrect previous number accepted' then raise;end if;
  end;
  perform public.update_my_contributor_phone('+923007777777','+923009998888');
- assert (select count(*) from private.contributor_applications
-   where user_id=auth.uid() and phone='+923007777777')=1,
+ assert public.my_contributor_phone_status()->>'masked_phone'='******7777',
   'Valid previous phone confirmation did not update';
 end$test$;
 reset role;
