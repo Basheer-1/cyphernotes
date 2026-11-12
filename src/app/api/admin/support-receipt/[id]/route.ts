@@ -15,7 +15,7 @@ export async function GET(_request: Request, { params }: {params: Promise<{id:st
   if (!UUID.test(id)) return new Response(null, {status:404,headers});
   const db = await createClient();
   const {data:path,error} = await db.rpc("admin_support_proof_path", {p_id:id});
-  if (error || typeof path!=="string" || !/^[a-f0-9-]{36}\.(jpg|png|webp)$/.test(path))
+  if (error || typeof path!=="string" || !/^[a-f0-9-]{36}[.](jpg|png|webp)$/.test(path))
     return new Response(null, {status:404,headers});
   const result = await db.storage.from("support-receipts").download(path);
   if (result.error || !result.data) return new Response(null, {status:404,headers});
