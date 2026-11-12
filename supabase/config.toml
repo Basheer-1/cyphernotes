@@ -16,3 +16,7 @@ verify_jwt = false
 # Broker key + live native Auth/session are validated inside the handler.
 [functions.avatar-media]
 verify_jwt = false
+
+# Checks the request JWT via Auth and revalidates active admin permission via RPC.
+[functions.support-receipt-read]
+verify_jwt = false
