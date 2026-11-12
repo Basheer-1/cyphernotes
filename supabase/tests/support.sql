@@ -7,7 +7,7 @@ insert into public.staff_members(user_id,role,source) values
 
 set local role anon;
 do $test$
-declare r jsonb;
+declare p text;
 begin
  assert jsonb_array_length(public.support_enabled_methods()) >= 1,'No payment method';
  assert not has_function_privilege('anon',
@@ -15,15 +15,16 @@ begin
   'Obsolete transaction reference API remains public';
  assert not has_function_privilege('anon','public.admin_support_dashboard()','execute'),
   'Public admin dashboard leaked';
+ assert not has_function_privilege('anon','public.reserve_support_proof_claim(uuid,numeric,text,text,text,boolean,boolean,text)','execute'), 'Old reservation RPC remains exposed';
  assert not has_function_privilege('anon','public.admin_support_proof_path(uuid)','execute'),
   'Private receipt path leaked';
- r:=public.reserve_support_proof_claim(
+ p:='cefa42a0-660c-42d6-96d5-619727c11b10.png';
+ perform public.reserve_support_proof_claim_v2(
    (select (value->>'id')::uuid from jsonb_array_elements(public.support_enabled_methods()) limit 1),
-   100,'Fixture Donor','03001234567','Synthetic receipt test',true,true,'png');
- assert r->>'path' = r->>'id'||'.png','Receipt object path invalid';
+   100,'Fixture Donor','03001234567','',true,true,p);
  insert into storage.objects(bucket_id,name,metadata)
- values('support-receipts',r->>'path','{}'::jsonb);
- perform public.finalize_support_proof((r->>'id')::uuid);
+ values('support-receipts',p,'{}'::jsonb);
+ perform public.finalize_support_proof_v2(p);
  assert jsonb_array_length(public.support_public_wall()->'recent')=0,
   'Pending claims leaked to public wall';
 end $test$;
@@ -82,15 +83,16 @@ select set_config('request.jwt.claim.sub','fb810000-0000-4000-8000-000000000001'
 select set_config('request.jwt.claims','{"session_id":"fb810000-0000-4000-8000-000000000002"}',true);
 set local role authenticated;
 do $test$
-declare r jsonb;
+declare p text;
 begin
  assert private.is_student_card_verified(),'Student fixture is not verified';
- r:=public.reserve_support_proof_claim(
+ p:='0e0b6f74-08d4-4a4a-80f8-148e4a69d41c.jpg';
+ perform public.reserve_support_proof_claim_v2(
   (select (value->>'id')::uuid from jsonb_array_elements(public.support_enabled_methods()) limit 1),
-  50,'Spoofed Guest Alias','03009998888','Verified student synthetic receipt',true,false,'jpg');
+  50,'Spoofed Guest Alias','03009998888','Verified student synthetic receipt',true,false,p);
  insert into storage.objects(bucket_id,name,metadata)
- values('support-receipts',r->>'path','{}'::jsonb);
- perform public.finalize_support_proof((r->>'id')::uuid);
+ values('support-receipts',p,'{}'::jsonb);
+ perform public.finalize_support_proof_v2(p);
 end $test$;
 reset role;
 do $test$
