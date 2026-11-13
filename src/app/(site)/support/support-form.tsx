@@ -92,6 +92,16 @@ export function SupportForm({
               step="0.01" required className={field} value={amount} onChange={e=>setAmount(e.target.value)}/>
           </label>
         </div>
+        {!signedIn && <div className="rounded-xl border border-accent/20 bg-accent/5 p-4 text-sm">
+          <p className="font-semibold">Already have a CypherNotes student account?</p>
+          <p className="mt-1 text-muted">
+            Sign in before submitting your contribution so it can be securely associated with your verified Student ID.
+            Guest donations are also welcome, but we cannot identify linked student accounts from an unverified email address.
+          </p>
+          <a href="/login" className="mt-2 inline-flex min-h-10 items-center font-semibold text-accent underline">
+            Sign in with Student ID
+          </a>
+        </div>}
         {student ? <div className="rounded-xl border border-line bg-background p-4 text-sm">
           <p className="font-semibold">Supporting as {name}</p>
           <p className="mt-1 text-muted">{department ?? "Department not listed"}</p>
