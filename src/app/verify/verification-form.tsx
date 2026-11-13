@@ -64,7 +64,8 @@ export function VerificationForm({
           />
         </label>
         <p id="student-help" className="text-sm text-muted">
-          Already registered? Keep “First time here” closed and select Send verification code. We will send the code to the email already linked to your Student ID.
+          Already registered? Enter your Student ID and select Send verification code.
+          The code goes only to your previously linked email. No email address is required here.
         </p>
         <button
           type="button"
@@ -73,7 +74,7 @@ export function VerificationForm({
           onClick={() => setRegistrationOpen((v) => !v)}
           className="flex min-h-12 w-full items-center justify-between rounded-xl border border-accent/20 bg-accent/5 px-4 py-3 text-left text-sm font-medium text-accent"
         >
-          First time here? Register your email{" "}
+          {registrationOpen ? "First-time email registration" : "New student? Register your email"}{" "}
           <span aria-hidden="true">{registrationOpen ? "−" : "+"}</span>
         </button>
         {registrationOpen && (
@@ -101,6 +102,11 @@ export function VerificationForm({
             <a href="/recover" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline">Already registered but cannot access your email? Request recovery</a>
           </div>
         )}
+        {registrationOpen && <button type="button"
+          onClick={() => {setRegistrationOpen(false);setEmail("");}}
+          className="text-sm font-medium text-accent underline">
+          Already registered? Return to Student ID sign-in
+        </button>}
         <button
           disabled={!enabled || pendingSend || pendingVerify || remaining > 0}
           className="w-full min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50"
