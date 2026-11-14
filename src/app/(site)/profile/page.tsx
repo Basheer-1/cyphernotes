@@ -70,7 +70,7 @@ async function Content() {
 }
 export default function ProfilePage() {
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-12">
+    <main className="view-page view-profile mx-auto w-full max-w-2xl px-4 py-12">
       <Suspense fallback={<p role="status">Loading profile…</p>}>
         <Content />
       </Suspense>
