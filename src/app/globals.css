@@ -639,3 +639,28 @@ html[data-view-style="dashboard"] :is(.view-information,.view-library,.view-noti
   .staging-tools > div > span { width: 100%; text-align: center; }
   .staging-tools button { white-space: nowrap; }
 }
+
+
+/* Final cross-page responsive overrides from the staging audit. */
+@media (min-width: 1024px) {
+  html[data-view-style="dashboard"] .staging-home-latest .staging-notes-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+html[data-view-style="focus"] .view-reader { max-width: 56rem; }
+html[data-view-style="dashboard"] .view-profile { max-width: 860px; }
+html[data-view-style="focus"] .view-profile { max-width: 680px; }
+html[data-view-style="compact"] .view-profile .glass-panel { padding: clamp(1rem,2vw,1.5rem); }
+html[data-view-style="focus"] .view-profile :is(p,label) { line-height: 1.65; }
+html[data-view-style="compact"] .view-reader { max-width: 56rem; }
+/* Long profile names and user-generated content must wrap at word boundaries,
+   never character by character, when the parent has available width. */
+.view-rank-name, .staging-contributor-card h3, .view-thread-card h2 {
+  white-space: normal; word-break: normal; overflow-wrap: break-word;
+}
+.view-rank-row .view-rank-name { overflow-wrap: normal; }
+@media (max-width: 560px) {
+  html[data-view-style="dashboard"] .view-rankings,
+  html[data-view-style="dashboard"] .view-category-grid { grid-template-columns: minmax(0,1fr); }
+  .view-ranking-card { padding: 1rem; }
+}
