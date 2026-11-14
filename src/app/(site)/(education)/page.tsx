@@ -98,34 +98,39 @@ async function HomeContent() {
         </section>
       )}
       <Reveal>
-        <section className="mx-auto max-w-3xl text-center">
-          <div className="glass-panel px-6 py-14 sm:px-12 sm:py-20">
-            <p className="mb-5 text-sm font-medium tracking-widest text-accent uppercase">
-              {siteConfig.name}
-            </p>
-
-            <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Your Notes, <span className="text-accent">Simply</span> Organized.
-            </h1>
-
-            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Find the notes you need for your SMIU courses, all in one place.
-            </p>
-
-            <div className="mt-10">
-              <Link
-                href="/browse"
-                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-fill px-7 py-3 text-sm font-semibold text-white shadow-sm transition-[transform,box-shadow,background-color] duration-200 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] hover:shadow-[0_12px_26px_-12px_var(--accent-fill)] focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                Browse notes
-                <span aria-hidden="true" className="inline-block transition-transform duration-200 motion-safe:group-hover:translate-x-1">→</span>
-              </Link>
+        <section className="mx-auto max-w-5xl">
+          <div className="glass-panel staging-hero px-7 py-10 sm:px-12 sm:py-14">
+            <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_190px] md:items-end">
+              <div>
+                <p className="staging-hero__eyebrow mb-5">SMIU Notes · Student resource library</p>
+                <h1 className="staging-hero__title text-4xl sm:text-5xl lg:text-[3.65rem]">
+                  Your Notes, Simply Organized.
+                </h1>
+                <p className="mt-6 max-w-lg leading-7 text-muted">
+                  Notes shared by students, for students. Browse courses, find
+                  what you need, and get back to learning.
+                </p>
+                <div className="mt-8">
+                  <Link
+                    href="/browse"
+                    className="staging-cta group inline-flex min-h-12 items-center gap-3 bg-accent-fill px-6 py-3 text-sm font-semibold text-white transition-[transform,box-shadow] duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0"
+                  >
+                    Explore the notes
+                    <span aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-1">↗</span>
+                  </Link>
+                </div>
+              </div>
+              <aside className="staging-hero__aside">
+                <p className="staging-hero__number">01</p>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-foreground">Made for SMIU</p>
+                <p className="mt-3 text-sm leading-6">A practical, independent library built around real coursework.</p>
+              </aside>
             </div>
           </div>
         </section>
       </Reveal>
       <Reveal>
-        <section aria-label="Find notes" className="mx-auto mt-10 max-w-3xl">
+        <section aria-label="Find notes" className="mx-auto mt-10 max-w-5xl">
           <form
             action="/browse"
             method="get"
@@ -150,7 +155,7 @@ async function HomeContent() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="glass-panel interactive-card p-5 text-center font-semibold hover:text-accent"
+                className="glass-panel interactive-card border-l-2 border-l-accent p-5 text-left font-semibold hover:text-accent"
               >
                 {link.label}
               </Link>
@@ -161,7 +166,7 @@ async function HomeContent() {
       <Reveal>
         <section aria-labelledby="latest-heading" className="mt-16">
           <div className="mb-6 flex items-center justify-between gap-4">
-            <h2 id="latest-heading" className="text-2xl font-semibold">
+            <h2 id="latest-heading" className="staging-section-title text-3xl font-semibold">
               Latest notes
             </h2>
             <Link href="/browse" className="text-sm text-accent">
