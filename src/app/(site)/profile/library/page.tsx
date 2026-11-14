@@ -24,7 +24,7 @@ async function Library({searchParams}: {searchParams: Promise<{view?: string}>})
   }
   const visible = (entries ?? []).filter((entry) => titles.has(entry.note_id) && (entry.saved || entry.completed));
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-12">
+    <main className="view-page view-library mx-auto w-full max-w-4xl px-4 py-12">
       <header className="glass-panel p-6 sm:p-8">
         <p className="text-sm text-accent">Your private study progress</p>
         <h1 className="mt-2 text-3xl font-bold">My study library</h1>
