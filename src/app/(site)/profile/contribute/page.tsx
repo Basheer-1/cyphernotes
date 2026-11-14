@@ -194,7 +194,7 @@ async function Content() {
 }
 export default function ApplyPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-12">
+    <main className="view-page view-profile mx-auto w-full max-w-3xl px-4 py-12">
       <Suspense fallback={<p role="status">Loading your application…</p>}>
         <Content />
       </Suspense>
