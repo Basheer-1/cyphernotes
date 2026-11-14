@@ -59,6 +59,10 @@ const themeScript = `
       var allowed = ["journal", "archive", "clay", "graphite", "purple"];
       document.documentElement.dataset.studyTheme =
         allowed.includes(palette) ? palette : "journal";
+      var view = localStorage.getItem("smiunotes-staging-view-style");
+      var views = ["editorial", "dashboard", "compact", "focus"];
+      document.documentElement.dataset.viewStyle =
+        views.includes(view) ? view : "editorial";
     } catch (error) {
       // Keep the server-rendered light theme.
     }
