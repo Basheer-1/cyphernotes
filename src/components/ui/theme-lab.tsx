@@ -28,6 +28,12 @@ const themes = [
     swatches: ["#f3f4f3", "#343b3b", "#397a77"],
   },
   {
+    id: "maroon",
+    name: "Maroon & Ivory",
+    hint: "Deep burgundy · cream · brass",
+    swatches: ["#f9f4ef", "#722f42", "#bc9864"],
+  },
+  {
     id: "purple",
     name: "Original Purple",
     hint: "Current live palette · reference",
