@@ -664,3 +664,31 @@ html[data-view-style="compact"] .view-reader { max-width: 56rem; }
   html[data-view-style="dashboard"] .view-category-grid { grid-template-columns: minmax(0,1fr); }
   .view-ranking-card { padding: 1rem; }
 }
+
+/* Maroon & Ivory — classic university archive, staging Theme Lab only. */
+html[data-study-theme="maroon"] {
+  color-scheme: dark;
+  --background: #1b1418;
+  --surface: #35252d;
+  --surface-solid: #291d24;
+  --border: rgba(243, 220, 206, .18);
+  --foreground: #f6ede7;
+  --muted: #c6b2b5;
+  --accent: #e4a8b3;
+  --accent-fill: #874158;
+  --highlight: #e2bc83;
+  --radius-card: 10px;
+}
+html.light[data-study-theme="maroon"] {
+  color-scheme: light;
+  --background: #f9f4ef;
+  --surface: #f1e7e2;
+  --surface-solid: #fffdfa;
+  --border: #e3d5d0;
+  --foreground: #35242a;
+  --muted: #77646a;
+  --accent: #722f42;
+  --accent-fill: #722f42;
+  --highlight: #bc9864;
+  --radius-card: 10px;
+}
