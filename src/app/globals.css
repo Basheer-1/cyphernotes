@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * SMIU NOTES HERITAGE DESIGN SYSTEM
+ * CYPHERNOTES DESIGN SYSTEM
  *
  * All important colors are defined as CSS variables.
  * The .light class on <html> activates light mode.
@@ -14,18 +14,16 @@
 :root {
   color-scheme: dark;
 
-  --background: #0d1711;
-  --surface: rgba(24, 40, 30, 0.96);
-  --surface-solid: #192b20;
-  --border: rgba(206, 228, 210, 0.17);
-  --foreground: #f0f6ef;
-  --muted: #b5c5b8;
-  --accent: #b5e0bd;
-  --accent-fill: #286545;
-  --highlight: #e8aaa0;
+  --background: #0b0d10;
+  --surface: rgba(23, 25, 30, 0.96);
+  --surface-solid: #17191e;
+  --border: rgba(255, 255, 255, 0.1);
+  --foreground: #e6e8eb;
+  --muted: #8b93a0;
+  --accent: #8b7cff;
+  --accent-fill: #6551d1;
+  --highlight: #67e8f9;
 
-  --brand-forest: #153c27;
-  --brand-maroon: #76312c;
   --radius-card: 16px;
 }
 
@@ -33,15 +31,15 @@
 html.light {
   color-scheme: light;
 
-  --background: #f5f7f2;
-  --surface: rgba(255, 254, 250, 0.97);
-  --surface-solid: #fffefa;
-  --border: rgba(21, 60, 39, 0.14);
-  --foreground: #19271e;
-  --muted: #526459;
-  --accent: #1a573a;
-  --accent-fill: #20583b;
-  --highlight: #76312c;
+  --background: #f4f5f7;
+  --surface: rgba(255, 255, 255, 0.97);
+  --surface-solid: #ffffff;
+  --border: rgba(0, 0, 0, 0.08);
+  --foreground: #14161a;
+  --muted: #5b6370;
+  --accent: #5b4bdb;
+  --accent-fill: #5b4bdb;
+  --highlight: #0891b2;
 }
 
 /*
@@ -105,12 +103,12 @@ h6 {
   background:
     radial-gradient(
       ellipse at 15% 10%,
-      rgba(21, 60, 39, 0.17),
+      rgba(139, 124, 255, 0.08),
       transparent 45%
     ),
     radial-gradient(
       ellipse at 85% 75%,
-      rgba(118, 49, 44, 0.09),
+      rgba(103, 232, 249, 0.04),
       transparent 40%
     ),
     var(--background);
@@ -120,7 +118,7 @@ html.light .site-background {
   background:
     radial-gradient(
       ellipse at 15% 10%,
-      rgba(118, 49, 44, 0.045),
+      rgba(91, 75, 219, 0.05),
       transparent 45%
     ),
     var(--background);
@@ -235,7 +233,7 @@ html.light .site-background::before {
   max-width: 36rem;
 }
 .access-shell .glass-panel {
-  box-shadow: 0 20px 70px -35px rgba(21, 60, 39, 0.25);
+  box-shadow: 0 20px 70px -35px rgba(92, 70, 180, 0.28);
 }
 .access-shell main > .glass-panel {
   max-height: calc(100dvh - 4rem);
