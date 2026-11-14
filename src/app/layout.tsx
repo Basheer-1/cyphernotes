@@ -56,7 +56,7 @@ const themeScript = `
       var saved = localStorage.getItem("cypher-theme");
       document.documentElement.classList.toggle("light", saved !== "dark");
       var palette = localStorage.getItem("smiunotes-staging-palette");
-      var allowed = ["journal", "archive", "clay", "graphite", "maroon", "purple"];
+      var allowed = ["journal", "archive", "clay", "graphite", "maroon", "mustard", "brown", "sky", "purple"];
       document.documentElement.dataset.studyTheme =
         allowed.includes(palette) ? palette : "journal";
       var view = localStorage.getItem("smiunotes-staging-view-style");
