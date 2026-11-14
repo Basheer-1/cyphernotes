@@ -1,20 +1,22 @@
+// Prevent previously used purple/indigo accent colors from returning.
+// Scope to first-party app and decorative artwork, excluding dependency files.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-const matches = [];
+const old = /(?:purple|violet|indigo|fuchsia|#8b7cff|#6551d1|#5b4bdb|#67e8f9|#0891b2|rgba\(139,\s*124,\s*255|rgba\(91,\s*75,\s*219|rgba\(103,\s*232,\s*249|rgba\(92,\s*70,\s*180|rgba\(70,\s*55,\s*130)/i;
+const hits = [];
 function walk(dir) {
- for (const e of readdirSync(dir, { withFileTypes: true })) {
-  const p = join(dir, e.name);
-  if (e.isDirectory()) { walk(p); continue; }
-  if (!/\.(tsx?|css|svg|mdx)$/.test(e.name)) continue;
-  const lines = readFileSync(p,"utf8").split("\n");
-  lines.forEach((line,index)=>{
-   if (/(?:purple|violet|indigo|fuchsia|cyan|pink|#[a-fA-F0-9]{3,8}|rgba?\(|hsla?\(|bg-(?:red|blue|emerald|amber|sky|green)-|text-(?:red|blue|emerald|amber|sky|green)-)/i.test(line)) {
-    matches.push(relative(process.cwd(),p)+":"+(index+1)+": "+line.trim().slice(0,190));
-   }
+ for (const entry of readdirSync(dir,{withFileTypes:true})) {
+  const full=join(dir,entry.name);
+  if(entry.isDirectory()){walk(full);continue}
+  if(!/\.(?:css|tsx?|svg|mdx)$/.test(entry.name))continue;
+  readFileSync(full,"utf8").split("\n").forEach((line,index)=>{
+   if(old.test(line))hits.push(relative(process.cwd(),full)+":"+(index+1));
   });
  }
 }
 walk(join(process.cwd(),"src"));
 walk(join(process.cwd(),"public"));
-console.log("COLOR_AUDIT_MATCHES "+matches.length);
-matches.forEach(x=>console.log("COLOR_AUDIT "+x));
+if(hits.length){
+ console.error("Legacy purple theme tokens found:\n"+hits.join("\n"));
+ process.exitCode=1;
+}else console.log("Theme audit passed: no legacy purple/indigo color references.");
