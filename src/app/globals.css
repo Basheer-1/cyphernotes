@@ -14,15 +14,15 @@
 :root {
   color-scheme: dark;
 
-  --background: #0b0d10;
-  --surface: rgba(23, 25, 30, 0.96);
-  --surface-solid: #17191e;
-  --border: rgba(255, 255, 255, 0.1);
-  --foreground: #e6e8eb;
-  --muted: #8b93a0;
-  --accent: #8b7cff;
-  --accent-fill: #6551d1;
-  --highlight: #67e8f9;
+  --background: #121d29;
+  --surface: #263542;
+  --surface-solid: #1a2935;
+  --border: rgba(206, 220, 226, 0.19);
+  --foreground: #edf2f2;
+  --muted: #a7bac4;
+  --accent: #9cc9dd;
+  --accent-fill: #356b84;
+  --highlight: #dab77e;
 
   --radius-card: 16px;
 }
@@ -31,15 +31,15 @@
 html.light {
   color-scheme: light;
 
-  --background: #f4f5f7;
-  --surface: rgba(255, 255, 255, 0.97);
+  --background: #f5f7f7;
+  --surface: #e7edef;
   --surface-solid: #ffffff;
-  --border: rgba(0, 0, 0, 0.08);
-  --foreground: #14161a;
-  --muted: #5b6370;
-  --accent: #5b4bdb;
-  --accent-fill: #5b4bdb;
-  --highlight: #0891b2;
+  --border: #d7e1e3;
+  --foreground: #1c303c;
+  --muted: #5e707b;
+  --accent: #264d66;
+  --accent-fill: #264d66;
+  --highlight: #a77c4d;
 }
 
 /*
@@ -103,12 +103,12 @@ h6 {
   background:
     radial-gradient(
       ellipse at 15% 10%,
-      rgba(139, 124, 255, 0.08),
+      rgba(93, 150, 180, 0.08),
       transparent 45%
     ),
     radial-gradient(
       ellipse at 85% 75%,
-      rgba(103, 232, 249, 0.04),
+      rgba(156, 201, 221, 0.05),
       transparent 40%
     ),
     var(--background);
@@ -118,7 +118,7 @@ html.light .site-background {
   background:
     radial-gradient(
       ellipse at 15% 10%,
-      rgba(91, 75, 219, 0.05),
+      rgba(38, 77, 102, 0.05),
       transparent 45%
     ),
     var(--background);
@@ -233,7 +233,7 @@ html.light .site-background::before {
   max-width: 36rem;
 }
 .access-shell .glass-panel {
-  box-shadow: 0 20px 70px -35px rgba(92, 70, 180, 0.28);
+  box-shadow: 0 20px 70px -35px rgba(38, 77, 102, 0.22);
 }
 .access-shell main > .glass-panel {
   max-height: calc(100dvh - 4rem);
