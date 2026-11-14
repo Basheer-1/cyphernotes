@@ -29,6 +29,7 @@ export async function generateMetadata({
     description:
       "Search published SMIU notes by department, semester, subject and lecturer.",
     robots: { index: !Object.values(params).some(Boolean), follow: true },
+    alternates: { canonical: "/browse" },
   };
 }
 async function Results({
