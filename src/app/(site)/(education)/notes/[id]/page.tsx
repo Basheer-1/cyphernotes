@@ -27,7 +27,7 @@ async function Reader({ params }: { params: Promise<{ id: string }> }) {
 }
 export default function NotePage(props: { params: Promise<{ id: string }> }) {
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-12">
+    <main className="view-page view-reader mx-auto w-full max-w-4xl px-4 py-12">
       <Suspense fallback={<p>Loading notes…</p>}>
         <Reader {...props} />
       </Suspense>
