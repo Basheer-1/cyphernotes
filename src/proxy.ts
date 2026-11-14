@@ -6,6 +6,9 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 export async function proxy(request: NextRequest) {
   if (
     process.env.NODE_ENV === "production" &&
+    // The protected staging preview is for design review only; production
+    // still requires the explicit public-launch flag.
+    process.env.VERCEL_ENV !== "preview" &&
     process.env.CYPHERNOTES_PUBLIC_LAUNCH !== "true"
   ) {
     return new NextResponse("SMIU Notes is awaiting launch approval.", {
