@@ -73,7 +73,7 @@ export async function convertPdf(
         context.rotate(-Math.PI / 6);
         context.font = `600 ${Math.max(22, Math.round(canvas.width / 15))}px sans-serif`;
         context.textAlign = "center";
-        context.fillStyle = "rgba(70,55,130,0.16)";
+        context.fillStyle = "rgba(21,60,39,0.16)";
         for (
           let y = -canvas.height;
           y <= canvas.height;
