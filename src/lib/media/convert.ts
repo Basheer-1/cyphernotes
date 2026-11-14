@@ -73,13 +73,13 @@ export async function convertPdf(
         context.rotate(-Math.PI / 6);
         context.font = `600 ${Math.max(22, Math.round(canvas.width / 15))}px sans-serif`;
         context.textAlign = "center";
-        context.fillStyle = "rgba(70,55,130,0.16)";
+        context.fillStyle = "rgba(38,77,102,0.16)";
         for (
           let y = -canvas.height;
           y <= canvas.height;
           y += Math.max(150, canvas.width / 3)
         )
-          context.fillText("SMIUNotes", 0, y);
+          context.fillText("SMIUNotes.com", 0, y);
         context.restore();
         let blob: Blob | null = null;
         for (const quality of [0.78, 0.6, 0.45]) {
