@@ -26,7 +26,7 @@ export default function VerifyPage() {
   return (
     <AccessBackdrop>
       <main className="mx-auto w-full max-w-lg">
-        <section className="glass-panel access-card w-full space-y-6 p-6 shadow-xl shadow-accent/5 sm:p-9">
+        <section className="glass-panel access-card w-full space-y-6 p-6 shadow-xl shadow-indigo-500/5 sm:p-9">
           <p className="text-sm text-accent">SMIU Notes · SMIU students</p>
           <h1 className="font-heading text-3xl font-bold">
             Welcome to your study space.
