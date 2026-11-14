@@ -8,8 +8,8 @@ import { SupportForm, type SupportMethod } from "./support-form";
 import { SearchSuggestions } from "@/components/ui/search-suggestions";
 
 export const metadata = {
-  title: "Support CypherNotes — Keep Student Notes Free",
-  description: "Voluntarily help keep CypherNotes online and free for SMIU students. No paywall, no obligation.",
+  title: "Support SMIU Notes — Keep Student Notes Free",
+  description: "Voluntarily help keep SMIU Notes online and free for SMIU students. No paywall, no obligation.",
 };
 type Supporter = { name:string; department:string|null; amount:number|null; reviewed_at:string };
 type TopSupporter = { name:string; department:string|null; total_amount:number; contributions:number };
@@ -62,20 +62,20 @@ async function Content({searchParams}:{searchParams:Promise<DirectoryParams>}) {
     <header className="glass-panel relative overflow-hidden p-7 sm:p-12">
       <p className="text-sm font-semibold uppercase tracking-[.18em] text-accent">Made by students · Kept free for students</p>
       <h1 className="mt-4 max-w-3xl font-heading text-4xl font-bold tracking-tight sm:text-5xl">
-        Help keep CypherNotes free for everyone.
+        Help keep SMIU Notes free for everyone.
       </h1>
       <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted">
-        A free note can make a tough study day easier. CypherNotes is built and maintained by students,
+        A free note can make a tough study day easier. SMIU Notes is built and maintained by students,
         but keeping the website and its storage available takes time and resources.
         If this project has helped you, an optional contribution can help us maintain and improve it.
       </p>
       <p className="mt-4 max-w-3xl text-sm text-muted">
         No minimum donation, no locked notes, no special academic privileges. Whether you support or not,
-        CypherNotes stays free to use. Please contribute only if you can comfortably afford it.
+        SMIU Notes stays free to use. Please contribute only if you can comfortably afford it.
       </p>
       <div className="mt-7 flex flex-wrap gap-3">
         <a href="#support-form" className="inline-flex min-h-12 items-center rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white">
-          Support CypherNotes
+          Support SMIU Notes
         </a>
         <a href="#supporters" className="inline-flex min-h-12 items-center rounded-xl border border-line px-6 py-3 font-medium text-accent">
           Meet our supporters
@@ -111,7 +111,7 @@ async function Content({searchParams}:{searchParams:Promise<DirectoryParams>}) {
       </section>
       <aside id="supporters" className="scroll-mt-28 space-y-5">
         <section className="glass-panel p-6" aria-label="Verified student supporters">
-          <h3 className="text-lg font-semibold">Students who support CypherNotes</h3>
+          <h3 className="text-lg font-semibold">Students who support SMIU Notes</h3>
           <p className="mt-2 text-sm text-muted">
             Only verified students who opted into public recognition appear here.
             Names come from approved student records; private student IDs, contacts and receipts are never displayed.
@@ -180,7 +180,7 @@ async function Content({searchParams}:{searchParams:Promise<DirectoryParams>}) {
           <h3 className="font-semibold">Before contributing</h3>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Contributions are voluntary transfers for website upkeep, not tax-deductible charity payments.
-            CypherNotes does not promise refunds, receipts from a payment processor, academic results or privileged access.
+            SMIU Notes does not promise refunds, receipts from a payment processor, academic results or privileged access.
             Check account details in your banking app. The team reviews submitted transfer claims manually.
           </p>
           <Link href="/contact" className="mt-4 inline-flex min-h-11 items-center font-medium text-accent">

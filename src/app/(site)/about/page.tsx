@@ -8,13 +8,13 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <ContentPage
-      title="About CypherNotes"
+      title="About SMIU Notes"
       intro="Free educational notes, organized for students at Sindh Madressatul Islam University (SMIU)."
     >
       <section>
         <h2 className="text-xl font-semibold">Made for learning</h2>
         <p className="mt-3 text-muted">
-          CypherNotes helps students find self-written course notes by
+          SMIU Notes helps students find self-written course notes by
           department, semester and subject. Our aim is to make revision easier
           and useful knowledge easier to share.
         </p>
@@ -33,7 +33,7 @@ export default function AboutPage() {
       <section>
         <h2 className="text-xl font-semibold">Independent and unofficial</h2>
         <p className="mt-3 text-muted">
-          CypherNotes is an independent student project. It is not an official
+          SMIU Notes is an independent student project. It is not an official
           SMIU website and is not affiliated with or endorsed by the university.
           Course references help students organize their study materials.
         </p>

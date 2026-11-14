@@ -6,7 +6,7 @@
  */
 
 export const siteConfig = {
-  name: "CypherNotes",
+  name: "SMIU Notes",
 
   description: "Free educational notes for SMIU students.",
 
@@ -40,7 +40,7 @@ export const siteConfig = {
   ],
 
   footerLinks: [
-    { label: "Support CypherNotes", href: "/support" },
+    { label: "Support SMIU Notes", href: "/support" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
     { label: "Disclaimer", href: "/disclaimer" },

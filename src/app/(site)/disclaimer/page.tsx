@@ -3,13 +3,13 @@ import { ContentPage } from "@/components/content/content-page";
 export const metadata = {
   title: "Disclaimer",
   description:
-    "Educational use, accuracy and copyright information for CypherNotes.",
+    "Educational use, accuracy and copyright information for SMIU Notes.",
 };
 export default function DisclaimerPage() {
   return (
     <ContentPage
       title="Disclaimer"
-      intro="CypherNotes is an independent, unofficial educational project for students. It is not affiliated with or endorsed by SMIU."
+      intro="SMIU Notes is an independent, unofficial educational project for students. It is not affiliated with or endorsed by SMIU."
     >
       <section>
         <h2 className="text-xl font-semibold">Use notes as study support</h2>
