@@ -54,7 +54,7 @@ async function HomeContent() {
       })
     : null;
   return (
-    <main className="staging-home mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+    <main className="view-page staging-home mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
       {approvalNotification && <VerificationWelcome notificationId={approvalNotification.id} />}
       <p className="mx-auto mb-6 max-w-3xl text-center text-sm font-medium text-accent">
         {reader?.name
