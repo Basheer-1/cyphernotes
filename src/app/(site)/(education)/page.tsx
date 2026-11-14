@@ -13,6 +13,8 @@ import {
 import { siteConfig } from "@/config/site";
 import { VerificationWelcome } from "@/components/students/verification-welcome";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 async function LatestNotes() {
   const notes = await publicResult(() =>
     getPublishedNotes(parseFilters({}).filters, 6),
