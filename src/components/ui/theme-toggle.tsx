@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * CypherNotes Theme Toggle
+ * SMIU Notes Theme Toggle
  *
  * The root layout applies the saved theme before
  * hydration. CSS handles icon visibility, ensuring
