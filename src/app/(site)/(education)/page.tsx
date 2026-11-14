@@ -59,7 +59,7 @@ async function HomeContent() {
       <p className="mx-auto mb-6 max-w-3xl text-center text-sm font-medium text-accent">
         {reader?.name
           ? `Assalamu Alaikum, ${reader.name}!`
-          : "Welcome to CypherNotes."}
+          : "Welcome to SMIU Notes."}
       </p>
       {needsVerification && (
         <section
