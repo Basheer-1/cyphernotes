@@ -6,7 +6,7 @@ export const metadata = {
 };
 export default function RecoveryPage() {
   return (
-    <main className="mx-auto w-full max-w-xl px-4 py-16">
+    <main className="view-page view-profile mx-auto w-full max-w-xl px-4 py-16">
       <section className="glass-panel space-y-6 p-6 sm:p-10">
         <h1 className="font-heading text-3xl font-bold">
           Recover your student access
