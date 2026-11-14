@@ -692,3 +692,87 @@ html.light[data-study-theme="maroon"] {
   --highlight: #bc9864;
   --radius-card: 10px;
 }
+
+/* Golden Mustard: warm academic paper and restrained ochre accents. */
+html[data-study-theme="mustard"] {
+  color-scheme: dark;
+  --background: #211e16;
+  --surface: #353022;
+  --surface-solid: #2b271e;
+  --border: rgba(241, 218, 157, .2);
+  --foreground: #f5edd7;
+  --muted: #c9bd9e;
+  --accent: #e8c975;
+  --accent-fill: #836014;
+  --highlight: #f0d38b;
+  --radius-card: 10px;
+}
+html.light[data-study-theme="mustard"] {
+  color-scheme: light;
+  --background: #fff9e8;
+  --surface: #f7edcf;
+  --surface-solid: #fffdf5;
+  --border: #e7d9b5;
+  --foreground: #35301f;
+  --muted: #756c52;
+  --accent: #806019;
+  --accent-fill: #806019;
+  --highlight: #ad7b18;
+  --radius-card: 10px;
+}
+
+/* Coffee Brown: earthy, library-like neutrals with cinnamon accents. */
+html[data-study-theme="brown"] {
+  color-scheme: dark;
+  --background: #1c1815;
+  --surface: #332923;
+  --surface-solid: #29211d;
+  --border: rgba(224, 202, 181, .2);
+  --foreground: #f2e8df;
+  --muted: #c7b4a7;
+  --accent: #ddbaa0;
+  --accent-fill: #80553d;
+  --highlight: #dab78a;
+  --radius-card: 10px;
+}
+html.light[data-study-theme="brown"] {
+  color-scheme: light;
+  --background: #f8f2e9;
+  --surface: #f0e6db;
+  --surface-solid: #fffdf9;
+  --border: #e0d1c1;
+  --foreground: #342a24;
+  --muted: #736358;
+  --accent: #704935;
+  --accent-fill: #704935;
+  --highlight: #a47851;
+  --radius-card: 10px;
+}
+
+/* Clear Sky: a crisp academic blue, not a saturated neon template. */
+html[data-study-theme="sky"] {
+  color-scheme: dark;
+  --background: #101d27;
+  --surface: #223542;
+  --surface-solid: #182b37;
+  --border: rgba(181, 224, 244, .19);
+  --foreground: #eef7fa;
+  --muted: #a6c2cf;
+  --accent: #95d8f2;
+  --accent-fill: #17698c;
+  --highlight: #c0e9f8;
+  --radius-card: 10px;
+}
+html.light[data-study-theme="sky"] {
+  color-scheme: light;
+  --background: #f0f9fd;
+  --surface: #e2f2f9;
+  --surface-solid: #ffffff;
+  --border: #cce3ed;
+  --foreground: #1c3442;
+  --muted: #5a7180;
+  --accent: #126487;
+  --accent-fill: #126487;
+  --highlight: #2783ad;
+  --radius-card: 10px;
+}
