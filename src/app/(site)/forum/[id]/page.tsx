@@ -200,7 +200,7 @@ export default function Discussion(props: {
   searchParams: Promise<{ page?: string }>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-10">
+    <main className="view-page view-discussion mx-auto w-full max-w-4xl px-4 py-10">
       <Suspense fallback={<p role="status">Loading discussion…</p>}>
         <Content {...props} />
       </Suspense>
