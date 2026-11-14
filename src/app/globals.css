@@ -14,32 +14,32 @@
 :root {
   color-scheme: dark;
 
-  --background: #0b0d10;
-  --surface: rgba(23, 25, 30, 0.96);
-  --surface-solid: #17191e;
-  --border: rgba(255, 255, 255, 0.1);
-  --foreground: #e6e8eb;
-  --muted: #8b93a0;
-  --accent: #8b7cff;
-  --accent-fill: #6551d1;
-  --highlight: #67e8f9;
+  --background: #111a1b;
+  --surface: #1c2928;
+  --surface-solid: #1b2625;
+  --border: rgba(223, 220, 201, 0.18);
+  --foreground: #f1efe5;
+  --muted: #aeb9b4;
+  --accent: #b8d8c6;
+  --accent-fill: #346b5b;
+  --highlight: #e5ba78;
 
-  --radius-card: 16px;
+  --radius-card: 10px;
 }
 
 /* Light theme overrides */
 html.light {
   color-scheme: light;
 
-  --background: #f4f5f7;
-  --surface: rgba(255, 255, 255, 0.97);
-  --surface-solid: #ffffff;
-  --border: rgba(0, 0, 0, 0.08);
-  --foreground: #14161a;
-  --muted: #5b6370;
-  --accent: #5b4bdb;
-  --accent-fill: #5b4bdb;
-  --highlight: #0891b2;
+  --background: #f7f5ef;
+  --surface: #eeece3;
+  --surface-solid: #fffefa;
+  --border: #deddd2;
+  --foreground: #222b29;
+  --muted: #66736e;
+  --accent: #245d50;
+  --accent-fill: #245d50;
+  --highlight: #b78545;
 }
 
 /*
@@ -95,34 +95,8 @@ h6 {
   outline-offset: 3px;
 }
 
-/*
- * Subtle static background glows.
- * No animation and no backdrop blur.
- */
-.site-background {
-  background:
-    radial-gradient(
-      ellipse at 15% 10%,
-      rgba(139, 124, 255, 0.08),
-      transparent 45%
-    ),
-    radial-gradient(
-      ellipse at 85% 75%,
-      rgba(103, 232, 249, 0.04),
-      transparent 40%
-    ),
-    var(--background);
-}
-
-html.light .site-background {
-  background:
-    radial-gradient(
-      ellipse at 15% 10%,
-      rgba(91, 75, 219, 0.05),
-      transparent 45%
-    ),
-    var(--background);
-}
+/* Student editorial direction: quiet paper surfaces instead of neon glows. */
+.site-background { background: var(--background); }
 
 /* Navbar: one blurred surface */
 .glass-navbar {
@@ -199,16 +173,16 @@ html.light .site-background {
   pointer-events: none;
   background: url("/images/smiu-campus.svg") center 65% / min(1500px, 140vw)
     auto no-repeat;
-  opacity: 0.19;
+  opacity: 0.055;
 }
 html.light .site-background::before {
-  opacity: 0.16;
+  opacity: 0.085;
 }
 @media (max-width: 640px) {
   .site-background::before {
     background-size: 1000px auto;
     background-position: 48% 65%;
-    opacity: 0.13;
+    opacity: 0.05;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -233,7 +207,7 @@ html.light .site-background::before {
   max-width: 36rem;
 }
 .access-shell .glass-panel {
-  box-shadow: 0 20px 70px -35px rgba(92, 70, 180, 0.28);
+  box-shadow: 0 16px 40px -34px rgba(0, 0, 0, 0.22);
 }
 .access-shell main > .glass-panel {
   max-height: calc(100dvh - 4rem);
@@ -304,10 +278,9 @@ html.light .site-background::before {
 }
 @media (hover: hover) {
   .interactive-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-    box-shadow: 0 12px 28px -18px
-      color-mix(in srgb, var(--accent) 45%, transparent);
+    box-shadow: 0 12px 24px -20px rgba(0, 0, 0, .35);
   }
 }
 button,
@@ -365,3 +338,21 @@ html[data-low-motion="true"]
 html[data-low-motion="true"] .interactive-card:hover {
   transform: none;
 }
+
+/* STAGING DESIGN STUDY — SMIU Notes / Campus Journal
+ * A restrained campus reading-room identity. Clean grids, paper panels,
+ * forest-ink actions and readable editorial hierarchy; no animated glows.
+ */
+.staging-hero { position: relative; overflow: hidden; border-top: 3px solid var(--accent); }
+.staging-hero__eyebrow { letter-spacing: .17em; font-size: .7rem; font-weight: 750; text-transform: uppercase; color: var(--accent); }
+.staging-hero__title { max-width: 16ch; font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: -.045em; line-height: 1.08; }
+.staging-hero__aside { border-left: 1px solid var(--border); padding-left: 1.5rem; color: var(--muted); }
+.staging-hero__number { font-family: Georgia, "Times New Roman", serif; font-size: 3.25rem; line-height: 1; color: var(--accent); }
+.staging-section-title { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.025em; }
+.staging-cta { border-radius: 6px; }
+.staging-cta:hover { box-shadow: 0 8px 18px -13px rgba(0,0,0,.5); }
+.glass-navbar { box-shadow: none; }
+.glass-panel { box-shadow: none; }
+.vip-input:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: var(--accent); }
+@media (max-width: 767px) { .staging-hero__aside { border-left: 0; border-top: 1px solid var(--border); padding: 1.25rem 0 0; } }
+@media (prefers-reduced-motion: reduce) { .staging-cta { transition: none; } }
