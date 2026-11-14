@@ -44,7 +44,7 @@ async function Content() {
   </section>;
 }
 export default function NotificationsPage() {
-  return <main className="mx-auto max-w-3xl px-4 py-12">
+  return <main className="view-page view-notifications mx-auto max-w-3xl px-4 py-12">
     <Suspense fallback={<p role="status">Loading notifications…</p>}><Content/></Suspense>
   </main>;
 }
