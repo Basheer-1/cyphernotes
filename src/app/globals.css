@@ -529,3 +529,113 @@ html[data-view-style="focus"] .staging-home-latest { margin-top: 2.5rem; }
   html[data-view-style="dashboard"] .staging-home-latest .staging-notes-grid { grid-template-columns: 1fr; }
   html[data-view-style="focus"] .staging-note-card { padding: 1.25rem; }
 }
+
+
+/* STAGING VIEW STYLE AUDIT — public page parity and robust content sizing.
+ * Keep authenticated administration and the secure note reader untouched.
+ * View modes never hide interactive content or reorder semantic DOM order.
+ */
+.view-page, .view-page > *, .view-page .glass-panel { min-width: 0; }
+.view-page :is(h1,h2,h3,p,li) { overflow-wrap: break-word; }
+.view-page :is(input,select,textarea) { max-width: 100%; min-width: 0; }
+.view-page :is(.view-rankings,.view-category-grid,.view-thread-grid,.view-benefits,.view-support-columns) > * { min-width: 0; }
+
+/* Rank rows require realistic name space, not the inherited 3-column
+   viewport grid when Reading Focus narrows the page container. */
+.view-rankings { grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); }
+.view-ranking-card { width: 100%; min-width: 0; }
+.view-rank-row {
+  grid-template-columns: 1.15rem 2.25rem minmax(0,1fr) auto;
+  gap: .65rem;
+}
+.view-rank-row > * { min-width: 0; }
+.view-rank-name { overflow-wrap: normal; word-break: normal; hyphens: none; line-height: 1.4; }
+.view-rank-notes { white-space: nowrap; text-align: end; }
+
+/* Focus and dashboard may override row count, but never force cards narrower
+   than an actual user name + avatar + rank can support. */
+html[data-view-style="focus"] .view-rankings,
+html[data-view-style="compact"] .view-rankings { grid-template-columns: minmax(0,1fr); }
+html[data-view-style="focus"] .view-ranking-card { padding: clamp(1rem, 3vw, 2rem); }
+html[data-view-style="dashboard"] .view-rankings { grid-template-columns: repeat(auto-fit,minmax(min(100%,370px),1fr)); }
+html[data-view-style="compact"] .view-ranking-card { padding: 1rem 1.25rem; }
+html[data-view-style="compact"] .view-ranking-card ol { margin-top: .65rem; }
+html[data-view-style="compact"] .view-rank-row { padding: .45rem .65rem; }
+@media (max-width: 420px) {
+  .view-rank-row { grid-template-columns: 1rem 2.25rem minmax(0,1fr); gap: .5rem; }
+  .view-rank-notes { grid-column: 3; text-align: start; margin-top: -.4rem; }
+}
+
+/* Shared category browsing and directory layouts. */
+html[data-view-style="dashboard"] .view-category-grid {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: .85rem;
+}
+html[data-view-style="dashboard"] .view-category-card { padding: 1.1rem 1.25rem; }
+html[data-view-style="compact"] .view-category-grid { grid-template-columns: minmax(0,1fr); gap: .65rem; }
+html[data-view-style="compact"] .view-category-card {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  column-gap: 1.25rem; row-gap: .3rem; padding: .8rem 1rem;
+}
+html[data-view-style="compact"] .view-category-card h2 { font-size: 1rem; }
+html[data-view-style="compact"] .view-category-card p { margin-top: 0; font-size: .8rem; }
+html[data-view-style="focus"] .view-category-grid { grid-template-columns: minmax(0,1fr); }
+html[data-view-style="focus"] .view-category-card { padding: 1.4rem 1.75rem; }
+
+/* Forum list keeps the same discussions while making density selectable. */
+html[data-view-style="dashboard"] .view-thread-grid {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .9rem;
+}
+html[data-view-style="dashboard"] .view-thread-card { height: 100%; padding: 1.15rem; }
+html[data-view-style="compact"] .view-thread-grid { display: grid; gap: .6rem; }
+html[data-view-style="compact"] .view-thread-card { padding: 1rem; }
+html[data-view-style="compact"] .view-thread-card h2 { font-size: 1.1rem; margin-top: .6rem; }
+html[data-view-style="compact"] .view-thread-card p { margin-top: .4rem; }
+html[data-view-style="focus"] .view-thread-grid { display: grid; grid-template-columns: minmax(0,1fr); }
+html[data-view-style="focus"] .view-thread-card { padding: 1.5rem 1.75rem; }
+html[data-view-style="focus"] .view-thread-card > p { line-height: 1.8; }
+
+/* Support is a form-heavy page. Never hide payment instructions, consent,
+   the supporters wall, or validation messages. */
+html[data-view-style="dashboard"] .view-support-columns {
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+  gap: 1.25rem;
+}
+html[data-view-style="dashboard"] .view-benefits { gap: .75rem; }
+html[data-view-style="dashboard"] .view-benefits article { padding: 1.15rem; }
+html[data-view-style="compact"] .view-support { row-gap: 1.25rem; }
+html[data-view-style="compact"] .view-benefits { grid-template-columns: minmax(0,1fr); gap: .5rem; }
+html[data-view-style="compact"] .view-benefits article { padding: .8rem 1rem; }
+html[data-view-style="compact"] .view-benefits article p { margin-top: .25rem; }
+html[data-view-style="compact"] .view-support-columns { gap: 1.25rem; }
+html[data-view-style="focus"] .view-support-columns { grid-template-columns: minmax(0,1fr); }
+html[data-view-style="focus"] .view-benefits { grid-template-columns: minmax(0,1fr); }
+html[data-view-style="focus"] .view-support-columns > * { min-width: 0; }
+html[data-view-style="focus"] .view-benefits article { padding: 1.25rem; }
+
+/* Public article pages (Contact, About, Privacy, Disclaimer) and private
+   personal views keep simple reading/notification layouts. */
+html[data-view-style="focus"] .view-page { max-width: 780px; }
+html[data-view-style="focus"] .view-information,
+html[data-view-style="focus"] .view-discussion { max-width: 700px; }
+html[data-view-style="focus"] .view-information .glass-panel { padding: clamp(1.25rem, 5vw, 2.5rem); }
+html[data-view-style="focus"] :is(.view-information,.view-discussion) p { line-height: 1.85; }
+html[data-view-style="compact"] .view-page:not(.staging-home) { padding-top: 1.4rem; padding-bottom: 1.5rem; }
+html[data-view-style="compact"] .view-information .glass-panel { padding: 1.25rem; }
+html[data-view-style="compact"] .view-library .glass-panel,
+html[data-view-style="compact"] .view-notifications .glass-panel { padding: 1rem; }
+html[data-view-style="dashboard"] :is(.view-information,.view-library,.view-notifications) { max-width: 1060px; }
+html[data-view-style="dashboard"] :is(.view-information,.view-library,.view-notifications) .glass-panel { padding: clamp(1rem,3vw,2rem); }
+
+/* Override earlier unbounded reading-mode text/card rules on narrow screens. */
+@media (max-width: 767px) {
+  html[data-view-style="dashboard"] .view-thread-grid { grid-template-columns: minmax(0,1fr); }
+  html[data-view-style="dashboard"] .view-support-columns { grid-template-columns: minmax(0,1fr); }
+  html[data-view-style="dashboard"] .view-benefits { grid-template-columns: minmax(0,1fr); }
+  html[data-view-style="focus"] .view-category-card,
+  html[data-view-style="focus"] .view-thread-card { padding: 1.15rem; }
+}
+@media (max-width: 480px) {
+  .staging-tools > div { justify-content: center; }
+  .staging-tools > div > span { width: 100%; text-align: center; }
+  .staging-tools button { white-space: nowrap; }
+}
