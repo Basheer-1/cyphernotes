@@ -444,3 +444,88 @@ html[data-study-theme="purple"] .site-background {
 html.light[data-study-theme="purple"] .site-background {
   background: radial-gradient(ellipse at 15% 10%,rgba(91,75,219,.05),transparent 45%),var(--background);
 }
+
+
+/* STAGING VIEW STYLE LAB — layout choices independent of color palette.
+   Preserve all page content and browser keyboard/navigation functionality. */
+
+/* Dashboard: real side-by-side home search, quick links and notes, with
+   a more compact hero and multi-column results. */
+@media (min-width: 1024px) {
+  html[data-view-style="dashboard"] .staging-home {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    column-gap: 1.5rem;
+    align-items: start;
+    padding-top: 3rem;
+  }
+  html[data-view-style="dashboard"] .staging-home > :not(:has(> .staging-home-hero)):not(:has(> .staging-home-search)):not(:has(> .staging-home-latest)) {
+    grid-column: 1 / -1;
+  }
+  html[data-view-style="dashboard"] .staging-home > :has(> .staging-home-hero) { grid-column: 1 / -1; }
+  html[data-view-style="dashboard"] .staging-home > :has(> .staging-home-search) { grid-column: 1; }
+  html[data-view-style="dashboard"] .staging-home > :has(> .staging-home-latest) { grid-column: 2; }
+  html[data-view-style="dashboard"] .staging-home-search,
+  html[data-view-style="dashboard"] .staging-home-latest { margin-top: 1.25rem; }
+  html[data-view-style="dashboard"] .staging-home-hero .staging-hero { padding-block: 2rem; }
+  html[data-view-style="dashboard"] .staging-home-hero .staging-hero__title { max-width: 26ch; }
+  html[data-view-style="dashboard"] .staging-home-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-view-style="dashboard"] .staging-home-latest .staging-notes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-view-style="dashboard"] .staging-home-latest .staging-note-card { padding: 1rem; }
+}
+/* Dashboard browse/directory: prioritize scanning more resources at once. */
+@media (min-width: 768px) {
+  html[data-view-style="dashboard"] .staging-browse .staging-notes-grid,
+  html[data-view-style="dashboard"] .staging-contributor-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .85rem;
+  }
+  html[data-view-style="dashboard"] .staging-note-card { padding: 1.1rem; }
+}
+
+/* Compact List: replace tile grids with full-width horizontal rows.
+   Keep note descriptions, attribution and accessible links intact. */
+html[data-view-style="compact"] .staging-notes-grid,
+html[data-view-style="compact"] .staging-contributor-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem;
+}
+html[data-view-style="compact"] .staging-notes-grid > *,
+html[data-view-style="compact"] .staging-contributor-grid > * { min-width: 0; }
+html[data-view-style="compact"] .staging-note-card {
+  padding: .9rem 1.2rem; border-radius: 5px;
+}
+html[data-view-style="compact"] .staging-note-card h2,
+html[data-view-style="compact"] .staging-note-card h3 { margin-top: .25rem; font-size: 1.05rem; }
+html[data-view-style="compact"] .staging-note-card > p { margin-top: .3rem; }
+html[data-view-style="compact"] .staging-note-card > a:last-child { padding-top: .4rem; }
+html[data-view-style="compact"] .staging-contributor-card { padding: .75rem 1rem; border-radius: 5px; }
+html[data-view-style="compact"] .staging-home { padding-top: 2rem; }
+html[data-view-style="compact"] .staging-home .staging-hero { padding-block: 1.5rem; }
+html[data-view-style="compact"] .staging-home-shortcuts { gap: .5rem; }
+html[data-view-style="compact"] .staging-home-shortcuts > a { padding: .9rem 1rem; }
+
+/* Reading Focus: one readable column and deliberate text rhythm.
+   Search and navigation still present; nothing important is hidden. */
+html[data-view-style="focus"] .staging-home,
+html[data-view-style="focus"] .staging-browse,
+html[data-view-style="focus"] main:has(.staging-contributor-grid) {
+  max-width: 860px;
+}
+html[data-view-style="focus"] .staging-home { padding-top: 3rem; }
+html[data-view-style="focus"] .staging-home-hero .staging-hero { padding: 2rem; }
+html[data-view-style="focus"] .staging-hero > div { grid-template-columns: minmax(0,1fr); }
+html[data-view-style="focus"] .staging-hero__aside { border-left: 0; border-top: 1px solid var(--border); padding: 1rem 0 0; }
+html[data-view-style="focus"] .staging-hero__number { font-size: 2rem; }
+html[data-view-style="focus"] .staging-home-shortcuts { grid-template-columns: minmax(0,1fr); }
+html[data-view-style="focus"] .staging-notes-grid,
+html[data-view-style="focus"] .staging-contributor-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+html[data-view-style="focus"] .staging-note-card { padding: 1.75rem 2rem; }
+html[data-view-style="focus"] .staging-note-card > p { line-height: 1.8; }
+html[data-view-style="focus"] .staging-home-latest { margin-top: 2.5rem; }
+
+/* Responsive guard: no forced desktop columns on phone sizes. */
+@media (max-width: 639px) {
+  html[data-view-style="dashboard"] .staging-home { display: block; }
+  html[data-view-style="dashboard"] .staging-home-latest .staging-notes-grid { grid-template-columns: 1fr; }
+  html[data-view-style="focus"] .staging-note-card { padding: 1.25rem; }
+}
