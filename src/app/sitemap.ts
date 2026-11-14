@@ -7,6 +7,7 @@ const baseUrl = "https://smiunotes.com";
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
+    "/browse",
     "/browse/semester",
     "/browse/department",
     "/browse/subject",
