@@ -29,7 +29,7 @@ async function SessionLayout({ children }: { children: ReactNode }) {
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense
-      fallback={<p role="status" className="p-8 text-center text-muted">Loading CypherNotes…</p>}
+      fallback={<p role="status" className="p-8 text-center text-muted">Loading SMIU Notes…</p>}
     >
       <SessionLayout>{children}</SessionLayout>
     </Suspense>
