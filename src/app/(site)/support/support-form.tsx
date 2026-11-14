@@ -93,7 +93,7 @@ export function SupportForm({
           </label>
         </div>
         {!signedIn && <div className="rounded-xl border border-accent/20 bg-accent/5 p-4 text-sm">
-          <p className="font-semibold">Already have a CypherNotes student account?</p>
+          <p className="font-semibold">Already have a SMIU Notes student account?</p>
           <p className="mt-1 text-muted">
             Sign in before submitting your contribution so it can be securely associated with your verified Student ID.
             Guest donations are also welcome, but we cannot identify linked student accounts from an unverified email address.
