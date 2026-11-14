@@ -70,7 +70,7 @@ async function Content() {
 }
 export default function NewDiscussion() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12">
+    <main className="view-page view-discussion mx-auto max-w-3xl px-4 py-12">
       <Suspense fallback={<p>Checking forum access…</p>}>
         <Content />
       </Suspense>
