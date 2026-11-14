@@ -129,6 +129,8 @@ function NavbarContent({
           <div
             ref={dropdownRef}
             className="relative"
+            onMouseEnter={() => setBrowseOpen(true)}
+            onMouseLeave={() => setBrowseOpen(false)}
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) {
                 setBrowseOpen(false);
@@ -140,38 +142,46 @@ function NavbarContent({
               type="button"
               aria-expanded={browseOpen}
               aria-controls="desktop-browse-links"
-              onClick={() => setBrowseOpen(!browseOpen)}
-              className={navLinkClass(browseActive)}
+              onClick={() => setBrowseOpen(true)}
+              onFocus={() => setBrowseOpen(true)}
+              className={`${navLinkClass(browseActive)} gap-2`}
             >
               Browse
-              <span aria-hidden="true" className="ml-2">
-                {browseOpen ? "⌃" : "⌄"}
-              </span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={`h-4 w-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${browseOpen ? "rotate-180" : ""}`}
+              >
+                <path d="m5 7.5 5 5 5-5" />
+              </svg>
             </button>
 
             {browseOpen && (
               <div
                 id="desktop-browse-links"
-                className="
-                  absolute left-0 top-full mt-2 w-52
-                  rounded-xl border border-line
-                  bg-surface-solid p-2 shadow-xl
-                "
+                className="absolute left-0 top-full w-52 pt-2"
               >
-                {browseLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setBrowseOpen(false)}
-                    className="
-                      flex min-h-11 items-center rounded-lg
-                      px-3 text-sm text-foreground
-                      hover:bg-surface hover:text-accent
-                    "
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+                <div className="rounded-xl border border-line bg-surface-solid p-2 shadow-xl">
+                  {browseLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setBrowseOpen(false)}
+                      className="
+                        flex min-h-11 items-center rounded-lg
+                        px-3 text-sm text-foreground
+                        hover:bg-surface hover:text-accent
+                      "
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
           </div>
