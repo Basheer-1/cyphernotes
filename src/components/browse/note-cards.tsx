@@ -11,10 +11,10 @@ export function NoteCards({
 }) {
   const Heading = headingLevel;
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="staging-notes-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {notes.map((note) => (
         <Reveal key={note.id}>
-          <article className="glass-panel interactive-card flex h-full flex-col p-6">
+          <article className="staging-note-card glass-panel interactive-card flex h-full flex-col p-6">
             <p className="break-words text-sm text-accent">
               {note.department_name} · {note.subject_code} · Semester{" "}
               {note.semester}
