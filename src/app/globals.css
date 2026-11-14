@@ -362,5 +362,85 @@ main h1, main h2 { font-family: Georgia, "Times New Roman", serif; letter-spacin
 main h3 { letter-spacing: -.015em; }
 .glass-navbar a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 8px; text-decoration-thickness: 2px; }
 input, textarea, select { border-radius: 7px !important; }
-html.light .glass-panel { border-color: #ddddd3; }
-html.light .glass-navbar { background: #fbfaf6; }
+html.light .glass-panel { border-color: var(--border); }
+html.light .glass-navbar { background: var(--surface-solid); }
+
+/* STAGING ONLY — Theme Lab palettes.
+ * These CSS tokens let testers compare the exact same pages and content
+ * with no reload, API call, database write, or production exposure.
+ */
+
+/* Archive Blue: calm academic reference library */
+html[data-study-theme="archive"] {
+  --background: #121d29; --surface: #263542; --surface-solid: #1a2935;
+  --border: rgba(206,220,226,.19); --foreground: #edf2f2; --muted: #a7bac4;
+  --accent: #9cc9dd; --accent-fill: #356b84; --highlight: #dab77e;
+  --radius-card: 10px;
+}
+html.light[data-study-theme="archive"] {
+  --background: #f5f7f7; --surface: #e7edef; --surface-solid: #ffffff;
+  --border: #d7e1e3; --foreground: #1c303c; --muted: #5e707b;
+  --accent: #264d66; --accent-fill: #264d66; --highlight: #a77c4d;
+}
+
+/* Clay & Cream: warm, quiet stationery and campus noticeboards */
+html[data-study-theme="clay"] {
+  --background: #251b19; --surface: #382b27; --surface-solid: #302421;
+  --border: rgba(239,205,181,.20); --foreground: #fbede1; --muted: #ccb7aa;
+  --accent: #e5b3a0; --accent-fill: #945744; --highlight: #e7c58f;
+  --radius-card: 12px;
+}
+html.light[data-study-theme="clay"] {
+  --background: #fbf5ee; --surface: #f2e7da; --surface-solid: #fffaf4;
+  --border: #e5d4c3; --foreground: #3b2b25; --muted: #79675d;
+  --accent: #945744; --accent-fill: #945744; --highlight: #c0a27b;
+}
+
+/* Modern Graphite: neutral, understated student utility */
+html[data-study-theme="graphite"] {
+  --background: #101415; --surface: #262e2e; --surface-solid: #1b2222;
+  --border: rgba(230,236,235,.16); --foreground: #eff2f1; --muted: #a7b1b0;
+  --accent: #8cd3cb; --accent-fill: #397a77; --highlight: #aecfcb;
+  --radius-card: 6px;
+}
+html.light[data-study-theme="graphite"] {
+  --background: #f3f4f3; --surface: #e9ecea; --surface-solid: #ffffff;
+  --border: #d9ddda; --foreground: #252d2c; --muted: #65716e;
+  --accent: #356c69; --accent-fill: #356c69; --highlight: #397a77;
+}
+
+/* Original Purple: the production palette for comparison, NOT deployment. */
+html[data-study-theme="purple"] {
+  --background: #0b0d10; --surface: rgba(23,25,30,.96);
+  --surface-solid: #17191e; --border: rgba(255,255,255,.10);
+  --foreground: #e6e8eb; --muted: #8b93a0; --accent: #8b7cff;
+  --accent-fill: #6551d1; --highlight: #67e8f9; --radius-card: 16px;
+}
+html.light[data-study-theme="purple"] {
+  --background: #f4f5f7; --surface: rgba(255,255,255,.97);
+  --surface-solid: #ffffff; --border: rgba(0,0,0,.08);
+  --foreground: #14161a; --muted: #5b6370; --accent: #5b4bdb;
+  --accent-fill: #5b4bdb; --highlight: #0891b2;
+}
+
+/* Alternate type hierarchy makes palette comparisons substantive. */
+html[data-study-theme="graphite"] :is(main h1,main h2,.staging-hero__title,.staging-hero__number,.staging-section-title) {
+  font-family: var(--font-space-grotesk), sans-serif;
+  letter-spacing: -.035em;
+}
+html[data-study-theme="purple"] :is(main h1,main h2,.staging-hero__title,.staging-hero__number,.staging-section-title) {
+  font-family: var(--font-space-grotesk), sans-serif;
+}
+html[data-study-theme="graphite"] :is(.glass-panel,.staging-cta) { border-radius: 6px; }
+html[data-study-theme="purple"] .staging-cta { border-radius: 12px; }
+
+/* Comparison of original glow backdrop without adding animation. */
+html[data-study-theme="purple"] .site-background {
+  background:
+    radial-gradient(ellipse at 15% 10%,rgba(139,124,255,.08),transparent 45%),
+    radial-gradient(ellipse at 85% 75%,rgba(103,232,249,.04),transparent 40%),
+    var(--background);
+}
+html.light[data-study-theme="purple"] .site-background {
+  background: radial-gradient(ellipse at 15% 10%,rgba(91,75,219,.05),transparent 45%),var(--background);
+}
