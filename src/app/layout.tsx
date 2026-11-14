@@ -55,6 +55,10 @@ const themeScript = `
     try {
       var saved = localStorage.getItem("cypher-theme");
       document.documentElement.classList.toggle("light", saved !== "dark");
+      var palette = localStorage.getItem("smiunotes-staging-palette");
+      var allowed = ["journal", "archive", "clay", "graphite", "purple"];
+      document.documentElement.dataset.studyTheme =
+        allowed.includes(palette) ? palette : "journal";
     } catch (error) {
       // Keep the server-rendered light theme.
     }
