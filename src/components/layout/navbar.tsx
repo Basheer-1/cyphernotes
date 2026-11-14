@@ -113,7 +113,7 @@ function NavbarContent({
             font-heading text-xl font-bold tracking-tight
           "
         >
-          Cypher<span className="text-accent">Notes</span>
+          SMIU <span className="text-accent">Notes</span>
         </Link>
 
         {/* Desktop navigation */}
