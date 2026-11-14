@@ -17,7 +17,7 @@ export function SupportBanner() {
   return <aside aria-label="Support SMIU Notes" className="border-b border-line bg-surface-solid px-4 py-2.5">
     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center text-sm sm:justify-between sm:text-left">
       <p className="min-w-0 text-foreground">
-        <span aria-hidden="true">💜</span>{" "}
+        <span aria-hidden="true">💚</span>{" "}
         <strong>Help keep student notes free.</strong>{" "}
         <span className="text-muted">Voluntary support helps maintain SMIU Notes.</span>
       </p>
