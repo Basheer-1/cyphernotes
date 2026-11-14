@@ -77,12 +77,12 @@ function DirectoryCards({
         .
       </p>
       {items.length ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="view-category-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
             <Link
               key={item.id}
               href={item.href}
-              className="glass-panel p-6 transition-colors hover:border-accent"
+              className="view-category-card glass-panel min-w-0 p-6 transition-colors hover:border-accent"
             >
               <h2 className="break-words text-xl font-semibold">
                 {item.title}
@@ -103,7 +103,7 @@ export default function DirectoryPage(props: {
   params: Promise<{ mode: string }>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
+    <main className="view-page view-categories mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
       <Suspense fallback={<BrowseLoading />}>
         <Directory {...props} />
       </Suspense>
