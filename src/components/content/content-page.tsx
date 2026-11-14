@@ -10,7 +10,7 @@ export function ContentPage({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+    <main className="view-page view-information mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
       <section className="glass-panel p-6 sm:p-10">
         <p className="text-sm font-medium tracking-widest text-accent uppercase">
           SMIU Notes
