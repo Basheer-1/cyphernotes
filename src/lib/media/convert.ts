@@ -79,7 +79,7 @@ export async function convertPdf(
           y <= canvas.height;
           y += Math.max(150, canvas.width / 3)
         )
-          context.fillText("SMIU Notes", 0, y);
+          context.fillText("SMIUNotes", 0, y);
         context.restore();
         let blob: Blob | null = null;
         for (const quality of [0.78, 0.6, 0.45]) {
