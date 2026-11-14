@@ -1,5 +1,5 @@
 /**
- * Central configuration for CypherNotes.
+ * Central configuration for SMIU Notes.
  *
  * Navigation is defined here so that we can
  * reuse its links in multiple components.
