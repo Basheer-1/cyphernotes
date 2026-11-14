@@ -38,12 +38,14 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
       p_page: page,
     }),
     db.rpc("contributor_leaderboards", { p_page: departmentPage }),
-    db.from("departments").select("id,name").order("name").order("id"),
+    db.rpc("contributor_active_departments"),
   ]);
   if (directory.error || boards.error || departments.error)
     throw new Error("Unable to load contributors. Please retry.");
-  const people = directory.data as Contributor[],
-    rankings = boards.data as DepartmentLeaders[];
+  const people = (directory.data as Contributor[]).filter((person) => person.notes > 0),
+    rankings = (boards.data as DepartmentLeaders[]).filter((group) =>
+      group.leaders.some((person) => person.notes > 0)),
+    activeDepartments = departments.data as Array<{ id: string; name: string }>;
   const href = (patch: Partial<Record<keyof Params, string>>) => {
     const values = {
       q,
@@ -98,8 +100,7 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
             <Reveal key={de.id}>
               <section className="glass-panel overflow-hidden p-6">
                 <h3 className="text-lg font-semibold">{de.name}</h3>
-                {de.leaders.length ? (
-                  <ol className="mt-5 space-y-2">
+                <ol className="mt-5 space-y-2">
                     {de.leaders.map((c, i) => (
                       <li
                         key={c.id}
@@ -126,12 +127,6 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
                       </li>
                     ))}
                   </ol>
-                ) : (
-                  <p className="mt-5 text-sm leading-relaxed text-muted">
-                    No published contributions yet. Be the first to share notes
-                    here.
-                  </p>
-                )}
               </section>
             </Reveal>
           ))}
@@ -185,7 +180,7 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
               className="vip-input mt-2"
             >
               <option value="">All departments</option>
-              {departments.data.map((de) => (
+              {activeDepartments.map((de) => (
                 <option key={de.id} value={de.id}>
                   {de.name}
                 </option>
