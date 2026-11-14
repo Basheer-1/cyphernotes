@@ -3,7 +3,7 @@ import { ContentPage } from "@/components/content/content-page";
 export const metadata = {
   title: "Privacy",
   description:
-    "How CypherNotes uses contact messages, staff account information and essential browser storage.",
+    "How SMIU Notes uses contact messages, staff account information and essential browser storage.",
 };
 export default function PrivacyPage() {
   return (
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         <h2 className="text-xl font-semibold">Student Card evidence retention</h2>
         <p className="mt-3 text-muted">
           Students may submit an image of their Student Card to verify identity. The face photograph may be covered for privacy, provided the Student ID, name and relevant printed details remain clearly readable.
-          CypherNotes stores card images in a private Supabase Storage bucket,
+          SMIU Notes stores card images in a private Supabase Storage bucket,
           separate from database records containing the Student ID and review
           decision. Approved and rejected card images are retained for future
           identity investigations; they are not public, and only authorized
@@ -55,8 +55,8 @@ export default function PrivacyPage() {
       <section id="voluntary-support">
         <h2 className="text-xl font-semibold">Optional website support</h2>
         <p className="mt-3 text-muted">
-          Optional CypherNotes support payments are bank transfers made directly through
-          your own financial provider to the published recipient. CypherNotes does not
+          Optional SMIU Notes support payments are bank transfers made directly through
+          your own financial provider to the published recipient. SMIU Notes does not
           process cards or debit accounts. To claim a transfer, we privately store the
           selected method, amount, transfer reference, submission time, review status,
           optional message, and either your verified student account identity or a guest
