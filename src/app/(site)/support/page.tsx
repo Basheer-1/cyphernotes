@@ -58,7 +58,7 @@ async function Content({searchParams}:{searchParams:Promise<DirectoryParams>}) {
   const student = Boolean(user && !verification?.error && verification?.data?.status === "verified");
   const profile = student ? await getStudentProfile(db) : null;
   const { data: savedPhone } = student ? await db.rpc("support_my_contact_phone") : { data: null };
-  return <main className="mx-auto w-full max-w-6xl space-y-10 px-4 py-12 sm:px-6">
+  return <main className="view-page view-support mx-auto w-full max-w-6xl space-y-10 px-4 py-12 sm:px-6">
     <header className="glass-panel relative overflow-hidden p-7 sm:p-12">
       <p className="text-sm font-semibold uppercase tracking-[.18em] text-accent">Made by students · Kept free for students</p>
       <h1 className="mt-4 max-w-3xl font-heading text-4xl font-bold tracking-tight sm:text-5xl">
@@ -86,7 +86,7 @@ async function Content({searchParams}:{searchParams:Promise<DirectoryParams>}) {
       </p>
     </header>
 
-    <section aria-labelledby="why-support" className="grid gap-4 sm:grid-cols-3">
+    <section aria-labelledby="why-support" className="view-benefits grid gap-4 sm:grid-cols-3">
       {[
         ["Keep it available","Help cover hosting, database and file-storage costs so students can access notes whenever they need them."],
         ["Make it better","Support more accessible pages, improved search and maintenance of the note-viewing experience."],
@@ -97,7 +97,7 @@ async function Content({searchParams}:{searchParams:Promise<DirectoryParams>}) {
       </article>)}
     </section>
 
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+    <div className="view-support-columns grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <section id="support-form" aria-labelledby="support-heading" className="scroll-mt-28 space-y-5">
         <h2 id="support-heading" className="font-heading text-2xl font-bold">Contribute any amount you&apos;re comfortable with</h2>
         <p className="text-sm text-muted">
