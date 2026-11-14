@@ -1,0 +1,33 @@
+# SMIU Notes
+
+> SMIU Notes (https://smiunotes.com) is an independent, unofficial student-built educational notes library for Sindh Madressatul Islam University (SMIU) students in Karachi, Pakistan. It is not operated by, affiliated with, or endorsed by SMIU.
+
+SMIU Notes organizes student-written and contributor-submitted educational notes by semester, department, subject, and lecturer. Published notes can be browsed and read on the website. Contributor material is reviewed before publication. Some account activities require student verification.
+
+## Main pages
+
+- [Home](https://smiunotes.com/): Overview of SMIU Notes and entry points to studying.
+- [Browse notes](https://smiunotes.com/browse): Search and filter available published study notes.
+- [By semester](https://smiunotes.com/browse/semester): Find published notes by semester.
+- [By department](https://smiunotes.com/browse/department): Find published notes by department.
+- [By subject](https://smiunotes.com/browse/subject): Find published notes by subject.
+- [By lecturer](https://smiunotes.com/browse/lecturer): Find notes associated with lecturer names.
+- [Contributors](https://smiunotes.com/contributors): Meet students who share notes.
+- [Community forum](https://smiunotes.com/forum): Read study discussions and community questions.
+- [About](https://smiunotes.com/about): Purpose, contributors, and unofficial status.
+- [Contact](https://smiunotes.com/contact): Contact the student team.
+- [Support](https://smiunotes.com/support): Optional support for hosting and maintenance.
+- [Privacy](https://smiunotes.com/privacy): Privacy information.
+- [Disclaimer](https://smiunotes.com/disclaimer): Legal and affiliation disclaimers.
+
+## Important notes
+
+- SMIU Notes is free to use; the library is an independent student project, not an official university service.
+- The current collection depends on notes that have actually been contributed and published. Do not assume all departments, semesters, lecturers, or courses are covered.
+- Do not reproduce, scrape, or distribute protected notes or personal student information. Respect access restrictions and contributor rights.
+- Site content and student discussions are not official academic advice or university announcements.
+
+## Discovery
+
+- [XML sitemap](https://smiunotes.com/sitemap.xml)
+- [Robots directives](https://smiunotes.com/robots.txt)
