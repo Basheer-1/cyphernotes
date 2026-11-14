@@ -54,7 +54,7 @@ async function HomeContent() {
       })
     : null;
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+    <main className="staging-home mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
       {approvalNotification && <VerificationWelcome notificationId={approvalNotification.id} />}
       <p className="mx-auto mb-6 max-w-3xl text-center text-sm font-medium text-accent">
         {reader?.name
@@ -98,7 +98,7 @@ async function HomeContent() {
         </section>
       )}
       <Reveal>
-        <section className="mx-auto max-w-5xl">
+        <section className="staging-home-hero mx-auto max-w-5xl">
           <div className="glass-panel staging-hero px-7 py-10 sm:px-12 sm:py-14">
             <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_190px] md:items-end">
               <div>
@@ -130,7 +130,7 @@ async function HomeContent() {
         </section>
       </Reveal>
       <Reveal>
-        <section aria-label="Find notes" className="mx-auto mt-10 max-w-5xl">
+        <section aria-label="Find notes" className="staging-home-search mx-auto mt-10 max-w-5xl">
           <form
             action="/browse"
             method="get"
@@ -150,7 +150,7 @@ async function HomeContent() {
               Search
             </button>
           </form>
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          <div className="staging-home-shortcuts mt-5 grid gap-4 sm:grid-cols-3">
             {siteConfig.browseLinks.map((link) => (
               <Link
                 key={link.href}
@@ -164,7 +164,7 @@ async function HomeContent() {
         </section>
       </Reveal>
       <Reveal>
-        <section aria-labelledby="latest-heading" className="mt-16">
+        <section aria-labelledby="latest-heading" className="staging-home-latest mt-16">
           <div className="mb-6 flex items-center justify-between gap-4">
             <h2 id="latest-heading" className="staging-section-title text-3xl font-semibold">
               Latest notes
