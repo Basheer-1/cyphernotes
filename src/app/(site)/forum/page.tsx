@@ -123,10 +123,10 @@ async function Content({
           Search
         </button>
       </form>
-      <div className="space-y-4">
+      <div className="view-thread-grid space-y-4">
         {threads.slice(0, 24).map((t) => (
           <Reveal key={t.id}>
-            <article className="glass-panel interactive-card p-6">
+            <article className="view-thread-card glass-panel interactive-card min-w-0 p-6">
               <div className="flex items-center gap-3">
                 <Avatar
                   name={t.author_name}
@@ -194,7 +194,7 @@ export default function Forum(props: {
   }>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-12">
+    <main className="view-page view-forum mx-auto w-full max-w-5xl px-4 py-12">
       <Suspense fallback={<p role="status">Loading community…</p>}>
         <Content {...props} />
       </Suspense>
