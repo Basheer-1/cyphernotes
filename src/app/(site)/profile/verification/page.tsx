@@ -30,7 +30,7 @@ async function Content() {
         {status?.expires_at && <div className="mt-3"><dt className="text-muted">Provisional access ends</dt><dd>{new Date(status.expires_at).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })} PKT</dd></div>}
       </dl>
       {status?.status === "verified" ? (
-        <p role="status" className="rounded-xl border border-line p-4">Your student identity has been approved. You can continue using CypherNotes.</p>
+        <p role="status" className="rounded-xl border border-line p-4">Your student identity has been approved. You can continue using SMIU Notes.</p>
       ) : status?.status === "submitted" ? (
         <p role="status" className="rounded-xl border border-line p-4">Your card is awaiting administrator review. You retain provisional access until the deadline.</p>
       ) : status?.status === "pending" ? (

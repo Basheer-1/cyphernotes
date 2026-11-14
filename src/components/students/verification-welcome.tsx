@@ -54,7 +54,7 @@ export function VerificationWelcome({ notificationId }: { notificationId: string
           Student ID verified!
         </h2>
         <p id="verified-welcome-description" className="leading-relaxed text-muted">
-          Your identity has been approved. Welcome to CypherNotes! You can now join community discussions and apply to become a contributor.
+          Your identity has been approved. Welcome to SMIU Notes! You can now join community discussions and apply to become a contributor.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <Link

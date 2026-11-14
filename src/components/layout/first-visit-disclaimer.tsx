@@ -33,14 +33,14 @@ export function FirstVisitDisclaimer() {
         <p className="text-sm font-semibold text-accent">Before you begin</p>
         <h2 id="cn-disclaimer-heading" className="text-2xl font-bold">Independent student notes platform</h2>
         <div id="cn-disclaimer-description" className="space-y-3 text-sm leading-relaxed text-muted">
-          <p><strong className="text-foreground">CypherNotes is an independent, unofficial student project.</strong> We are not affiliated with, sponsored by, endorsed by or operated by Sindh Madressatul Islam University (SMIU).</p>
+          <p><strong className="text-foreground">SMIU Notes is an independent, unofficial student project.</strong> We are not affiliated with, sponsored by, endorsed by or operated by Sindh Madressatul Islam University (SMIU).</p>
           <p>Notes are voluntarily contributed for educational preparation. We <strong className="text-foreground">do not provide leaked, stolen, confidential or upcoming exam papers</strong>, nor guarantee exam questions, accuracy, grades or university approval.</p>
           <p>Students should verify important material against their lecturer’s instructions and official university sources. Never upload restricted exam materials or another person’s private information.</p>
         </div>
         <Link href="/privacy" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline">Privacy & data practices</Link>
         <button type="button" onClick={accept} autoFocus
           className="block min-h-12 w-full rounded-xl bg-accent-fill px-5 py-3 font-semibold text-white">
-          I understand — continue to CypherNotes
+          I understand — continue to SMIU Notes
         </button>
         <p className="text-xs text-muted">Shown once per browser storage profile. If browser storage is cleared, it may appear again.</p>
       </section>

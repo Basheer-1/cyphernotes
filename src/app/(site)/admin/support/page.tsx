@@ -23,7 +23,7 @@ async function Dashboard(){
  return <main className="mx-auto max-w-6xl space-y-8 px-4 py-12">
    <section className="glass-panel p-6 sm:p-9">
      <Link href="/admin" className="text-sm text-accent">← Admin dashboard</Link>
-     <h1 className="mt-4 font-heading text-3xl font-bold">CypherNotes support payments</h1>
+     <h1 className="mt-4 font-heading text-3xl font-bold">SMIU Notes support payments</h1>
      <p className="mt-3 max-w-3xl leading-relaxed text-muted">
        This website records voluntary bank-transfer claims; it does not collect money.
        <strong> Never approve from a screenshot or reference number alone.</strong>

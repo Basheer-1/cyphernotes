@@ -8,7 +8,7 @@ export async function proxy(request: NextRequest) {
     process.env.NODE_ENV === "production" &&
     process.env.CYPHERNOTES_PUBLIC_LAUNCH !== "true"
   ) {
-    return new NextResponse("CypherNotes is awaiting launch approval.", {
+    return new NextResponse("SMIU Notes is awaiting launch approval.", {
       status: 503,
       headers: {
         "Cache-Control": "private, no-store",

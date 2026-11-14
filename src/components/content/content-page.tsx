@@ -13,7 +13,7 @@ export function ContentPage({
     <main className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
       <section className="glass-panel p-6 sm:p-10">
         <p className="text-sm font-medium tracking-widest text-accent uppercase">
-          CypherNotes
+          SMIU Notes
         </p>
         <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{title}</h1>
         <p className="mt-5 leading-relaxed text-muted">{intro}</p>
@@ -22,7 +22,7 @@ export function ContentPage({
           href="/"
           className="mt-10 inline-flex min-h-11 items-center text-sm text-accent"
         >
-          Back to CypherNotes →
+          Back to SMIU Notes →
         </Link>
       </section>
     </main>
