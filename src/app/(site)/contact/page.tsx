@@ -6,7 +6,7 @@ import { siteConfig } from "@/config/site";
 export const metadata = {
   title: "Contact",
   description:
-    "Ask a question, report a correction or contact the CypherNotes student team.",
+    "Ask a question, report a correction or contact the SMIU Notes student team.",
 };
 async function RequestForm() {
   const state = await getContactFormState();
@@ -16,7 +16,7 @@ export default function ContactPage() {
   return (
     <ContentPage
       title="Contact the team"
-      intro="Have a question, found an issue, or want to contribute? Send the CypherNotes team a message."
+      intro="Have a question, found an issue, or want to contribute? Send the SMIU Notes team a message."
     >
       {siteConfig.contactEmail && (
         <p>
