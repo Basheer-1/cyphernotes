@@ -115,9 +115,10 @@ async function HomeContent() {
             <div className="mt-10">
               <Link
                 href="/browse"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent-fill px-7 py-3 text-sm font-semibold text-white"
+                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-fill px-7 py-3 text-sm font-semibold text-white shadow-sm transition-[transform,box-shadow,background-color] duration-200 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] hover:shadow-[0_12px_26px_-12px_var(--accent-fill)] focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Browse notes
+                <span aria-hidden="true" className="inline-block transition-transform duration-200 motion-safe:group-hover:translate-x-1">→</span>
               </Link>
             </div>
           </div>
