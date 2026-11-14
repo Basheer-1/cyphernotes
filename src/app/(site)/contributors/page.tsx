@@ -95,20 +95,20 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
             stable profile identifier.
           </p>
         </div>
-        <div className="grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <div className="view-rankings grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-3">
           {rankings.slice(0, 6).map((de) => (
             <Reveal key={de.id}>
-              <section className="glass-panel overflow-hidden p-6">
+              <section className="view-ranking-card glass-panel min-w-0 p-6">
                 <h3 className="text-lg font-semibold">{de.name}</h3>
                 <ol className="mt-5 space-y-2">
                     {de.leaders.map((c, i) => (
                       <li
                         key={c.id}
-                        className={`rank-row flex items-center gap-3 rounded-xl p-3 ${i < 3 ? "bg-accent/7" : ""}`}
+                        className={`rank-row view-rank-row grid min-w-0 items-center gap-3 rounded-xl p-3 ${i < 3 ? "bg-accent/7" : ""}`}
                         style={{ animationDelay: `${Math.min(i, 5) * 35}ms` }}
                       >
                         <span
-                          className={`w-5 text-sm font-semibold ${i < 3 ? "text-accent" : "text-muted"}`}
+                          className={`text-sm font-semibold ${i < 3 ? "text-accent" : "text-muted"}`}
                         >
                           {c.rank}
                         </span>
@@ -118,10 +118,10 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
                           version={c.avatar_version}
                           size={36}
                         />
-                        <span className="min-w-0 flex-1 break-words text-sm font-medium">
+                        <span className="view-rank-name min-w-0 text-sm font-medium">
                           {c.name}
                         </span>
-                        <span className="shrink-0 text-xs text-muted">
+                        <span className="view-rank-notes text-xs text-muted">
                           {c.notes} {c.notes === 1 ? "note" : "notes"}
                         </span>
                       </li>
@@ -200,7 +200,7 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
         </form>
         <div
           key={`${q}-${department}-${sort}-${page}`}
-          className="staging-contributor-grid directory-results mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="view-directory staging-contributor-grid directory-results mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {people.slice(0, 24).map((c) => (
             <article
@@ -258,7 +258,7 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
 }
 export default function Contributors(props: { searchParams: Promise<Params> }) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
+    <main className="view-page view-contributors mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
       <Suspense fallback={<Loading />}>
         <Content {...props} />
       </Suspense>
