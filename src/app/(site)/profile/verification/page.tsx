@@ -53,7 +53,7 @@ async function Content() {
   );
 }
 export default function VerificationPage() {
-  return <main className="mx-auto w-full max-w-2xl px-4 py-12">
+  return <main className="view-page view-profile mx-auto w-full max-w-2xl px-4 py-12">
     <Suspense fallback={<p role="status">Loading verification…</p>}><Content /></Suspense>
   </main>;
 }
