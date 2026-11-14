@@ -102,8 +102,8 @@ function LazyPage({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
       >
-        <span className="-rotate-30 text-3xl font-bold text-violet-500/15 sm:text-6xl">
-          SMIUNotes
+        <span className="-rotate-30 text-2xl font-bold text-accent/15 sm:text-5xl">
+          SMIUNotes.com
         </span>
       </div>
       {error && (
