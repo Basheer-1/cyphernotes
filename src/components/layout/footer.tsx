@@ -23,7 +23,7 @@ export function Footer() {
             href="/"
             className="inline-flex min-h-11 items-center font-heading text-lg font-bold"
           >
-            Cypher<span className="text-accent">Notes</span>
+            SMIU <span className="text-accent">Notes</span>
           </Link>
 
           <p className="max-w-sm text-sm leading-relaxed text-muted">
@@ -53,7 +53,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-line px-4 py-4 text-center text-xs text-muted">
-        © 2026 CypherNotes. All rights reserved.
+        © 2026 SMIU Notes. All rights reserved.
       </div>
     </footer>
   );
