@@ -103,7 +103,7 @@ function LazyPage({
         className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
       >
         <span className="-rotate-30 text-3xl font-bold text-violet-500/15 sm:text-6xl">
-          CypherNotes
+          SMIU Notes
         </span>
       </div>
       {error && (
@@ -150,7 +150,7 @@ export function SecureViewer({
     >
       <header className="glass-panel mb-8 p-6">
         <p className="text-sm text-accent">
-          {preview ? "Staff preview" : "CypherNotes"} · {manifest.pageCount}{" "}
+          {preview ? "Staff preview" : "SMIU Notes"} · {manifest.pageCount}{" "}
           pages
         </p>
         <h1 className="mt-3 break-words font-heading text-2xl font-bold sm:text-3xl">
