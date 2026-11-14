@@ -157,7 +157,7 @@ export default function BrowsePage(props: {
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
+    <main className="staging-browse mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
       <h1 className="text-3xl font-bold sm:text-4xl">Browse notes</h1>
       <p className="mb-8 mt-3 text-muted">
         Find published notes for your SMIU courses.
