@@ -200,12 +200,12 @@ async function Content({ searchParams }: { searchParams: Promise<Params> }) {
         </form>
         <div
           key={`${q}-${department}-${sort}-${page}`}
-          className="directory-results mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="staging-contributor-grid directory-results mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {people.slice(0, 24).map((c) => (
             <article
               key={c.id}
-              className="glass-panel interactive-card flex items-start gap-4 p-5"
+              className="staging-contributor-card glass-panel interactive-card flex items-start gap-4 p-5"
             >
               <Avatar
                 name={c.name}
