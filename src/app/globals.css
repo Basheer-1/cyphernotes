@@ -356,3 +356,11 @@ html[data-low-motion="true"] .interactive-card:hover {
 .vip-input:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: var(--accent); }
 @media (max-width: 767px) { .staging-hero__aside { border-left: 0; border-top: 1px solid var(--border); padding: 1.25rem 0 0; } }
 @media (prefers-reduced-motion: reduce) { .staging-cta { transition: none; } }
+
+/* Editorial hierarchy across catalogue, contributor and information pages. */
+main h1, main h2 { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.03em; }
+main h3 { letter-spacing: -.015em; }
+.glass-navbar a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 8px; text-decoration-thickness: 2px; }
+input, textarea, select { border-radius: 7px !important; }
+html.light .glass-panel { border-color: #ddddd3; }
+html.light .glass-navbar { background: #fbfaf6; }
