@@ -22,7 +22,7 @@ export function Turnstile({
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false),
     [token, setToken] = useState(""),
-    [error, setError] = useState(false);
+    [error, setError] = useState<string | null>(null);
   const load = useCallback(() => setReady(true), []);
   useEffect(() => {
     if (!ready || !container.current || !window.turnstile) return;
@@ -43,15 +43,17 @@ export function Turnstile({
         callback: (value: string) => {
           setToken(value);
           onVerified(Boolean(value));
-          setError(false);
+          setError(null);
         },
         "refresh-expired": "auto",
         "expired-callback": () => { setToken(""); onVerified(false); },
         "timeout-callback": () => { setToken(""); onVerified(false); },
-        "error-callback": () => {
+        "error-callback": (code: string) => {
           setToken("");
           onVerified(false);
-          setError(true);
+          // Turnstile error codes are safe diagnostics, not challenge tokens.
+          setError(String(code || "unknown"));
+          return true;
         },
       });
     };
@@ -71,7 +73,7 @@ export function Turnstile({
       <Script
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         onReady={load}
-        onError={() => setError(true)}
+        onError={() => setError("script-load") }
       />
       <div
         ref={container}
@@ -80,8 +82,11 @@ export function Turnstile({
       />
       <input type="hidden" name="turnstile_token" value={token} />
       {error && (
-        <p role="alert" className="text-sm">
-          Verification could not load. Refresh the page and try again.
+        <p role="alert" className="text-sm text-muted">
+          {error === "110200"
+            ? "Verification is not authorized for this website domain. Please contact the site team."
+            : "Verification could not load. Refresh the page or try another browser."}
+          {" "}Error code: {error}.
         </p>
       )}
     </>
