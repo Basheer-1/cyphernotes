@@ -34,6 +34,24 @@ const themes = [
     swatches: ["#f9f4ef", "#722f42", "#bc9864"],
   },
   {
+    id: "mustard",
+    name: "Golden Mustard",
+    hint: "Soft yellow · warm cream · amber",
+    swatches: ["#fff9e8", "#836014", "#d4a63a"],
+  },
+  {
+    id: "brown",
+    name: "Coffee Brown",
+    hint: "Espresso · oat milk · copper",
+    swatches: ["#f8f2e9", "#704935", "#b48560"],
+  },
+  {
+    id: "sky",
+    name: "Clear Sky",
+    hint: "Sky blue · clean white · slate",
+    swatches: ["#f0f9fd", "#126b92", "#83cce9"],
+  },
+  {
     id: "purple",
     name: "Original Purple",
     hint: "Current live palette · reference",
