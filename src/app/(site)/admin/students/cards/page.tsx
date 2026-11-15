@@ -2,9 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
+import { ActionForm } from "@/components/staff/action-form";
+import { deleteReviewedCardImage } from "./actions";
 
 export const metadata = {
-  title: "Student Card evidence archive",
+  title: "Student Card review history",
   robots: { index: false, follow: false },
 };
 
@@ -33,14 +35,15 @@ async function Archive({ searchParams }: { searchParams: Promise<{page?: string}
   return (
     <section className="glass-panel space-y-6 p-6 sm:p-10">
       <Link href="/admin/students/verification" className="text-sm text-accent">← Verification queue</Link>
-      <h1 className="font-heading text-3xl font-bold">Student Card evidence archive</h1>
+      <h1 className="font-heading text-3xl font-bold">Student Card review history</h1>
       <p className="text-sm leading-relaxed text-muted">
-        Only administrators can view these private identity documents.
-        New cards remain stored after a review. Cards deleted before this retention update
-        cannot be recovered here. Never share a Student Card publicly.
+        This admin-only log keeps the review decision and date, not an ongoing
+        requirement to retain uploaded identity images. Cards reviewed after the
+        cleanup update are deleted from Storage. Previously retained cards may
+        be removed individually below; deletion is permanent.
       </p>
       {!records.length && (
-        <p className="rounded-xl border border-line p-5 text-muted">No reviewed Student Cards found.</p>
+        <p className="rounded-xl border border-line p-5 text-muted">No Student Card reviews found.</p>
       )}
       <div className="space-y-6">
         {records.slice(0, 20).map((record) => (
@@ -55,7 +58,7 @@ async function Archive({ searchParams }: { searchParams: Promise<{page?: string}
             )}
             {record.image_available ? (
               <>
-                <p className="text-sm font-medium">Retained Student Card (private)</p>
+                <p className="text-sm font-medium">Previously retained Student Card (private)</p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/api/admin/student-card/evidence?path=${encodeURIComponent(record.evidence_path)}`}
@@ -63,10 +66,17 @@ async function Archive({ searchParams }: { searchParams: Promise<{page?: string}
                   loading="lazy"
                   className="max-h-80 max-w-full rounded-lg border border-line object-contain"
                 />
+                <ActionForm
+                  action={deleteReviewedCardImage}
+                  label="Delete stored image"
+                  confirm="Permanently delete this reviewed Student Card image? The review record and Student ID will remain, but the image cannot be recovered."
+                >
+                  <input type="hidden" name="path" value={record.evidence_path} />
+                </ActionForm>
               </>
             ) : (
               <p className="text-sm text-muted">
-                Original image unavailable. It may have been deleted before the retention update.
+                Image removed after review, or no longer available in Storage.
               </p>
             )}
           </article>
