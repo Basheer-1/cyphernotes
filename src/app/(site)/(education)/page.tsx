@@ -14,7 +14,7 @@ import { siteConfig } from "@/config/site";
 import { VerificationWelcome } from "@/components/students/verification-welcome";
 
 import { publicPageMetadata } from "@/lib/seo";
-export const metadata = publicPageMetadata("/", "Free Notes for SMIU Students", "Find free student-contributed notes for Sindh Madressatul Islam University (SMIU), organized by semester, department, subject and lecturer. An independent student project.");
+export const metadata = publicPageMetadata("/", "Free Notes for SMIU Students", "Free student-contributed notes for SMIU, organized by semester, department, subject and lecturer. An independent project for easier course revision.");
 
 async function LatestNotes() {
   const notes = await publicResult(() =>
