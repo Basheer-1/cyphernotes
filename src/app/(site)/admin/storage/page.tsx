@@ -9,15 +9,18 @@ export const metadata = { title: "Note storage migration", robots: { index: fals
 async function StorageStatus() {
   await requireAdmin();
   const db = await createClient();
-  const [status, notes] = await Promise.all([
+  const [status, notes, pages, originals, incomplete] = await Promise.all([
     invokeNoteMedia(db, { op: "storage-status" }).catch(() => null),
     db.from("notes").select("id,title,status").order("id").limit(1000),
+    db.from("note_pages").select("note_id", { count: "exact", head: true }),
+    db.from("note_files").select("note_id", { count: "exact", head: true }),
+    db.from("note_renders").select("note_id", { count: "exact", head: true }).neq("state", "ready"),
   ]);
-  if (notes.error) throw new Error("Unable to load storage inventory.");
+  if (notes.error || pages.error || originals.error || incomplete.error) throw new Error("Unable to load storage inventory.");
   return <>
     <p className="mt-4 text-muted">Current provider: {status?.provider ?? "status unavailable — deploy the updated note-media function first"}.</p>
     <p className="mt-3 text-muted">R2 configuration: {status?.r2Configured ? "present" : "not ready"}. Copying preserves the source files and verifies SHA-256 checksums. Pause note uploads and edits during the final inventory and provider switch.</p>
-    <div className="mt-5 rounded-xl border border-line p-4 text-sm text-muted">Seven source PDFs and 131 rendered WebP pages were confirmed in the latest production inventory. All seven note renders were ready. Re-check inventory and pause note edits before final cutover; draft notes must also be copied. This page copies to R2 only — it does not remove or switch anything.</div>
+    <div className="mt-5 rounded-xl border border-line p-4 text-sm text-muted">Current inventory: {notes.data.length} notes, {originals.count ?? "?"} original PDFs, {pages.count ?? "?"} WebP pages, and {incomplete.count ?? "?"} incomplete renders. Copy each note including drafts. Pause note uploads and edits during final inventory and cutover. This page does not delete or switch provider.</div>
     <div className="mt-7 space-y-4">{notes.data.map(note => <section key={note.id} className="glass-panel p-5">
       <h2 className="font-semibold">{note.title}</h2>
       <p className="my-3 text-sm text-muted">{note.status}</p>
