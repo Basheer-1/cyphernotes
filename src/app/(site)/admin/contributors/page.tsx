@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/staff/action-form";
 import type { Application, ContributorEvent } from "@/lib/contributors/types";
 import { UUID } from "@/lib/notes/validation";
-import { reviewApplication, revokeContributor } from "./actions";
+import { reviewApplication, revokeContributor, unlinkContributorPhone } from "./actions";
 export const metadata = { title: "Contributor applications" };
 async function Content({
   searchParams,
@@ -112,6 +112,26 @@ async function Content({
                 <span className="text-muted">Needs unique number update — contributor access preserved</span>
               )}
             </p>
+            {a.phone && (
+              <details className="my-4 rounded-xl border border-line p-4">
+                <summary className="cursor-pointer text-sm font-semibold text-accent">Correct / unlink this phone</summary>
+                <p className="mt-3 text-xs text-muted">
+                  Use only for a mistaken or test account number. This frees the number for a legitimate student
+                  without deleting the application, account, existing notes or contributor role.
+                </p>
+                <div className="mt-3">
+                  <ActionForm action={unlinkContributorPhone} label="Unlink phone only"
+                    confirm="Unlink this application’s mobile number? The number will be available to another student. The account and notes remain unchanged.">
+                    <input type="hidden" name="application_id" value={a.id} />
+                    <label className="block text-sm">
+                      Reason (required for audit)
+                      <input name="reason" required minLength={5} maxLength={500} className="vip-input mt-2"
+                        placeholder="Mistaken test account association" />
+                    </label>
+                  </ActionForm>
+                </div>
+              </details>
+            )}
             {a.reason && (
               <p className="my-4 break-words text-sm text-muted">{a.reason}</p>
             )}

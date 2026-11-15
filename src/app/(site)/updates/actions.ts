@@ -8,15 +8,16 @@ const VALID_SOURCE = ["university_website","campus_notice","community_report"];
 function validate(form: FormData) {
   const title = field(form,"title"), summary = field(form,"summary"),
     body = field(form,"body"), category = field(form,"category"),
+    stream = field(form,"stream"),
     sourceType = field(form,"source_type"), sourceLabel = field(form,"source_label"),
-    rawUrl = field(form,"source_url"), department = field(form,"department_id"),
+    rawUrl = field(form,"source_url"),
     eventDate = field(form,"event_date"), deadlineDate = field(form,"deadline_date");
   const sourceUrl = rawUrl ? trustedSourceUrl(rawUrl) : null;
   if (title.length < 8 || title.length > 180 || summary.length < 15 ||
     summary.length > 500 || body.length < 30 || body.length > 12000 ||
     sourceLabel.length < 3 || sourceLabel.length > 160 ||
     !UPDATE_CATEGORIES.includes(category as (typeof UPDATE_CATEGORIES)[number]) ||
-    !VALID_SOURCE.includes(sourceType) || (department && !UUID.test(department)) ||
+    !VALID_SOURCE.includes(sourceType) || !["campus","opportunities"].includes(stream) ||
     (rawUrl && (!sourceUrl || rawUrl.length > 1500)) ||
     (eventDate && !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) ||
     (deadlineDate && !/^\d{4}-\d{2}-\d{2}$/.test(deadlineDate)))
@@ -28,9 +29,9 @@ function validate(form: FormData) {
     } catch { return { error: "Enter an SMIU website source link." } as const; }
   }
   return { data: {
-    title, summary, body, category, source_type: sourceType,
+    title, summary, body, category, stream, source_type: sourceType,
     source_label: sourceLabel, source_url: sourceUrl,
-    department_id: department || null, event_date: eventDate || null,
+    department_id: null, event_date: eventDate || null,
     deadline_date: deadlineDate || null,
   } } as const;
 }
