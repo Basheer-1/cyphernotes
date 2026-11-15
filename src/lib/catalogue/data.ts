@@ -2,9 +2,11 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 
 export type Department = { id: string; name: string; slug: string };
-export type Course = { id: string; code: string; name: string };\nexport type Subject = {
+export type Course = { id: string; code: string; name: string };
+export type Subject = {
   id: string;
-  department_id: string;\n  course_id: string;
+  department_id: string;
+  course_id: string;
   semester: number;
   name: string;
   code: string;
@@ -29,6 +31,7 @@ export async function getCatalogue() {
     throw new Error("Unable to load the catalogue. Please retry.");
   return {
     departments: departments.data as Department[],
-    subjects: subjects.data as Subject[],\n    courses: courses.data as Course[],
+    subjects: subjects.data as Subject[],
+    courses: courses.data as Course[],
   };
 }
