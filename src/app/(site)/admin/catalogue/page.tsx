@@ -86,8 +86,7 @@ function SubjectFields({
         id={`lecturers-help-${subject?.id ?? "new"}`}
         className="text-sm text-muted"
       >
-        Names for this subject, shown on its notes. Separate multiple names with
-        semicolons; up to 5 names, 120 characters each.
+        Up to 5 names. The same lecturer may teach across departments, but cannot be entered twice in one offering.
       </p>
       <label className="block text-sm font-medium">
         Department
@@ -158,8 +157,7 @@ async function Catalogue() {
           Manage catalogue
         </h1>
         <p className="mt-4 text-muted">
-          Add your actual university departments and subjects. Each subject
-          belongs to a department and semester.
+          Existing departments and course offerings cannot be added twice. Reuse shared courses across departments instead of creating copies.
         </p>
       </section>
       <div className="grid gap-6 lg:grid-cols-2">
@@ -167,6 +165,7 @@ async function Catalogue() {
           <h2 className="mb-6 font-heading text-xl font-semibold">
             Add department
           </h2>
+          <p className="mb-3 text-sm text-muted">Duplicate names and slugs are blocked, including differences in capitalization or surrounding spaces.</p>
           <ActionForm action={saveDepartment} label="Add department">
             <DepartmentFields />
           </ActionForm>
@@ -175,6 +174,7 @@ async function Catalogue() {
           <h2 className="mb-6 font-heading text-xl font-semibold">
             Add subject
           </h2>
+          <p className="mb-3 text-sm text-muted">Course codes must be unique within each department and semester. Link an existing course below if it is taught in another department.</p>
           {departments.length ? (
             <ActionForm action={saveSubject} label="Add subject">
               <SubjectFields departments={departments} />
@@ -184,6 +184,66 @@ async function Catalogue() {
           )}
         </section>
       </div>
+      <section className="glass-panel p-6 sm:p-8">
+        <h2 className="font-heading text-xl font-semibold">Link existing shared course</h2>
+        <p className="mt-2 mb-4 text-sm text-muted">
+          Reuse an existing course without a duplicate. Each department has its own semester and lecturers.
+        </p>
+        {courses.length > 0 && departments.length > 0 ? (
+          <ActionForm action={linkSharedCourse} label="Link shared course">
+            <label className="block text-sm font-medium">
+              Existing course
+              <select name="course_id" defaultValue="" required className={inputClass}>
+                <option value="" disabled>Select course</option>
+                {courses.map(c => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}
+              </select>
+            </label>
+            <label className="block text-sm font-medium">
+              Department
+              <select name="department_id" defaultValue="" required className={inputClass}>
+                <option value="" disabled>Select department</option>
+                {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </select>
+            </label>
+            <label className="block text-sm font-medium">
+              Semester
+              <select name="semester" defaultValue="1" required className={inputClass}>
+                {Array.from({ length: 8 }, (_, i) =>
+                  <option key={i + 1} value={i + 1}>Semester {i + 1}</option>)}
+              </select>
+            </label>
+            <label className="block text-sm font-medium">
+              Lecturers (optional, separated by semicolons)
+              <input name="lecturer_names" maxLength={610} className={inputClass}
+                placeholder="Sir Ameen; Sir Ahmed" />
+            </label>
+          </ActionForm>
+        ) : <p className="text-muted">Add a department and course first.</p>}
+      </section>
+      <section className="glass-panel p-6 sm:p-8">
+        <h2 className="font-heading text-xl font-semibold">Shared courses ({courses.length})</h2>
+        <p className="mt-2 text-sm text-muted">Edits here update linked offerings without changing lecturers, semesters or notes.</p>
+        <div className="mt-5 space-y-3">
+          {courses.map(c => (
+            <details key={c.id} className="rounded-xl border border-line p-4">
+              <summary className="cursor-pointer font-medium">{c.code} — {c.name}</summary>
+              <div className="mt-5">
+                <ActionForm action={updateSharedCourse} label="Save shared course">
+                  <input type="hidden" name="course_id" value={c.id} />
+                  <label className="block text-sm font-medium">
+                    Course code
+                    <input name="code" required maxLength={32} defaultValue={c.code} className={inputClass} />
+                  </label>
+                  <label className="block text-sm font-medium">
+                    Course name
+                    <input name="name" required maxLength={160} defaultValue={c.name} className={inputClass} />
+                  </label>
+                </ActionForm>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
       <section className="glass-panel p-6 sm:p-10">
         <h2 className="font-heading text-xl font-semibold">
           Departments ({departments.length})
