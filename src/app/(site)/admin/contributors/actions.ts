@@ -62,3 +62,25 @@ export async function revokeContributor(
     success: "Contributor access revoked. Notes and account preserved.",
   };
 }
+
+/** Admin-only correction: releases a number from a mistaken/test application,
+ * preserving the student's role, notes and application history. */
+export async function unlinkContributorPhone(
+  _state: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  const applicationId = field(form, "application_id");
+  const reason = field(form, "reason");
+  if (!UUID.test(applicationId) || reason.length < 5 || reason.length > 500)
+    return { error: "Select a valid application and enter a reason (5–500 characters)." };
+  const db = await createClient();
+  const { error } = await db.rpc("admin_unlink_contributor_phone", {
+    p_application: applicationId,
+    p_reason: reason,
+  });
+  if (error) return { error: "Unable to unlink this phone. Check the application and retry." };
+  revalidatePath("/admin/contributors");
+  revalidatePath("/profile/contribute");
+  return { success: "Phone unlinked. The existing account, role and notes were preserved." };
+}
