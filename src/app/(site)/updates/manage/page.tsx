@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import { UpdateCoverUpload } from "./update-cover-upload";
+import { updateCoverUrl } from "@/lib/updates/media";
+import { deleteArchivedUpdate, deleteAllArchivedUpdates } from "../archive-actions";
 import Link from "next/link";
 import { requireUpdatesActor } from "@/lib/updates/auth";
 import { UPDATE_CATEGORIES, UPDATE_SELECT, categoryLabels, streamLabels, type UniversityUpdate } from "@/lib/updates/types";
@@ -69,6 +72,7 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
     .range((page-1)*12,page*12-1);
   if(error)throw new Error("Unable to load the newsroom. Check access and retry.");
   const updates=(data??[]) as UniversityUpdate[];
+  const covers=await Promise.all(updates.map(u=>updateCoverUrl(db,u.id,Boolean(u.cover_path))));
   return <main className="mx-auto max-w-6xl space-y-7 px-4 py-10 sm:px-6 sm:py-16">
     <section className="glass-panel p-6 sm:p-10">
       <Link href="/updates" className="text-sm font-semibold text-accent">← Public updates</Link>
@@ -87,16 +91,29 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
       <nav className="my-5 flex flex-wrap gap-2" aria-label="Filter submission status">
         {(["all","draft","published","archived"] as const).map(value=><Link key={value} href={`/updates/manage?status=${value}`} className={`rounded-full border px-4 py-2 text-sm capitalize ${status===value?"border-accent bg-accent-fill text-white":"border-line"}`}>{value}</Link>)}
       </nav>
+      {actor.admin && status==="archived" && <div className="my-5 rounded-xl border border-line p-5">
+        <h3 className="font-semibold">Archived updates cleanup</h3>
+        <p className="mt-2 text-sm text-muted">Deadline archiving does not delete R2 images. Only you can permanently delete archived posts and their covers.</p>
+        <ActionForm action={deleteAllArchivedUpdates} label="Delete archived posts (batch)" confirm="PERMANENTLY delete archived updates and their R2 images? This cannot be undone.">
+          <p className="text-xs text-muted">Deletes up to 25 archived posts per operation. Repeat for additional batches. Other statuses and notes are never deleted.</p>
+          <label className="block text-sm">Type DELETE ARCHIVED to confirm
+            <input name="confirmation" required className={input} autoComplete="off"/>
+          </label>
+        </ActionForm>
+      </div>}
       <div className="space-y-4">
-        {updates.map(u=><details key={u.id} className="rounded-xl border border-line bg-surface-solid p-4">
+        {updates.map((u,i)=><details key={u.id} className="rounded-xl border border-line bg-surface-solid p-4">
           <summary className="cursor-pointer break-words font-semibold">{u.title} <span className="ml-2 text-xs font-normal uppercase text-muted">{u.status} · {streamLabels[u.stream]} · {categoryLabels[u.category]}</span></summary>
           <div className="mt-5 space-y-4">
+            {covers[i] && <a href={covers[i]!} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-accent underline">View current cover image</a>}
             {u.status==="published" && <Link href={`/updates/${u.slug}`} className="text-sm text-accent">Open public article →</Link>}
             {(actor.admin || u.status==="draft") &&
               <div className="rounded-xl border border-line p-4">
                 <h3 className="mb-4 font-semibold">Edit article</h3>
                 <UpdateForm update={u}/>
+                <div className="mt-5"><UpdateCoverUpload id={u.id} hasCover={Boolean(u.cover_path)} status={u.status}/></div>
               </div>}
+            {actor.admin && u.status==="archived" && <ActionForm action={deleteArchivedUpdate} label="Permanently delete archived post" confirm="PERMANENTLY delete this archived update and its R2 image? This cannot be undone."><input type="hidden" name="id" value={u.id}/></ActionForm>}
             {actor.admin && <div className="rounded-xl border border-line p-4">
               <h3 className="mb-3 font-semibold">Publication controls</h3>
               <p className="mb-4 text-sm text-muted">Verify accuracy, source and deadlines first. Pin only genuinely urgent notices.</p>
