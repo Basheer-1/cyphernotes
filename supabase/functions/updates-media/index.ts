@@ -142,7 +142,7 @@ Deno.serve(async (req: Request) => {
       const newPath=body.path as string;
       await verifyCover(newPath);
       const {data:updated,error:saveError}=await db.from("university_updates")
-        .update({cover_path:newPath}).eq("id",id).eq("status","draft").eq("cover_path",post.cover_path)
+        .update({cover_path:newPath}) .eq("id",id).eq("status","draft")
         .select("id").maybeSingle();
       if(saveError || !updated) return reply({error:"Draft changed during upload; refresh and retry"},409);
       if(post.cover_path && post.cover_path!==newPath && validPath(id!,post.cover_path)) {
