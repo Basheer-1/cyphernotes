@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
-import { getSupabaseConfig } from "@/lib/supabase/config";
+import { uploadWithMediaTicket } from "@/lib/media/browser-upload";
 import { convertPdf } from "@/lib/media/convert";
 import { MAX_PDF_BYTES } from "@/lib/notes/validation";
 import {
@@ -23,8 +22,6 @@ export function PdfConvert({ id }: { id: string }) {
     setBusy(true);
     setMessage("Loading the private PDF…");
     try {
-      const config = getSupabaseConfig();
-      if (!config) throw new Error("Conversion is not configured.");
       const original = await originalForConversion(id);
       if (!original.ok) throw new Error(original.error);
       const response = await fetch(original.url, {
@@ -35,17 +32,6 @@ export function PdfConvert({ id }: { id: string }) {
       const blob = await response.blob();
       if (blob.size > MAX_PDF_BYTES)
         throw new Error("Original PDF is too large.");
-      const storage = createClient(config.url, config.key, {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-        global: {
-          fetch: (input, init) =>
-            fetch(input, { ...init, signal: abort.signal }),
-        },
-      }).storage;
       let renderId = "";
       await convertPdf(new Uint8Array(await blob.arrayBuffer()), {
         signal: abort.signal,
@@ -56,19 +42,13 @@ export function PdfConvert({ id }: { id: string }) {
           renderId = result.renderId;
         },
         page: async (number, image) => {
-          const ticket = await pageUploadTicket(id, renderId, number);
+          const ticket = await pageUploadTicket(id, renderId, number, image.size);
           if (!ticket.ok) throw new Error(ticket.error);
-          const { error } = await storage
-            .from("note-pages")
-            .uploadToSignedUrl(ticket.path, ticket.token, image, {
-              contentType: "image/webp",
-              cacheControl: "0",
-              upsert: false,
-            });
-          if (error)
-            throw new Error(
-              "Page upload failed. Reset conversion before retrying.",
-            );
+          try {
+            await uploadWithMediaTicket(ticket.ticket, image, "note-pages", abort.signal);
+          } catch {
+            throw new Error("Page upload failed. Reset conversion before retrying.");
+          }
         },
       });
       setMessage("Verifying and sealing converted pages…");

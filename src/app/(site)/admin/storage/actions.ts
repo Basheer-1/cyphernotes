@@ -48,3 +48,22 @@ export async function auditR2Note(id: string): Promise<
       "Verification unavailable." };
   }
 }
+
+/** Admin-only read canary, no production media provider switch. */
+export async function r2ReaderCanary(id: string) {
+  await requireAdmin();
+  if (!UUID.test(id)) throw Error("Invalid note ID");
+  const db = await createClient();
+  const result = await invokeNoteMedia(db, { op: "r2-reader-canary", id });
+  if (result?.ok !== true || result.provider !== "supabase" ||
+      !Number.isSafeInteger(result.width) || !Number.isSafeInteger(result.height) ||
+      typeof result.pdfUrl !== "string" || typeof result.pageUrl !== "string" ||
+      !result.pdfUrl.startsWith("https://") || !result.pageUrl.startsWith("https://"))
+    throw Error("R2 read canary did not return a valid private media ticket.");
+  return {
+    pdfUrl: result.pdfUrl as string,
+    pageUrl: result.pageUrl as string,
+    width: result.width as number,
+    height: result.height as number,
+  };
+}

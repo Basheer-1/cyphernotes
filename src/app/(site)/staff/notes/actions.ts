@@ -4,13 +4,13 @@ import { redirect } from "next/navigation";
 import { requireStaff, requireAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { mediaOperation } from "./media-actions";
+import { invokeNoteMedia } from "@/lib/media/staff-storage";
 import { getOwnedNote } from "@/lib/notes/data";
 import {
   field,
   UUID,
   readNote,
   readAttribution,
-  looksLikePdf,
   MAX_PDF_BYTES,
 } from "@/lib/notes/validation";
 import type { ActionState } from "@/components/staff/action-form";
@@ -77,60 +77,31 @@ export async function updateDraft(
   refresh(id);
   return { success: "Draft saved." };
 }
-export async function prepareUpload(id: string) {
+export async function prepareUpload(id: string, bytes: number) {
   const { db, note } = await getOwnedNote(id);
-  if (note.status !== "draft")
-    return { ok: false, error: "Only drafts accept uploads." } as const;
-  const { data: file, error } = await db
-    .from("note_files")
-    .select("object_path")
-    .eq("note_id", id)
-    .maybeSingle();
-  if (error || !file)
-    return {
-      ok: false,
-      error:
-        "This draft could not be prepared for upload. Create a new draft or contact an administrator.",
-    } as const;
-  const { data, error: uploadError } = await db.storage
-    .from("notes")
-    .createSignedUploadUrl(file.object_path, { upsert: false });
-  if (uploadError || !data)
-    return {
-      ok: false,
-      error:
-        "Unable to prepare upload. If a PDF is already present, remove it first.",
-    } as const;
-  // The path-scoped capability is returned only to the authorized uploader.
-  return { ok: true, path: data.path, token: data.token } as const;
+  if (note.status !== "draft" || !Number.isSafeInteger(bytes) ||
+      bytes < 20 || bytes > MAX_PDF_BYTES)
+    return { ok: false, error: "Only valid PDFs for drafts can be uploaded." } as const;
+  try {
+    const ticket = await invokeNoteMedia(db, { op: "upload-original", id, bytes });
+    if (ticket?.provider !== "r2" && ticket?.provider !== "supabase")
+      throw Error("Unsupported upload provider.");
+    return { ok: true, ticket } as const;
+  } catch {
+    return { ok: false, error: "Unable to prepare private upload. Check for an existing PDF." } as const;
+  }
 }
 export async function completeUpload(id: string): Promise<ActionState> {
   const { db, note } = await getOwnedNote(id);
-  if (note.status !== "draft")
-    return { error: "This note is no longer a draft." };
-  const path = `${id}/document.pdf`;
-  const { data, error } = await db.storage.from("notes").download(path);
-  if (error || !data)
-    return {
-      error: "Upload could not be verified. Refresh this page and retry.",
-    };
-  if (
-    data.size > MAX_PDF_BYTES ||
-    !looksLikePdf(new Uint8Array(await data.arrayBuffer()))
-  ) {
-    const removal = await db.storage.from("notes").remove([path]);
+  if (note.status !== "draft") return { error: "This note is no longer a draft." };
+  try {
+    const result = await invokeNoteMedia(db, { op: "verify-original", id });
+    if (!result.ok) return { error: "PDF could not be verified." };
     refresh(id);
-    return {
-      error: removal.error
-        ? "The file failed the PDF check. Remove it before retrying."
-        : "The file failed the PDF check and was removed. Choose a valid PDF.",
-    };
+    return { success: "PDF uploaded and verified. The draft remains private." };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "PDF verification failed." };
   }
-  refresh(id);
-  return {
-    success:
-      "PDF uploaded and its format checked. This note remains a private draft.",
-  };
 }
 export async function removePdf(
   _state: ActionState,
@@ -138,14 +109,14 @@ export async function removePdf(
 ): Promise<ActionState> {
   const id = field(form, "id");
   const { db, note } = await getOwnedNote(id);
-  if (note.status !== "draft")
-    return { error: "Only draft files can be removed." };
+  if (note.status !== "draft") return { error: "Only draft files can be removed." };
   const reset = await mediaOperation(id, "reset");
   if (reset.error) return reset;
-  const { error } = await db.storage
-    .from("notes")
-    .remove([`${id}/document.pdf`]);
-  if (error) return { error: "Unable to remove the PDF. Please retry." };
+  try {
+    await invokeNoteMedia(db, { op: "remove-original", id });
+  } catch {
+    return { error: "Unable to remove the PDF. Please retry." };
+  }
   refresh(id);
   return { success: "PDF removed. You can upload a replacement." };
 }
@@ -158,26 +129,15 @@ export async function deleteDraft(
   if (note.status !== "draft") return { error: "Only drafts can be deleted." };
   const reset = await mediaOperation(id, "reset");
   if (reset.error) return reset;
-  // Storage API first: deleting database references first can strand a physical object.
-  const { error: storageError } = await db.storage
-    .from("notes")
-    .remove([`${id}/document.pdf`]);
-  if (storageError)
-    return {
-      error: "Unable to remove the PDF. The draft was kept; please retry.",
-    };
-  const { data, error } = await db
-    .from("notes")
-    .delete()
-    .eq("id", id)
-    .eq("status", "draft")
-    .select("id")
-    .maybeSingle();
+  try {
+    await invokeNoteMedia(db, { op: "remove-original", id });
+  } catch {
+    return { error: "Unable to remove the PDF. Draft was preserved." };
+  }
+  const { data, error } = await db.from("notes").delete()
+    .eq("id", id).eq("status", "draft").select("id").maybeSingle();
   if (error || !data)
-    return {
-      error:
-        "PDF removed, but the draft could not be deleted. Please refresh and retry.",
-    };
+    return { error: "PDF removed but draft could not be deleted. Refresh and retry." };
   refresh(id);
   redirect("/staff");
 }

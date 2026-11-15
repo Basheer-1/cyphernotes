@@ -7,6 +7,7 @@ import { NoteFields, AttributionFields } from "@/components/staff/fields";
 import { PdfConvert } from "@/components/staff/pdf-convert";
 import { manageMedia } from "../media-actions";
 import { PdfUpload } from "@/components/staff/pdf-upload";
+import { invokeNoteMedia } from "@/lib/media/staff-storage";
 import {
   updateDraft,
   removePdf,
@@ -18,10 +19,10 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { db, note, staff } = await getOwnedNote(id);
   const catalogue = await getCatalogue();
-  // A missing object is expected for a newly created draft. Never treat metadata alone as an upload.
-  const { data: object } = await db.storage
-    .from("notes")
-    .info(`${id}/document.pdf`);
+  // The Edge function is the authority for object presence for either provider.
+  // In particular, existing migrated R2 PDFs have no Supabase Storage row.
+  const original = await invokeNoteMedia(db, { op: "original-info", id });
+  const object = original?.exists === true;
   const { data: render } = await db
     .from("note_renders")
     .select("id,state,page_count")
