@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { UpdateCoverUpload } from "./update-cover-upload";
-import { deleteArchivedUpdate, deleteAllArchivedUpdates } from "../archive-actions";
+import { deleteArchivedUpdate } from "../archive-actions";
+import { ArchiveBulkDelete } from "./archive-bulk-delete";
 import Link from "next/link";
 import { requireUpdatesActor } from "@/lib/updates/auth";
 import { UPDATE_CATEGORIES, UPDATE_SELECT, categoryLabels, streamLabels, type UniversityUpdate } from "@/lib/updates/types";
@@ -81,7 +82,7 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
     </section>
     <section className="glass-panel p-6 sm:p-8">
       <h2 className="font-heading text-xl font-semibold">Create an update</h2>
-      <p className="my-4 text-sm text-muted">Choose Campus Updates or Student Opportunities. Drafts remain private until admin review. Published updates are visible to ALL students.</p>
+      <p className="my-4 text-sm text-muted">Choose Campus Updates or Student Opportunities. Save the draft first, then expand it under My submissions below to upload an optional cover image to R2. Drafts remain private until admin review.</p>
       <UpdateForm/>
     </section>
     <section className="glass-panel p-6 sm:p-8">
@@ -89,18 +90,9 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
       <nav className="my-5 flex flex-wrap gap-2" aria-label="Filter submission status">
         {(["all","draft","published","archived"] as const).map(value=><Link key={value} href={`/updates/manage?status=${value}`} className={`rounded-full border px-4 py-2 text-sm capitalize ${status===value?"border-accent bg-accent-fill text-white":"border-line"}`}>{value}</Link>)}
       </nav>
-      {actor.admin && status==="archived" && <div className="my-5 rounded-xl border border-line p-5">
-        <h3 className="font-semibold">Archived updates cleanup</h3>
-        <p className="mt-2 text-sm text-muted">Deadline archiving does not delete R2 images. Only you can permanently delete archived posts and their covers.</p>
-        <ActionForm action={deleteAllArchivedUpdates} label="Delete archived posts (batch)" confirm="PERMANENTLY delete archived updates and their R2 images? This cannot be undone.">
-          <p className="text-xs text-muted">Deletes up to 25 archived posts per operation. Repeat for additional batches. Other statuses and notes are never deleted.</p>
-          <label className="block text-sm">Type DELETE ARCHIVED to confirm
-            <input name="confirmation" required className={input} autoComplete="off"/>
-          </label>
-        </ActionForm>
-      </div>}
+      {actor.admin && status==="archived" && <ArchiveBulkDelete initialCount={count??0}/>}
       <div className="space-y-4">
-        {updates.map((u,i)=><details key={u.id} className="rounded-xl border border-line bg-surface-solid p-4">
+        {updates.map(u=><details key={u.id} className="rounded-xl border border-line bg-surface-solid p-4">
           <summary className="cursor-pointer break-words font-semibold">{u.title} <span className="ml-2 text-xs font-normal uppercase text-muted">{u.status} · {streamLabels[u.stream]} · {categoryLabels[u.category]}</span></summary>
           <div className="mt-5 space-y-4">
             {u.cover_path && <a href={`/api/updates/image/${u.id}`} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-accent underline">View current cover image</a>}
