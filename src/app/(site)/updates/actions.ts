@@ -90,7 +90,7 @@ export async function assignUpdatesEditor(_prev: ActionState, form: FormData): P
   const { error } = await actor.db.rpc("admin_set_updates_editor", {
     p_student_id: studentId, p_enable: enable,
   });
-  if (error) return { error: "Unable to update role. Student must have an active verified account and a linked Student ID." };
+  if (error) return { error: "Unable to update role. Student must have an approved Student Card, an active verified account, and a linked Student ID." };
   refresh();
   return { success: enable ? "Updates Editor role granted. Existing contributor role preserved." : "Updates Editor role revoked. Other roles preserved." };
 }
