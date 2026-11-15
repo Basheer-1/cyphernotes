@@ -2,6 +2,7 @@ import { MAX_PAGES, MAX_EDGE, MAX_PAGE_BYTES, MAX_TOTAL_BYTES } from "./limits";
 export type ConversionProfile = "legacy" | "optimized" | "benchmark";
 export type ConversionStats = {
   pages: number;
+  originalBytes: number;
   legacyBytes: number;
   optimizedBytes: number;
   selectedBytes: number;
@@ -58,7 +59,7 @@ export async function convertPdf(
 ): Promise<ConversionStats> {
   const { signal } = callbacks;
   const profile = callbacks.profile ?? "legacy";
-  const stats: ConversionStats = { pages: 0, legacyBytes: 0, optimizedBytes: 0, selectedBytes: 0, optimizedPages: 0 };
+  const stats: ConversionStats = { pages: 0, originalBytes: bytes.byteLength, legacyBytes: 0, optimizedBytes: 0, selectedBytes: 0, optimizedPages: 0 };
   signal.throwIfAborted();
   const hash = await crypto.subtle.digest(
     "SHA-256",
@@ -91,7 +92,6 @@ export async function convertPdf(
     signal.throwIfAborted();
     if (profile !== "benchmark") await callbacks.begin(pdf.numPages, sha);
     stats.pages = pdf.numPages;
-    let total = 0;
     for (let n = 1; n <= pdf.numPages; n++) {
       signal.throwIfAborted();
       callbacks.progress(`Converting page ${n} of ${pdf.numPages}…`);
@@ -139,9 +139,11 @@ export async function convertPdf(
         let optimized = legacy;
         if (profile !== "legacy") {
           // Text density: only reduce resolution of sparse pages more aggressively.
-          const text = await page.getTextContent();
-          const dense = text.items.length > 100;
-          optimized = await optimizedWebp(canvas, dense);
+          const text = await page.getTextContent().catch(() => null);
+          const dense = !text || text.items.length > 100;
+          // Optimization is optional; a difficult page must never break a
+          // conversion that the existing encoder can handle.
+          optimized = await optimizedWebp(canvas, dense).catch(() => legacy);
           // Never increase storage; keep baseline on low-impact outcomes.
           if (optimized.size <= legacy.size * 0.9) {
             selected = optimized;
