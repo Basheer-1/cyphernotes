@@ -13,7 +13,10 @@ async function SessionLayout({ children }: { children: ReactNode }) {
   const profile = reader ? await getStudentProfile(reader.db) : undefined;
   const notifications = reader ? await reader.db.rpc("my_member_notifications") : null;
   const updateEditorAccess = reader ? await reader.db.from("updates_editors").select("user_id").eq("user_id", reader.user.id).maybeSingle() : null;
-  const updatesEditor = Boolean(updateEditorAccess?.data);
+  const updateVerification = updateEditorAccess?.data && profile?.role !== "admin"
+    ? await reader!.db.rpc("student_verification_status") : null;
+  const updatesEditor = Boolean(updateEditorAccess?.data) &&
+    (profile?.role === "admin" || (!updateVerification?.error && updateVerification?.data?.status === "verified"));
   const unreadNotifications = !notifications?.error ? Number(notifications?.data?.unread ?? 0) : 0;
   return (
     <div className="site-background flex min-h-dvh flex-col">
