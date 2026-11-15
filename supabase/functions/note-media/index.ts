@@ -279,7 +279,13 @@ Deno.serve(async (req: Request) => {
       if (!stores.r2 || store.provider !== "supabase") return reply({ error: "Configure R2 first; copy while Supabase remains primary" }, 409);
       if (render && render.state !== "ready") return reply({ error: "Finish or reset active conversion before copying" }, 409);
       const { data: pages, error } = await db.from("note_pages").select("object_path").eq("note_id", id);
-      if (error) return reply({ error: "Unable to enumerate note pages" }, 503);
+      if (error || !pages) return reply({ error: "Unable to enumerate note pages" }, 503);
+      if (render && pages.length !== render.page_count)
+        return reply({ error: "Source page inventory does not match render metadata" }, 409);
+      const { data: originalRecord, error: originalError } = await db
+        .from("note_files").select("object_path").eq("note_id", id).maybeSingle();
+      if (originalError || originalRecord?.object_path !== `${id}/document.pdf`)
+        return reply({ error: "Original PDF inventory missing or invalid" }, 409);
       let copied = 0;
       const objects = [
         { bucket: "notes" as const, path: `${id}/document.pdf`, max: 20971520 },
@@ -287,10 +293,8 @@ Deno.serve(async (req: Request) => {
       ];
       for (const object of objects) {
         const info = await stores.source.info(object.bucket, object.path);
-        if (!info) {
-          if (object.bucket === "notes" && !render) continue;
+        if (!info)
           return reply({ error: "A source object is missing; copy stopped" }, 409);
-        }
         const sourceBytes = await stores.source.read(object.bucket, object.path, object.max);
         await stores.r2.putIfAbsent(object.bucket, object.path, sourceBytes);
         const targetBytes = await stores.r2.read(object.bucket, object.path, object.max);
@@ -300,7 +304,8 @@ Deno.serve(async (req: Request) => {
       }
       const fresh = await db.from("notes").select("updated_at,active_render_id").eq("id", id).single();
       if (fresh.error || fresh.data.updated_at !== note.updated_at || fresh.data.active_render_id !== note.active_render_id) return reply({ error: "Note changed during copying; recheck before switching" }, 409);
-      return reply({ ok: true, verifiedObjects: copied, sourcePreserved: true });
+      return reply({ ok: true, verifiedObjects: copied,
+        expectedObjects: objects.length, sourcePreserved: true });
     }
     const originalPath = `${id}/document.pdf`;
     if (op === "original-info") return reply({ exists: Boolean(await store.info("notes", originalPath)), provider: store.provider });
