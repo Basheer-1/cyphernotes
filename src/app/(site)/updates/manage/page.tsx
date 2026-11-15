@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireUpdatesActor } from "@/lib/updates/auth";
-import { UPDATE_CATEGORIES, UPDATE_SELECT, categoryLabels, sourceLabels, type UniversityUpdate, type UpdateCategory, type SourceType } from "@/lib/updates/types";
+import { UPDATE_CATEGORIES, UPDATE_SELECT, categoryLabels, streamLabels, type UniversityUpdate } from "@/lib/updates/types";
 import { ActionForm } from "@/components/staff/action-form";
 import { saveUniversityUpdate, moderateUniversityUpdate } from "../actions";
 import { createClient } from "@/lib/supabase/server";
 export const metadata = { title: "Updates newsroom", robots: { index: false, follow: false } };
 const input = "mt-1 min-h-11 w-full rounded-xl border border-line bg-surface-solid px-3 py-2 text-sm text-foreground";
-function UpdateForm({ update, departments }: {update?:UniversityUpdate;departments:Array<{id:string;name:string}>}) {
+function UpdateForm({ update }: {update?:UniversityUpdate}) {
   return <ActionForm action={saveUniversityUpdate} label={update ? "Save changes" : "Save draft"}>
     {update && <input name="id" type="hidden" value={update.id}/>}
     <label className="block text-sm font-medium">Headline
@@ -20,21 +20,24 @@ function UpdateForm({ update, departments }: {update?:UniversityUpdate;departmen
       <textarea name="body" required minLength={30} maxLength={12000} rows={9} defaultValue={update?.body} className={input} placeholder="Add key facts, instructions, dates, official department, context, and any correction history."/>
     </label>
     <div className="grid gap-4 sm:grid-cols-2">
+      <label className="block text-sm font-medium sm:col-span-2">Main section
+        <select name="stream" required defaultValue={update?.stream ?? "campus"} className={input}>
+          <option value="campus">Campus Updates — SMIU notices, timetables, exams, tech fests</option>
+          <option value="opportunities">Student Opportunities — internships, scholarships, government schemes</option>
+        </select>
+      </label>
       <label className="block text-sm font-medium">Category
         <select name="category" required defaultValue={update?.category ?? "academics"} className={input}>
           {UPDATE_CATEGORIES.map(c=><option key={c} value={c}>{categoryLabels[c]}</option>)}
         </select>
       </label>
-      <label className="block text-sm font-medium">Target department
-        <select name="department_id" defaultValue={update?.department_id ?? ""} className={input}>
-          <option value="">All departments</option>
-          {departments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}
-        </select>
-      </label>
-      <label className="block text-sm font-medium">Source type
+      <label className="block text-sm font-medium">Where did you get this update?
         <select name="source_type" required defaultValue={update?.source_type ?? "community_report"} className={input}>
-          {(["university_website","campus_notice","community_report"] as const).map(t=><option key={t} value={t}>{sourceLabels[t]}</option>)}
+          <option value="university_website">Official SMIU website (original link required)</option>
+          <option value="campus_notice">University circular / campus notice</option>
+          <option value="community_report">Student group / other third-party report</option>
         </select>
+        <span className="mt-1 block text-xs font-normal text-muted">For source credibility only—not a public filter. Outside opportunities from other organizations normally use third-party report.</span>
       </label>
       <label className="block text-sm font-medium">Source name
         <input name="source_label" required minLength={3} maxLength={160} defaultValue={update?.source_label} className={input} placeholder="SMIU website, Registrar Office, student group…"/>
@@ -49,7 +52,7 @@ function UpdateForm({ update, departments }: {update?:UniversityUpdate;departmen
         <input name="deadline_date" type="date" defaultValue={update?.deadline_date ?? ""} className={input}/>
       </label>
     </div>
-    <p className="text-xs leading-5 text-muted">Copy the facts, not someone else's article. Do not publish personal information or screenshots of private student chats. University website sources must link to a smiu.edu.pk page. An administrator reviews publication.</p>
+    <p className="text-xs leading-5 text-muted">All published updates are visible to everyone. Mention relevant departments in the headline/body if useful. Copy the facts, not someone else's article. Do not publish personal information or screenshots of private student chats. University website sources must link to a smiu.edu.pk page. An administrator reviews publication.</p>
   </ActionForm>;
 }
 async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,page?:string}>}) {
@@ -59,8 +62,6 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
   const n=Number(params.page??"1");
   const page=Number.isSafeInteger(n)&&n>=1&&n<=10000?n:1;
   const db=await createClient();
-  const {data:departments,error:deptError}=await db.from("departments").select("id,name").order("name").limit(200);
-  if(deptError)throw new Error("Cannot load departments.");
   let query=db.from("university_updates").select(UPDATE_SELECT,{count:"exact"});
   if(!actor.admin)query=query.eq("author_id",actor.user.id);
   if(status!=="all")query=query.eq("status",status);
@@ -78,8 +79,8 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
     </section>
     <section className="glass-panel p-6 sm:p-8">
       <h2 className="font-heading text-xl font-semibold">Create an update</h2>
-      <p className="my-4 text-sm text-muted">The initial save always creates a private draft. University notices must be checked against their original source before an admin publishes them.</p>
-      <UpdateForm departments={departments??[]}/>
+      <p className="my-4 text-sm text-muted">Choose Campus Updates or Student Opportunities. Drafts remain private until admin review. Published updates are visible to ALL students.</p>
+      <UpdateForm/>
     </section>
     <section className="glass-panel p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-heading text-xl font-semibold">{actor.admin?"All submissions":"My submissions"}</h2><p className="text-sm text-muted">{count??0} results</p></div>
@@ -88,13 +89,13 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
       </nav>
       <div className="space-y-4">
         {updates.map(u=><details key={u.id} className="rounded-xl border border-line bg-surface-solid p-4">
-          <summary className="cursor-pointer break-words font-semibold">{u.title} <span className="ml-2 text-xs font-normal uppercase text-muted">{u.status} · {categoryLabels[u.category]}</span></summary>
+          <summary className="cursor-pointer break-words font-semibold">{u.title} <span className="ml-2 text-xs font-normal uppercase text-muted">{u.status} · {streamLabels[u.stream]} · {categoryLabels[u.category]}</span></summary>
           <div className="mt-5 space-y-4">
             {u.status==="published" && <Link href={`/updates/${u.slug}`} className="text-sm text-accent">Open public article →</Link>}
             {(actor.admin || u.status==="draft") &&
               <div className="rounded-xl border border-line p-4">
                 <h3 className="mb-4 font-semibold">Edit article</h3>
-                <UpdateForm update={u} departments={departments??[]}/>
+                <UpdateForm update={u}/>
               </div>}
             {actor.admin && <div className="rounded-xl border border-line p-4">
               <h3 className="mb-3 font-semibold">Publication controls</h3>
