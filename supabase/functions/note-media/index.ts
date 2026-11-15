@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
         "publish",
         "unpublish",
         "reset",
-        "storage-status", "r2-probe", "r2-browser-ticket", "r2-browser-inspect", "r2-browser-finish", "copy-to-r2", "verify-r2", "original-info", "original",
+        "storage-status", "r2-probe", "r2-browser-ticket", "r2-browser-inspect", "r2-browser-finish", "copy-to-r2", "verify-r2", "r2-reader-canary", "original-info", "original",
         "upload-original", "verify-original", "remove-original", "upload-page",
       ].includes(op)
     )
@@ -239,6 +239,32 @@ Deno.serve(async (req: Request) => {
       .select("id,page_count,state,original_sha256")
       .eq("note_id", id)
       .maybeSingle();
+    if (op === "r2-reader-canary") {
+      if (actor?.role !== "admin") return reply({ error: "Admin access required" }, 403);
+      if (store.provider !== "supabase" || !stores.r2)
+        return reply({ error: "This read-only canary requires Supabase primary and configured R2" }, 409);
+      if (!render || render.state !== "ready" || render.page_count < 1)
+        return reply({ error: "Note must have a finished render" }, 409);
+      const path = `${id}/${render.id}/1.webp`;
+      const { data: firstPage, error: pageError } = await db.from("note_pages")
+        .select("width,height").eq("render_id", render.id).eq("page_number", 1).maybeSingle();
+      if (pageError || !firstPage)
+        return reply({ error: "Page metadata missing" }, 409);
+      const [pdfInfo, pageInfo] = await Promise.all([
+        stores.r2.info("notes", `${id}/document.pdf`),
+        stores.r2.info("note-pages", path),
+      ]);
+      if (!pdfInfo || !pageInfo ||
+          pdfInfo.contentType !== "application/pdf" ||
+          pageInfo.contentType !== "image/webp")
+        return reply({ error: "R2 media object unavailable" }, 409);
+      return reply({
+        ok: true, provider: "supabase",
+        pdfUrl: await stores.r2.signedRead("notes", `${id}/document.pdf`, TTL),
+        pageUrl: await stores.r2.signedRead("note-pages", path, TTL),
+        width: firstPage.width, height: firstPage.height, expiresIn: TTL,
+      });
+    }
     if (op === "manifest" || op === "page") {
       // Published reads pin the active immutable version. Staff may preview their draft version.
       if (
