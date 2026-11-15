@@ -5,6 +5,7 @@ import { invokeNoteMedia } from "@/lib/media/staff-storage";
 import { ActionForm } from "@/components/staff/action-form";
 import { copyNoteToR2 } from "./actions";
 import { FinalR2Audit } from "./final-audit";
+import { R2ReaderCanary } from "./reader-canary";
 
 export const metadata = { title: "Note storage migration", robots: { index: false, follow: false } };
 async function StorageStatus() {
@@ -22,6 +23,9 @@ async function StorageStatus() {
     <p className="mt-4 text-muted">Current provider: {status?.provider ?? "status unavailable — deploy the updated note-media function first"}.</p>
     <p className="mt-3 text-muted">R2 configuration: {status?.r2Configured ? "present" : "not ready"}. Copying preserves the source files and verifies SHA-256 checksums. Pause note uploads and edits during the final inventory and provider switch.</p>
     <div className="mt-5 rounded-xl border border-line p-4 text-sm text-muted">Current inventory: {notes.data.length} notes, {originals.count ?? "?"} original PDFs, {pages.count ?? "?"} WebP pages, and {incomplete.count ?? "?"} incomplete renders. Copy each note including drafts. Pause note uploads and edits during final inventory and cutover. This page does not delete or switch provider.</div>
+    {status?.r2Configured && status.provider === "supabase" && (
+      <div className="mt-6"><R2ReaderCanary notes={notes.data.map(note => ({ id: note.id, title: note.title, status: note.status }))} /></div>
+    )}
     {status?.r2Configured && status.provider === "supabase" && (
       <div className="mt-6"><FinalR2Audit notes={notes.data.map(note => ({ id: note.id, title: note.title }))} /></div>
     )}
