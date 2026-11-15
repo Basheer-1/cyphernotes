@@ -38,7 +38,7 @@ Deno.serve(async (req: Request) => {
     if (text.length > 2048) return reply({ error: "Request too large" }, 413);
     const { op, id, page, renderId, bytes } = JSON.parse(text);
     if (
-      (op !== "storage-status" && !UUID.test(id ?? "")) ||
+      (!["storage-status", "r2-probe"].includes(op) && !UUID.test(id ?? "")) ||
       ![
         "manifest",
         "page",
@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
         "publish",
         "unpublish",
         "reset",
-        "storage-status", "copy-to-r2", "original-info", "original",
+        "storage-status", "r2-probe", "copy-to-r2", "original-info", "original",
         "upload-original", "verify-original", "remove-original", "upload-page",
       ].includes(op)
     )
@@ -85,6 +85,57 @@ Deno.serve(async (req: Request) => {
     if (op === "storage-status") {
       if (actor?.role !== "admin") return reply({ error: "Admin access required" }, 403);
       return reply({ provider: store.provider, r2Configured: Boolean(stores.r2) });
+    }
+    if (op === "r2-probe") {
+      if (actor?.role !== "admin") return reply({ error: "Admin access required" }, 403);
+      if (store.provider !== "supabase")
+        return reply({ error: "Diagnostic only permitted while Supabase remains primary" }, 409);
+      if (!stores.r2) return reply({ error: "R2 credentials not configured or incomplete" }, 409);
+      // Synthetic, one-off object. No note IDs, student data or database rows touched.
+      const path = `${crypto.randomUUID()}/document.pdf`;
+      const sample = new TextEncoder().encode("%PDF-1.4\\n%SMIUNotes-R2-connection-test\\n%%EOF\\n");
+      let inserted = false;
+      let verified = false;
+      let stage = "write";
+      let failure: string | null = null;
+      try {
+        await stores.r2.putIfAbsent("notes", path, sample);
+        inserted = true;
+        stage = "head";
+        const info = await stores.r2.info("notes", path);
+        if (!info || info.size !== sample.byteLength || info.contentType !== "application/pdf")
+          throw Error("R2 metadata did not match");
+        stage = "read";
+        const actual = await stores.r2.read("notes", path, 1024);
+        const [expectedHash, actualHash] = await Promise.all(
+          [sample, actual].map(bytes => crypto.subtle.digest("SHA-256", bytes as BufferSource)),
+        );
+        if (new Uint8Array(expectedHash).some((byte, index) =>
+          byte !== new Uint8Array(actualHash)[index]))
+          throw Error("R2 checksum mismatch");
+        verified = true;
+        stage = "signed-read";
+        const signed = await stores.r2.signedRead("notes", path, TTL);
+        if (!signed.startsWith("https://") || !signed.includes("X-Amz-"))
+          throw Error("Could not sign a private R2 read");
+      } catch {
+        failure = "R2 test failed at " + stage +
+          ". Check bucket credentials, endpoint and R2 permissions.";
+      } finally {
+        if (inserted) {
+          try {
+            stage = "cleanup";
+            await stores.r2.remove("notes", [path]);
+            const residual = await stores.r2.info("notes", path);
+            if (residual) throw Error("Temporary probe object still exists");
+          } catch {
+            failure = "R2 test cleanup failed. Check Object Delete permission and temporary R2 test objects.";
+          }
+        }
+      }
+      if (failure) return reply({ ok: false, error: failure, temporaryObjectDeleted: inserted && stage === "cleanup" && !failure.includes("cleanup failed") }, 503);
+      return reply({ ok: verified, provider: "supabase", r2WriteReadChecksum: verified,
+        signedReadGenerated: true, temporaryObjectDeleted: true });
     }
     if (op === "manifest" || op === "page") {
       const { data: allowed, error: limitError } = await db.rpc(
