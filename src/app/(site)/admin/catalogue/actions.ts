@@ -11,6 +11,21 @@ import {
 } from "@/lib/notes/validation";
 import type { ActionState } from "@/components/staff/action-form";
 
+const normalized = (value: string) => value.trim().replace(/\\s+/g, " ").toLocaleLowerCase("en-US");
+const duplicateError = (error: { code?: string } | null, message: string) =>
+  error?.code === "23505" ? message : "Unable to save catalogue entry. Please retry.";
+
+/** Lecturer identity is per offering, not globally unique across departments. */
+function duplicateLecturerMessage(names: string[]): string | null {
+  const seen = new Set<string>();
+  for (const name of names) {
+    const key = normalized(name);
+    if (seen.has(key)) return `Lecturer "${name}" is already listed for this offering. Enter each lecturer only once.`;
+    seen.add(key);
+  }
+  return null;
+}
+
 export async function saveDepartment(
   _state: ActionState,
   form: FormData,
@@ -23,6 +38,12 @@ export async function saveDepartment(
       error: "Enter a name and a lowercase slug, such as computer-science.",
     };
   const db = await createClient();
+  const { data: existingDepartments, error: checkError } = await db.from("departments")
+    .select("id,name,slug");
+  if (checkError) return { error: "Could not verify existing departments. No changes saved." };
+  const conflict = (existingDepartments ?? []).find(d => d.id !== id &&
+    (normalized(d.name) === normalized(input.name) || normalized(d.slug) === normalized(input.slug)));
+  if (conflict) return { error: `Department already exists: "${conflict.name}". Use Edit instead of adding another entry.` };
   const result = id
     ? await db
         .from("departments")
@@ -32,10 +53,7 @@ export async function saveDepartment(
         .maybeSingle()
     : await db.from("departments").insert(input).select("id").single();
   if (result.error || !result.data)
-    return {
-      error:
-        "Unable to save. Check for a duplicate name or slug and try again.",
-    };
+    return { error: duplicateError(result.error, "This department name or slug already exists. Use Edit instead.") };
   revalidatePath("/admin/catalogue");
   revalidatePath("/staff/notes/new");
   return { success: "Department saved." };
@@ -52,7 +70,22 @@ export async function saveSubject(
       error:
         "Check subject, code, lecturer names, department and semester from 1 to 8.",
     };
+  const rawNames = field(form, "lecturer_names").split(";").map(n => n.trim()).filter(Boolean);
+  const duplicateLecturer = duplicateLecturerMessage(rawNames);
+  if (duplicateLecturer) return { error: duplicateLecturer };
   const db = await createClient();
+  const { data: offerings, error: checkError } = await db.from("subjects")
+    .select("id,department_id,semester,code,name");
+  if (checkError) return { error: "Could not verify existing course offerings. No changes saved." };
+  const sameOffering = (offerings ?? []).find(s => s.id !== id &&
+    s.department_id === input.department_id && s.semester === input.semester &&
+    normalized(s.code) === normalized(input.code));
+  if (sameOffering) return { error: `Course ${sameOffering.code} is already available for this department in Semester ${sameOffering.semester}. Edit the existing offering instead.` };
+  const { data: canonicalCourses, error: courseError } = await db.from("courses").select("id,code,name");
+  if (courseError) return { error: "Could not verify existing shared courses. No changes saved." };
+  const sharedMatch = (canonicalCourses ?? []).find(c =>
+    normalized(c.code) === normalized(input.code) && normalized(c.name) === normalized(input.name));
+  if (!id && sharedMatch) return { error: `"${sharedMatch.code} — ${sharedMatch.name}" already exists as a shared course. Use "Link existing shared course" below instead.` };
   const result = id
     ? await db
         .from("subjects")
@@ -62,10 +95,7 @@ export async function saveSubject(
         .maybeSingle()
     : await db.from("subjects").insert(input).select("id").single();
   if (result.error || !result.data)
-    return {
-      error:
-        "Unable to save. Check the department and duplicate subject codes.",
-    };
+    return { error: duplicateError(result.error, "This course code is already assigned in the selected department and semester.") };
   revalidatePath("/admin/catalogue");
   revalidatePath("/staff");
   revalidatePath("/");
@@ -92,10 +122,18 @@ export async function linkSharedCourse(
   if (!UUID.test(courseId) || !UUID.test(departmentId) ||
       !/^[1-8]$/.test(semester) || !lecturerNames)
     return { error: "Select a course, department, semester and valid lecturer names." };
+  const lecturerNamesRaw = field(form, "lecturer_names").split(";").map(n => n.trim()).filter(Boolean);
+  const duplicateLecturer = duplicateLecturerMessage(lecturerNamesRaw);
+  if (duplicateLecturer) return { error: duplicateLecturer };
   const db = await createClient();
   const { data: course, error: lookupError } = await db.from("courses")
     .select("id,code,name").eq("id", courseId).single();
   if (lookupError || !course) return { error: "Shared course not found." };
+  const { data: existing, error: checkError } = await db.from("subjects")
+    .select("id,code").eq("department_id", departmentId).eq("semester", Number(semester));
+  if (checkError) return { error: "Could not verify department courses. Nothing was saved." };
+  if ((existing ?? []).some(s => normalized(s.code) === normalized(course.code)))
+    return { error: `${course.code} is already assigned to this department in Semester ${semester}. Edit that entry instead.` };
   const { error } = await db.from("subjects").insert({
     course_id: course.id,
     code: course.code,
@@ -104,7 +142,7 @@ export async function linkSharedCourse(
     semester: Number(semester),
     lecturer_names: lecturerNames,
   });
-  if (error) return { error: "Could not link course. Check whether this department and semester already offer the course." };
+  if (error) return { error: duplicateError(error, "This course already exists in the selected department and semester.") };
   for (const path of ["/admin/catalogue", "/staff", "/browse", "/"])
     revalidatePath(path);
   return { success: "Course linked to department. Lecturer assignments are independent." };
@@ -124,9 +162,13 @@ export async function updateSharedCourse(
       !name || name.length > 160)
     return { error: "Enter a valid shared course code and name." };
   const db = await createClient();
+  const { data: courses, error: checkError } = await db.from("courses").select("id,code,name");
+  if (checkError) return { error: "Could not verify existing courses. Nothing was saved." };
+  if ((courses ?? []).some(c => c.id !== id && normalized(c.code) === normalized(code) && normalized(c.name) === normalized(name)))
+    return { error: `This shared course already exists: ${code} — ${name}. Use the existing entry instead.` };
   const { data, error } = await db.from("courses")
     .update({ code, name }).eq("id", id).select("id").maybeSingle();
-  if (error || !data) return { error: "Unable to update shared course. Check for duplicate codes or conflicting department offerings." };
+  if (error || !data) return { error: duplicateError(error, "This shared course already exists, or its code conflicts with a linked department offering.") };
   for (const path of ["/admin/catalogue", "/staff", "/browse", "/"])
     revalidatePath(path);
   return { success: "Shared course updated across linked departments; lecturers and notes are preserved." };
