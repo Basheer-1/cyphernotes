@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { UpdateCoverUpload } from "./update-cover-upload";
-import { updateCoverUrl } from "@/lib/updates/media";
 import { deleteArchivedUpdate, deleteAllArchivedUpdates } from "../archive-actions";
 import Link from "next/link";
 import { requireUpdatesActor } from "@/lib/updates/auth";
@@ -72,7 +71,6 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
     .range((page-1)*12,page*12-1);
   if(error)throw new Error("Unable to load the newsroom. Check access and retry.");
   const updates=(data??[]) as UniversityUpdate[];
-  const covers=await Promise.all(updates.map(u=>updateCoverUrl(db,u.id,Boolean(u.cover_path))));
   return <main className="mx-auto max-w-6xl space-y-7 px-4 py-10 sm:px-6 sm:py-16">
     <section className="glass-panel p-6 sm:p-10">
       <Link href="/updates" className="text-sm font-semibold text-accent">← Public updates</Link>
@@ -105,7 +103,7 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
         {updates.map((u,i)=><details key={u.id} className="rounded-xl border border-line bg-surface-solid p-4">
           <summary className="cursor-pointer break-words font-semibold">{u.title} <span className="ml-2 text-xs font-normal uppercase text-muted">{u.status} · {streamLabels[u.stream]} · {categoryLabels[u.category]}</span></summary>
           <div className="mt-5 space-y-4">
-            {covers[i] && <a href={covers[i]!} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-accent underline">View current cover image</a>}
+            {u.cover_path && <a href={`/api/updates/image/${u.id}`} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-accent underline">View current cover image</a>}
             {u.status==="published" && <Link href={`/updates/${u.slug}`} className="text-sm text-accent">Open public article →</Link>}
             {(actor.admin || u.status==="draft") &&
               <div className="rounded-xl border border-line p-4">
