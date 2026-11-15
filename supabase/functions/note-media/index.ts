@@ -30,7 +30,7 @@ const reply = (body: unknown, status = 200) =>
   });
 /** Diagnostic capabilities are short lived and valid only for random test
  * objects. HMAC prevents callers from targeting arbitrary R2 note keys. */
-const browserProbeText = "%PDF-1.4\\n%SMIUNotes-browser-R2-probe\\n%%EOF\\n";
+const browserProbeText = "%PDF-1.4\n%SMIUNotes-browser-R2-probe\n%%EOF\n";
 const browserProbeBytes = new TextEncoder().encode(browserProbeText);
 async function probeSignature(id: string, expiry: number) {
   const secret = Deno.env.get("R2_SECRET_ACCESS_KEY");
