@@ -6,7 +6,7 @@ import {
   field,
   UUID,
   readDepartment,
-  readSubject,
+  readSubject,\n  readLecturerNames,
 } from "@/lib/notes/validation";
 import type { ActionState } from "@/components/staff/action-form";
 
@@ -73,7 +73,42 @@ export async function saveSubject(
   revalidatePath("/staff/notes/[id]/preview", "page");
   return { success: "Subject saved." };
 }
-export async function deleteCatalogueItem(
+
+/**
+ * Link an existing canonical course to another department/semester.
+ * The database trigger copies canonical code/name; lecturers remain local to
+ * the department offering, and existing notes are never moved or merged.
+ */
+export async function linkSharedCourse(
+  _state: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  const courseId = field(form, "course_id");
+  const departmentId = field(form, "department_id");
+  const semester = field(form, "semester");
+  const lecturerNames = readLecturerNames(form);
+  if (!UUID.test(courseId) || !UUID.test(departmentId) ||
+      !/^[1-8]$/.test(semester) || !lecturerNames)
+    return { error: "Select a course, department, semester and valid lecturer names." };
+  const db = await createClient();
+  const { data: course, error: lookupError } = await db.from("courses")
+    .select("id,code,name").eq("id", courseId).single();
+  if (lookupError || !course) return { error: "Shared course not found." };
+  const { error } = await db.from("subjects").insert({
+    course_id: course.id,
+    code: course.code,
+    name: course.name,
+    department_id: departmentId,
+    semester: Number(semester),
+    lecturer_names: lecturerNames,
+  });
+  if (error) return { error: "Could not link course. Check whether this department and semester already offer the course." };
+  for (const path of ["/admin/catalogue", "/staff", "/browse", "/"])
+    revalidatePath(path);
+  return { success: "Course linked to department. Lecturer assignments are independent." };
+}
+\nexport async function deleteCatalogueItem(
   _state: ActionState,
   form: FormData,
 ): Promise<ActionState> {
