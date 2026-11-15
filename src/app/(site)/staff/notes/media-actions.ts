@@ -2,18 +2,21 @@
 import { revalidatePath } from "next/cache";
 import { getOwnedNote } from "@/lib/notes/data";
 import { UUID } from "@/lib/notes/validation";
-import { MAX_PAGES, ORIGINAL_BUCKET, PAGE_BUCKET } from "@/lib/media/limits";
+import { invokeNoteMedia } from "@/lib/media/staff-storage";
+import { MAX_PAGES } from "@/lib/media/limits";
 import type { ActionState } from "@/components/staff/action-form";
 export async function originalForConversion(id: string) {
   const { db, note } = await getOwnedNote(id);
   if (note.status !== "draft")
     return { ok: false, error: "Unpublish the note first." } as const;
-  const { data, error } = await db.storage
-    .from(ORIGINAL_BUCKET)
-    .createSignedUrl(`${id}/document.pdf`, 60);
-  return error || !data
-    ? ({ ok: false, error: "Original PDF unavailable." } as const)
-    : ({ ok: true, url: data.signedUrl } as const);
+  try {
+    const result = await invokeNoteMedia(db, { op: "original", id });
+    return typeof result?.url === "string" && result.url.startsWith("https://")
+      ? ({ ok: true, url: result.url } as const)
+      : ({ ok: false, error: "Original PDF unavailable." } as const);
+  } catch {
+    return { ok: false, error: "Original PDF unavailable." } as const;
+  }
 }
 export async function beginRender(id: string, count: number, sha: string) {
   const { db, note } = await getOwnedNote(id);
@@ -42,30 +45,23 @@ export async function pageUploadTicket(
   id: string,
   renderId: string,
   page: number,
+  bytes: number,
 ) {
   const { db, note } = await getOwnedNote(id);
-  if (
-    note.status !== "draft" ||
-    !UUID.test(renderId) ||
-    !Number.isInteger(page) ||
-    page < 1 ||
-    page > MAX_PAGES
-  )
-    return { ok: false, error: "Invalid upload." } as const;
-  const { data: render } = await db
-    .from("note_renders")
-    .select("id,page_count,state")
-    .eq("id", renderId)
-    .eq("note_id", id)
-    .maybeSingle();
-  if (!render || render.state !== "uploading" || page > render.page_count)
-    return { ok: false, error: "Conversion is no longer editable." } as const;
-  const { data, error } = await db.storage
-    .from(PAGE_BUCKET)
-    .createSignedUploadUrl(`${id}/${renderId}/${page}.webp`, { upsert: false });
-  return error || !data
-    ? ({ ok: false, error: "Unable to prepare page upload." } as const)
-    : ({ ok: true, path: data.path, token: data.token } as const);
+  if (note.status !== "draft" || !UUID.test(renderId) ||
+      !Number.isInteger(page) || page < 1 || page > MAX_PAGES ||
+      !Number.isInteger(bytes) || bytes < 1 || bytes > 1048576)
+    return { ok: false, error: "Invalid page upload." } as const;
+  try {
+    const ticket = await invokeNoteMedia(db, {
+      op: "upload-page", id, renderId, page, bytes,
+    });
+    if (ticket?.provider !== "supabase" && ticket?.provider !== "r2")
+      throw Error("Unsupported provider");
+    return { ok: true, ticket } as const;
+  } catch {
+    return { ok: false, error: "Unable to prepare private page upload." } as const;
+  }
 }
 export async function mediaOperation(
   id: string,
