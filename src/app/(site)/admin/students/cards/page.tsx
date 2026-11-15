@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/staff/action-form";
-import { deleteReviewedCardImage } from "./actions";
+import { deleteReviewedCardImage, deleteAllReviewedCardImages } from "./actions";
 
 export const metadata = {
   title: "Student Card review history",
@@ -42,6 +42,25 @@ async function Archive({ searchParams }: { searchParams: Promise<{page?: string}
         cleanup update are deleted from Storage. Previously retained cards may
         be removed individually below; deletion is permanent.
       </p>
+      {records.some((record) => record.image_available) && (
+        <div className="rounded-xl border border-line bg-surface p-5">
+          <h2 className="text-lg font-semibold">Clear reviewed card images</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Delete all approved/rejected Student Card images still held in private Storage.
+            Pending Student Card uploads, account verification, Student IDs and review
+            history will not be changed. The deletion is permanent.
+          </p>
+          <div className="mt-4">
+            <ActionForm
+              action={deleteAllReviewedCardImages}
+              label="Delete all reviewed images"
+              confirm="Permanently delete ALL already-approved/rejected Student Card images? Pending reviews are excluded and account status/history remain unchanged."
+            >
+              <input type="hidden" name="confirm" value="reviewed-only" />
+            </ActionForm>
+          </div>
+        </div>
+      )}
       {!records.length && (
         <p className="rounded-xl border border-line p-5 text-muted">No Student Card reviews found.</p>
       )}
