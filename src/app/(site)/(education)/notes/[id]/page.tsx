@@ -6,11 +6,19 @@ import { SecureViewer } from "@/components/viewer/secure-viewer";
 import { LibraryControls } from "@/components/viewer/library-controls";
 import { AuthPrompt } from "@/components/auth/auth-prompt";
 import { getReader } from "@/lib/students/access";
-export const metadata = {
-  title: "Read notes",
-  robots: { index: true, follow: true },
-  referrer: "no-referrer" as const,
-};
+import { getPublicNoteMetadata } from "@/lib/public-seo-data";
+import { publicPageMetadata } from "@/lib/seo";
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const note = await getPublicNoteMetadata(id);
+  if (!note) notFound();
+  const description = note.description?.trim() || `Read ${note.title} online. Free student-contributed study notes for SMIU students.`;
+  return {
+    ...publicPageMetadata(`/notes/${id}`, note.title, description),
+    robots: { index: true, follow: true },
+    referrer: "no-referrer" as const,
+  };
+}
 async function Reader({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const manifest = await publicMedia({ op: "manifest", id });
@@ -34,3 +42,4 @@ export default function NotePage(props: { params: Promise<{ id: string }> }) {
     </main>
   );
 }
+

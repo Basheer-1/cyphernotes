@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { publicPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   getPublicCatalogue,
@@ -25,11 +26,8 @@ export async function generateMetadata({
 }) {
   const params = await searchParams;
   return {
-    title: "Browse notes",
-    description:
-      "Search published SMIU notes by department, semester, subject and lecturer.",
+    ...publicPageMetadata("/browse", "Browse notes", "Search published SMIU notes by department, semester, subject and lecturer."),
     robots: { index: !Object.values(params).some(Boolean), follow: true },
-    alternates: { canonical: "/browse" },
   };
 }
 async function Results({
@@ -169,3 +167,4 @@ export default function BrowsePage(props: {
     </main>
   );
 }
+

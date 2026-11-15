@@ -7,10 +7,8 @@ import { getStudentProfile } from "@/lib/students/profile";
 import { SupportForm, type SupportMethod } from "./support-form";
 import { SearchSuggestions } from "@/components/ui/search-suggestions";
 
-export const metadata = {
-  title: "Support SMIU Notes — Keep Student Notes Free",
-  description: "Voluntarily help keep SMIU Notes online and free for SMIU students. No paywall, no obligation.",
-};
+import { publicPageMetadata } from "@/lib/seo";
+export const metadata = publicPageMetadata("/support", "Support SMIU Notes — Keep Student Notes Free", "Voluntarily help keep SMIU Notes online and free for SMIU students. No paywall, no obligation.");
 type Supporter = { name:string; department:string|null; amount:number|null; reviewed_at:string };
 type TopSupporter = { name:string; department:string|null; total_amount:number; contributions:number };
 type StudentSupporter = { name:string; department:string|null; last_supported:string };
@@ -194,3 +192,4 @@ async function Content({searchParams}:{searchParams:Promise<DirectoryParams>}) {
 export default function SupportPage({searchParams}:{searchParams:Promise<DirectoryParams>}) {
   return <Suspense fallback={<p role="status" className="p-10 text-center text-muted">Loading secure support options…</p>}><Content searchParams={searchParams}/></Suspense>;
 }
+

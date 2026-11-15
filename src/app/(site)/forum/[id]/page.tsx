@@ -16,7 +16,12 @@ import {
   type ForumStatus,
 } from "@/lib/forum/types";
 import { postReply } from "../actions";
-export const metadata = { title: "Community discussion" };
+import { publicPageMetadata } from "@/lib/seo";
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!UUID.test(id)) notFound();
+  return publicPageMetadata(`/forum/${id}`, "Community discussion", "Read this SMIU student community discussion. Sign in with a verified student account to reply.");
+}
 async function Content({
   params,
   searchParams,
@@ -207,3 +212,4 @@ export default function Discussion(props: {
     </main>
   );
 }
+

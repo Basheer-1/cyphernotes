@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
+import { getSitemapNotes } from "@/lib/public-seo-data";
 
 const baseUrl = "https://smiunotes.com";
 
-// Include stable public pages. Dynamic notes and catalogue entries are intentionally
-// excluded until their published URLs can be enumerated safely.
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = [
     "/",
     "/browse",
@@ -20,9 +19,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/disclaimer",
     "/privacy",
   ];
-  return paths.map((path) => ({
+  const pages: MetadataRoute.Sitemap = paths.map((path) => ({
     url: new URL(path, baseUrl).toString(),
     changeFrequency: path === "/" ? "weekly" : "monthly",
     priority: path === "/" ? 1 : 0.6,
   }));
+  const notes = await getSitemapNotes();
+  return [...pages, ...notes.map(note => ({
+    url: `${baseUrl}/notes/${note.id}`,
+    lastModified: note.updated_at,
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }))];
 }
+

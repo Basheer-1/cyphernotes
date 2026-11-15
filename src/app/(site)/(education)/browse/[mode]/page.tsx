@@ -6,7 +6,12 @@ import {
   BrowseLoading,
   BrowseUnavailable,
 } from "@/components/browse/note-cards";
-export const metadata = { title: "Explore courses" };
+import { publicPageMetadata } from "@/lib/seo";
+export async function generateMetadata({ params }: { params: Promise<{ mode: string }> }) {
+  const { mode } = await params;
+  if (!["semester", "department", "subject", "lecturer"].includes(mode)) notFound();
+  return publicPageMetadata(`/browse/${mode}`, `Browse by ${mode}`, `Find published SMIU course notes organized by ${mode}. Free online study resources contributed by students.`);
+}
 async function Directory({ params }: { params: Promise<{ mode: string }> }) {
   const { mode } = await params;
   if (!["semester", "department", "subject", "lecturer"].includes(mode))
@@ -110,3 +115,4 @@ export default function DirectoryPage(props: {
     </main>
   );
 }
+

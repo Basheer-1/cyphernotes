@@ -13,6 +13,11 @@ export type Manifest = {
   contributor_name?: string;
   pages: { page_number: number; width: number; height: number }[];
 };
+export class MediaRequestError extends Error {
+  constructor(public status: 429 | 503) {
+    super(status === 429 ? "Reader request limit reached. Please retry shortly." : "Reader temporarily unavailable. Please retry shortly.");
+  }
+}
 export async function publicMedia(body: {
   op: "manifest" | "page";
   id: string;
@@ -34,10 +39,13 @@ export async function publicMedia(body: {
       cache: "no-store",
       signal: AbortSignal.timeout(20000),
     });
-    if (response.status === 429 && body.op === "page") return { limited: true };
-    return response.ok ? await response.json() : null;
-  } catch {
-    return null;
+    if (response.status === 404) return null;
+    if (response.status === 429) throw new MediaRequestError(429);
+    if (!response.ok) throw new MediaRequestError(503);
+    return await response.json();
+  } catch (error) {
+    if (error instanceof MediaRequestError) throw error;
+    throw new MediaRequestError(503);
   }
 }
 export async function staffManifest(id: string): Promise<Manifest | null> {
@@ -87,13 +95,17 @@ export async function pageResponse(
       body: { op: "page", id, page: Number(pageValue) },
     });
     result = error ? null : data;
-  } else
-    result = await publicMedia({ op: "page", id, page: Number(pageValue) });
-  if (result?.limited)
-    return NextResponse.json(
-      { error: "Reader request limit reached. Retry in a minute." },
-      { status: 429, headers: { ...headers, "Retry-After": "60" } },
-    );
+  } else {
+    try {
+      result = await publicMedia({ op: "page", id, page: Number(pageValue) });
+    } catch (error) {
+      if (!(error instanceof MediaRequestError)) throw error;
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status, headers: { ...headers, "Retry-After": "60" } },
+      );
+    }
+  }
   return result?.url
     ? NextResponse.json(result, { headers })
     : NextResponse.json(
@@ -101,3 +113,4 @@ export async function pageResponse(
         { status: 404, headers },
       );
 }
+

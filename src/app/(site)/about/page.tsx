@@ -1,10 +1,7 @@
 import Link from "next/link";
 import { ContentPage } from "@/components/content/content-page";
-export const metadata = {
-  title: "About",
-  description:
-    "An independent student project sharing self-written educational notes for SMIU students.",
-};
+import { publicPageMetadata } from "@/lib/seo";
+export const metadata = publicPageMetadata("/about", "About", "An independent student project sharing self-written educational notes for SMIU students.");
 export default function AboutPage() {
   return (
     <ContentPage
@@ -26,8 +23,10 @@ export default function AboutPage() {
         <p className="mt-3 text-muted">
           Approved contributors upload their own notes. Drafts stay private
           while page images are prepared, and administrators review notes before
-          publishing. Approved students verify their registered email before
-          reading notes. Staff access is managed separately.
+          publishing. Anyone can browse and read published notes. Sign in with
+          Student ID and Email OTP to save notes, track progress or apply to
+          contribute. Community participation and contributor access require
+          Student Card verification.
         </p>
       </section>
       <section>
@@ -51,3 +50,4 @@ export default function AboutPage() {
     </ContentPage>
   );
 }
+
