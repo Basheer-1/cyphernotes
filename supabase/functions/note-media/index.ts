@@ -1,5 +1,6 @@
 import { readBody } from "../_shared/body.ts";
 import { createClient } from "@supabase/supabase-js";
+import { mediaStores } from "./storage.ts";
 import {
   TTL,
   UUID,
@@ -35,9 +36,9 @@ Deno.serve(async (req: Request) => {
   try {
     const text = await readBody(req, 2048);
     if (text.length > 2048) return reply({ error: "Request too large" }, 413);
-    const { op, id, page, renderId } = JSON.parse(text);
+    const { op, id, page, renderId, bytes } = JSON.parse(text);
     if (
-      !UUID.test(id ?? "") ||
+      (op !== "storage-status" && !UUID.test(id ?? "")) ||
       ![
         "manifest",
         "page",
@@ -45,6 +46,8 @@ Deno.serve(async (req: Request) => {
         "publish",
         "unpublish",
         "reset",
+        "storage-status", "copy-to-r2", "original-info", "original",
+        "upload-original", "verify-original", "remove-original", "upload-page",
       ].includes(op)
     )
       return reply({ error: "Invalid request" }, 400);
@@ -77,6 +80,12 @@ Deno.serve(async (req: Request) => {
     }
     if (!actor && !["manifest", "page"].includes(op))
       return reply({ error: "Verification required" }, 401);
+    const stores = mediaStores(db, name => Deno.env.get(name));
+    const store = stores.active;
+    if (op === "storage-status") {
+      if (actor?.role !== "admin") return reply({ error: "Admin access required" }, 403);
+      return reply({ provider: store.provider, r2Configured: Boolean(stores.r2) });
+    }
     if (op === "manifest" || op === "page") {
       const { data: allowed, error: limitError } = await db.rpc(
         "consume_viewer_budget",
@@ -89,7 +98,7 @@ Deno.serve(async (req: Request) => {
     }
     const { data: note } = await db
       .from("notes")
-      .select("id,title,description,status,contributor_id,active_render_id")
+      .select("id,title,description,status,contributor_id,active_render_id,updated_at")
       .eq("id", id)
       .maybeSingle();
     if (!note || !canRead(note, actor) ||
@@ -126,12 +135,7 @@ Deno.serve(async (req: Request) => {
       if (!Number.isInteger(page) || page < 1 || page > render.page_count)
         return reply({ error: "Page not found" }, 404);
       const path = `${id}/${render.id}/${page}.webp`;
-      const { data, error } = await db.storage
-        .from("note-pages")
-        .createSignedUrl(path, TTL);
-      return error || !data
-        ? reply({ error: "Page not available" }, 404)
-        : reply({ url: data.signedUrl, expiresIn: TTL });
+      return reply({ url: await store.signedRead("note-pages", path, TTL), expiresIn: TTL });
     }
     // Every mutation verifies the real user and current database role inside this function.
     if (
@@ -140,6 +144,66 @@ Deno.serve(async (req: Request) => {
       (actor.role !== "admin" && actor.id !== note.contributor_id)
     )
       return reply({ error: "Staff access required" }, 403);
+    if (op === "copy-to-r2") {
+      if (actor.role !== "admin") return reply({ error: "Admin access required" }, 403);
+      if (!stores.r2 || store.provider !== "supabase") return reply({ error: "Configure R2 first; copy while Supabase remains primary" }, 409);
+      if (render && render.state !== "ready") return reply({ error: "Finish or reset active conversion before copying" }, 409);
+      const { data: pages, error } = await db.from("note_pages").select("object_path").eq("note_id", id);
+      if (error) return reply({ error: "Unable to enumerate note pages" }, 503);
+      let copied = 0;
+      const objects = [
+        { bucket: "notes" as const, path: `${id}/document.pdf`, max: 20971520 },
+        ...(pages ?? []).map(p => ({ bucket: "note-pages" as const, path: p.object_path, max: MAX_PAGE_BYTES })),
+      ];
+      for (const object of objects) {
+        const info = await stores.source.info(object.bucket, object.path);
+        if (!info) {
+          if (object.bucket === "notes" && !render) continue;
+          return reply({ error: "A source object is missing; copy stopped" }, 409);
+        }
+        const sourceBytes = await stores.source.read(object.bucket, object.path, object.max);
+        await stores.r2.putIfAbsent(object.bucket, object.path, sourceBytes);
+        const targetBytes = await stores.r2.read(object.bucket, object.path, object.max);
+        const hashes = await Promise.all([sourceBytes, targetBytes].map(b => crypto.subtle.digest("SHA-256", b as BufferSource)));
+        if (new Uint8Array(hashes[0]).some((b, i) => b !== new Uint8Array(hashes[1])[i])) return reply({ error: "R2 checksum mismatch; no source objects were deleted" }, 409);
+        copied++;
+      }
+      const fresh = await db.from("notes").select("updated_at,active_render_id").eq("id", id).single();
+      if (fresh.error || fresh.data.updated_at !== note.updated_at || fresh.data.active_render_id !== note.active_render_id) return reply({ error: "Note changed during copying; recheck before switching" }, 409);
+      return reply({ ok: true, verifiedObjects: copied, sourcePreserved: true });
+    }
+    const originalPath = `${id}/document.pdf`;
+    if (op === "original-info") return reply({ exists: Boolean(await store.info("notes", originalPath)), provider: store.provider });
+    if (["original", "upload-original", "verify-original", "remove-original", "upload-page"].includes(op)) {
+      if (note.status !== "draft") return reply({ error: "Draft required" }, 409);
+      if (op === "original") return reply({ url: await store.signedRead("notes", originalPath, TTL) });
+      if (op === "upload-page") {
+        if (!render || render.id !== renderId || render.state !== "uploading" || !Number.isInteger(page) || page < 1 || page > render.page_count || !Number.isInteger(bytes) || bytes < 1 || bytes > MAX_PAGE_BYTES) return reply({ error: "Editable page and valid size required" }, 409);
+        const path = `${id}/${render.id}/${page}.webp`;
+        if (await store.info("note-pages", path)) return reply({ error: "Page already uploaded; reset before retrying" }, 409);
+        return reply(await store.ticket("note-pages", path, bytes));
+      }
+      // Match original_is_mutable: a render must be reset before replacing a PDF.
+      if (render) return reply({ error: "Reset conversion before changing the PDF" }, 409);
+      if (op === "upload-original") {
+        if (!Number.isInteger(bytes) || bytes < 20 || bytes > 20971520) return reply({ error: "Valid PDF size required" }, 400);
+        const file = await db.from("note_files").select("object_path").eq("note_id", id).maybeSingle();
+        if (file.error || file.data?.object_path !== originalPath || await store.info("notes", originalPath)) return reply({ error: "Upload unavailable; remove an existing PDF first" }, 409);
+        return reply(await store.ticket("notes", originalPath, bytes));
+      }
+      if (op === "remove-original") {
+        await store.remove("notes", [originalPath]);
+        return reply({ ok: true });
+      }
+      const original = await store.read("notes", originalPath, 20971520);
+      const header = new TextDecoder("ascii").decode(original.slice(0, 8));
+      const trailer = new TextDecoder("ascii").decode(original.slice(-1024));
+      if (original.length < 20 || !/^%PDF-(1\.[0-7]|2\.0)/.test(header) || !trailer.includes("%%EOF")) {
+        await store.remove("notes", [originalPath]);
+        return reply({ error: "Invalid PDF removed. Choose a valid PDF." }, 400);
+      }
+      return reply({ ok: true });
+    }
     if (op === "unpublish") {
       if (actor.role !== "admin")
         return reply({ error: "Admin access required" }, 403);
@@ -170,11 +234,7 @@ Deno.serve(async (req: Request) => {
           .eq("render_id", render.id);
         if (error) return reply({ error: "Unable to reset" }, 409);
         if (pages?.length) {
-          const { error: remove } = await db.storage
-            .from("note-pages")
-            .remove(pages.map((p) => p.object_path));
-          if (remove)
-            return reply({ error: "Unable to remove staged pages" }, 409);
+          await store.remove("note-pages", pages.map((p) => p.object_path));
         }
         const { error: remove } = await db
           .from("note_renders")
@@ -202,8 +262,7 @@ Deno.serve(async (req: Request) => {
       if (!pages || pages.length !== render.page_count)
         return reply({ error: "Incomplete page set" }, 409);
       for (const p of pages) {
-        const check = await db.storage.from("note-pages").info(p.object_path);
-        if (check.error) return reply({ error: "A page is missing" }, 409);
+        if (!await store.info("note-pages", p.object_path)) return reply({ error: "A page is missing" }, 409);
       }
       const { data: currentRole } = await db
         .from("staff_members")
@@ -247,14 +306,10 @@ Deno.serve(async (req: Request) => {
     )
       return reply({ error: "Incomplete page set" }, 409);
     // Bind the conversion to the stored original. No PDF ever leaves this privileged path.
-    const { data: original, error: pdfError } = await db.storage
-      .from("notes")
-      .download(`${id}/document.pdf`);
-    if (pdfError || !original || original.size > 20971520)
-      return reply({ error: "Original unavailable" }, 409);
+    const original = await store.read("notes", `${id}/document.pdf`, 20971520);
     const sha = Array.from(
       new Uint8Array(
-        await crypto.subtle.digest("SHA-256", await original.arrayBuffer()),
+        await crypto.subtle.digest("SHA-256", original as BufferSource),
       ),
       (b) => b.toString(16).padStart(2, "0"),
     ).join("");
@@ -263,29 +318,18 @@ Deno.serve(async (req: Request) => {
     let total = 0;
     const verified = [];
     for (const p of pages) {
-      const info = await db.storage.from("note-pages").info(p.object_path);
+      const info = await store.info("note-pages", p.object_path);
       if (
-        info.error ||
-        !info.data.size ||
-        info.data.size > MAX_PAGE_BYTES ||
-        info.data.contentType !== "image/webp"
+        !info || !info.size ||
+        info.size > MAX_PAGE_BYTES ||
+        info.contentType !== "image/webp"
       )
         return reply({ error: "Missing or invalid page image" }, 409);
-      total += info.data.size;
+      total += info.size;
       if (total > MAX_TOTAL_BYTES)
         return reply({ error: "Converted pages exceed the 24 MiB limit" }, 409);
-      const target = `${url}/storage/v1/object/authenticated/note-pages/${p.object_path.split("/").map(encodeURIComponent).join("/")}`;
-      const response = await fetch(target, {
-        headers: {
-          Authorization: `Bearer ${key}`,
-          apikey: key,
-          Range: "bytes=0-63",
-        },
-      });
-      if (!response.ok)
-        return reply({ error: "Page verification failed" }, 409);
       const dimensions = webpDimensions(
-        new Uint8Array(await response.arrayBuffer()),
+        await store.read("note-pages", p.object_path, MAX_PAGE_BYTES, "bytes=0-63"),
       );
       if (!dimensions) return reply({ error: "Invalid WebP dimensions" }, 409);
       verified.push({
@@ -294,7 +338,7 @@ Deno.serve(async (req: Request) => {
         page_number: p.page_number,
         object_path: p.object_path,
         ...dimensions,
-        size_bytes: info.data.size,
+        size_bytes: info.size,
       });
     }
     const written = await db
@@ -323,3 +367,4 @@ Deno.serve(async (req: Request) => {
         .eq("state", "verifying");
   }
 });
+

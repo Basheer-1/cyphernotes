@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getOwnedNote } from "@/lib/notes/data";
+import { invokeNoteMedia } from "@/lib/media/staff-storage";
 import { getCatalogue } from "@/lib/catalogue/data";
 import { ActionForm } from "@/components/staff/action-form";
 import { NoteFields, AttributionFields } from "@/components/staff/fields";
@@ -19,9 +20,7 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
   const { db, note, staff } = await getOwnedNote(id);
   const catalogue = await getCatalogue();
   // A missing object is expected for a newly created draft. Never treat metadata alone as an upload.
-  const { data: object } = await db.storage
-    .from("notes")
-    .info(`${id}/document.pdf`);
+  const object = (await invokeNoteMedia(db, { op: "original-info", id })).exists;
   const { data: render } = await db
     .from("note_renders")
     .select("id,state,page_count")
@@ -188,3 +187,4 @@ export default function NoteEditorPage(props: {
     </main>
   );
 }
+
