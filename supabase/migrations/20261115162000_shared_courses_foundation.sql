@@ -2,29 +2,31 @@
 -- A course is a canonical academic identity. A subject is its department/semester offering.
 begin;
 
-create table public.courses (
+create table if not exists public.courses (
   id uuid primary key default gen_random_uuid(),
   code text not null check (length(trim(code)) between 1 and 32),
   name text not null check (length(trim(name)) between 1 and 160),
   created_at timestamptz not null default now()
 );
 -- Do not merge unrelated courses that coincidentally reuse a code.
-create unique index courses_identity_key
+create unique index if not exists courses_identity_key
   on public.courses (lower(btrim(code)), lower(btrim(name)));
 
 alter table public.courses enable row level security;
 revoke all on public.courses from anon, authenticated;
 grant select on public.courses to anon, authenticated;
 grant insert, update, delete on public.courses to authenticated;
+drop policy if exists courses_read on public.courses;
 create policy courses_read on public.courses
   for select to anon, authenticated using (true);
+drop policy if exists courses_admin on public.courses;
 create policy courses_admin on public.courses
   for all to authenticated
   using ((select private.is_admin()))
   with check ((select private.is_admin()));
 
 alter table public.subjects
-  add column course_id uuid references public.courses(id);
+  add column if not exists course_id uuid references public.courses(id);
 
 -- Pick one canonical record per normalized (code,name), without changing offerings.
 insert into public.courses (code,name)
@@ -42,7 +44,7 @@ where lower(btrim(c.code)) = lower(btrim(s.code))
 -- Maintain compatibility with older staff actions that insert subjects directly.
 -- Editing an individual offering's code/name detaches it from its old shared course
 -- instead of silently renaming the course used by other departments.
-create function private.bind_subject_course()
+create or replace function private.bind_subject_course()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -78,16 +80,17 @@ begin
 end;
 $$;
 revoke all on function private.bind_subject_course() from public;
+drop trigger if exists bind_subject_course_before_write on public.subjects;
 create trigger bind_subject_course_before_write
   before insert or update of course_id,code,name on public.subjects
   for each row execute function private.bind_subject_course();
 
 alter table public.subjects alter column course_id set not null;
-create index subjects_course_id_idx on public.subjects(course_id);
+create index if not exists subjects_course_id_idx on public.subjects(course_id);
 
 -- Canonical edits intentionally cascade across offerings while their own
 -- department, semester and lecturer arrays remain independent.
-create function private.propagate_course_identity()
+create or replace function private.propagate_course_identity()
 returns trigger language plpgsql set search_path = '' as $$
 begin
   update public.subjects s
@@ -97,6 +100,7 @@ begin
 end;
 $$;
 revoke all on function private.propagate_course_identity() from public;
+drop trigger if exists propagate_course_identity_after_update on public.courses;
 create trigger propagate_course_identity_after_update
   after update of code,name on public.courses
   for each row
