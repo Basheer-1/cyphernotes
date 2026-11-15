@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
         "publish",
         "unpublish",
         "reset",
-        "storage-status", "r2-probe", "r2-browser-ticket", "r2-browser-inspect", "r2-browser-finish", "copy-to-r2", "original-info", "original",
+        "storage-status", "r2-probe", "r2-browser-ticket", "r2-browser-inspect", "r2-browser-finish", "copy-to-r2", "verify-r2", "original-info", "original",
         "upload-original", "verify-original", "remove-original", "upload-page",
       ].includes(op)
     )
@@ -274,6 +274,52 @@ Deno.serve(async (req: Request) => {
       (actor.role !== "admin" && actor.id !== note.contributor_id)
     )
       return reply({ error: "Staff access required" }, 403);
+    if (op === "verify-r2") {
+      if (actor.role !== "admin") return reply({ error: "Admin access required" }, 403);
+      if (!stores.r2 || store.provider !== "supabase")
+        return reply({ error: "Keep Supabase primary until final audit completes" }, 409);
+      if (!render || render.state !== "ready")
+        return reply({ error: "Incomplete note render" }, 409);
+      const { data: pages, error: pageError } = await db
+        .from("note_pages").select("object_path").eq("note_id", id);
+      const { data: original, error: originalError } = await db
+        .from("note_files").select("object_path").eq("note_id", id).maybeSingle();
+      if (pageError || originalError || !pages ||
+          pages.length !== render.page_count ||
+          original?.object_path !== `${id}/document.pdf`)
+        return reply({ error: "Source inventory mismatch" }, 409);
+      const paths = [
+        { bucket: "notes" as const, path: `${id}/document.pdf`, max: 20971520 },
+        ...pages.map(page => ({ bucket: "note-pages" as const, path: page.object_path, max: MAX_PAGE_BYTES })),
+      ];
+      let verified = 0;
+      for (const item of paths) {
+        const [sourceInfo, r2Info] = await Promise.all([
+          stores.source.info(item.bucket, item.path),
+          stores.r2.info(item.bucket, item.path),
+        ]);
+        if (!sourceInfo || !r2Info || sourceInfo.size !== r2Info.size ||
+            sourceInfo.contentType !== r2Info.contentType)
+          return reply({ error: "R2 inventory or metadata mismatch", verified, expected: paths.length }, 409);
+        const [sourceBytes, r2Bytes] = await Promise.all([
+          stores.source.read(item.bucket, item.path, item.max),
+          stores.r2.read(item.bucket, item.path, item.max),
+        ]);
+        const [a,b] = await Promise.all([sourceBytes, r2Bytes].map(
+          bytes => crypto.subtle.digest("SHA-256", bytes as BufferSource),
+        ));
+        if (!new Uint8Array(a).every((byte,i) => byte === new Uint8Array(b)[i]))
+          return reply({ error: "R2 content checksum mismatch", verified, expected: paths.length }, 409);
+        verified++;
+      }
+      const { data: current, error: freshError } = await db.from("notes")
+        .select("updated_at,active_render_id").eq("id", id).single();
+      if (freshError || current.updated_at !== note.updated_at ||
+          current.active_render_id !== note.active_render_id)
+        return reply({ error: "Note changed during final audit" }, 409);
+      return reply({ ok: true, verifiedObjects: verified,
+        expectedObjects: paths.length, provider: "supabase" });
+    }
     if (op === "copy-to-r2") {
       if (actor.role !== "admin") return reply({ error: "Admin access required" }, 403);
       if (!stores.r2 || store.provider !== "supabase") return reply({ error: "Configure R2 first; copy while Supabase remains primary" }, 409);
