@@ -119,7 +119,7 @@ function NavbarContent({
         </Link>
 
         {/* Desktop navigation */}
-        <div className="hidden items-center gap-1 md:flex lg:gap-4">
+        <div className="hidden items-center gap-1 lg:flex lg:gap-3">
           <Link
             href="/"
             aria-current={pathname === "/" ? "page" : undefined}
