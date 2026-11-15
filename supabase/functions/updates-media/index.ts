@@ -86,7 +86,7 @@ async function verifyCover(path: string) {
   if(prefix.length>64 || !webpDimensions(prefix)) throw Error("Invalid WebP image dimensions");
 }
 async function identity(req: Request) {
-  const token=req.headers.get("authorization")?.replace(/^Bearer\\s+/i,"") ?? "";
+  const token=req.headers.get("authorization")?.replace(/^Bearer\s+/i,"") ?? "";
   if (!token) return null;
   const { data:{user},error }=await db.auth.getUser(token);
   if (error || !user) return null;
