@@ -6,7 +6,8 @@ import {
   field,
   UUID,
   readDepartment,
-  readSubject,\n  readLecturerNames,
+  readSubject,
+  readLecturerNames,
 } from "@/lib/notes/validation";
 import type { ActionState } from "@/components/staff/action-form";
 
@@ -108,7 +109,8 @@ export async function linkSharedCourse(
     revalidatePath(path);
   return { success: "Course linked to department. Lecturer assignments are independent." };
 }
-\n
+
+
 /** Rename a canonical course for every linked offering atomically. */
 export async function updateSharedCourse(
   _state: ActionState,
@@ -129,7 +131,8 @@ export async function updateSharedCourse(
     revalidatePath(path);
   return { success: "Shared course updated across linked departments; lecturers and notes are preserved." };
 }
-\nexport async function deleteCatalogueItem(
+
+export async function deleteCatalogueItem(
   _state: ActionState,
   form: FormData,
 ): Promise<ActionState> {
