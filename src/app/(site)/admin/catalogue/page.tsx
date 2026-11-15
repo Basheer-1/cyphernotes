@@ -8,7 +8,7 @@ import {
 } from "@/lib/catalogue/data";
 import { ActionForm } from "@/components/staff/action-form";
 import { inputClass } from "@/components/staff/fields";
-import { saveDepartment, saveSubject, deleteCatalogueItem } from "./actions";
+import { saveDepartment, saveSubject, linkSharedCourse, updateSharedCourse, deleteCatalogueItem } from "./actions";
 export const metadata = { title: "Manage catalogue" };
 function DepartmentFields({ department }: { department?: Department }) {
   return (
@@ -147,7 +147,7 @@ function DeleteItem({
 }
 async function Catalogue() {
   await requireAdmin();
-  const { departments, subjects } = await getCatalogue();
+  const { departments, subjects, courses } = await getCatalogue();
   return (
     <div className="space-y-6">
       <section className="glass-panel p-6 sm:p-10">
@@ -209,7 +209,7 @@ async function Catalogue() {
       </section>
       <section className="glass-panel p-6 sm:p-10">
         <h2 className="font-heading text-xl font-semibold">
-          Subjects ({subjects.length})
+          Department course offerings ({subjects.length})
         </h2>
         {!subjects.length && (
           <p className="mt-4 text-muted">No subjects yet.</p>
@@ -235,7 +235,7 @@ async function Catalogue() {
         </div>
         {subjects.length === 1000 && (
           <p className="mt-4 text-sm text-muted">
-            Showing the first 1,000 subjects.
+            Showing the first 1,000 offerings.
           </p>
         )}
       </section>

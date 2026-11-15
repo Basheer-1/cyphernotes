@@ -7,6 +7,7 @@ import {
   UUID,
   readDepartment,
   readSubject,
+  readLecturerNames,
 } from "@/lib/notes/validation";
 import type { ActionState } from "@/components/staff/action-form";
 
@@ -73,6 +74,64 @@ export async function saveSubject(
   revalidatePath("/staff/notes/[id]/preview", "page");
   return { success: "Subject saved." };
 }
+
+/**
+ * Link an existing canonical course to another department/semester.
+ * The database trigger copies canonical code/name; lecturers remain local to
+ * the department offering, and existing notes are never moved or merged.
+ */
+export async function linkSharedCourse(
+  _state: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  const courseId = field(form, "course_id");
+  const departmentId = field(form, "department_id");
+  const semester = field(form, "semester");
+  const lecturerNames = readLecturerNames(form);
+  if (!UUID.test(courseId) || !UUID.test(departmentId) ||
+      !/^[1-8]$/.test(semester) || !lecturerNames)
+    return { error: "Select a course, department, semester and valid lecturer names." };
+  const db = await createClient();
+  const { data: course, error: lookupError } = await db.from("courses")
+    .select("id,code,name").eq("id", courseId).single();
+  if (lookupError || !course) return { error: "Shared course not found." };
+  const { error } = await db.from("subjects").insert({
+    course_id: course.id,
+    code: course.code,
+    name: course.name,
+    department_id: departmentId,
+    semester: Number(semester),
+    lecturer_names: lecturerNames,
+  });
+  if (error) return { error: "Could not link course. Check whether this department and semester already offer the course." };
+  for (const path of ["/admin/catalogue", "/staff", "/browse", "/"])
+    revalidatePath(path);
+  return { success: "Course linked to department. Lecturer assignments are independent." };
+}
+
+
+/** Rename a canonical course for every linked offering atomically. */
+export async function updateSharedCourse(
+  _state: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  const id = field(form, "course_id");
+  const code = field(form, "code");
+  const name = field(form, "name");
+  if (!UUID.test(id) || !code || code.length > 32 ||
+      !name || name.length > 160)
+    return { error: "Enter a valid shared course code and name." };
+  const db = await createClient();
+  const { data, error } = await db.from("courses")
+    .update({ code, name }).eq("id", id).select("id").maybeSingle();
+  if (error || !data) return { error: "Unable to update shared course. Check for duplicate codes or conflicting department offerings." };
+  for (const path of ["/admin/catalogue", "/staff", "/browse", "/"])
+    revalidatePath(path);
+  return { success: "Shared course updated across linked departments; lecturers and notes are preserved." };
+}
+
 export async function deleteCatalogueItem(
   _state: ActionState,
   form: FormData,
