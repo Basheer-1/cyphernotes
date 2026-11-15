@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import { UpdateCoverUpload } from "./update-cover-upload";
+import { deleteArchivedUpdate } from "../archive-actions";
+import { ArchiveBulkDelete } from "./archive-bulk-delete";
 import Link from "next/link";
 import { requireUpdatesActor } from "@/lib/updates/auth";
 import { UPDATE_CATEGORIES, UPDATE_SELECT, categoryLabels, streamLabels, type UniversityUpdate } from "@/lib/updates/types";
@@ -79,7 +82,7 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
     </section>
     <section className="glass-panel p-6 sm:p-8">
       <h2 className="font-heading text-xl font-semibold">Create an update</h2>
-      <p className="my-4 text-sm text-muted">Choose Campus Updates or Student Opportunities. Drafts remain private until admin review. Published updates are visible to ALL students.</p>
+      <p className="my-4 text-sm text-muted">Choose Campus Updates or Student Opportunities. Save the draft first, then expand it under My submissions below to upload an optional cover image to R2. Drafts remain private until admin review.</p>
       <UpdateForm/>
     </section>
     <section className="glass-panel p-6 sm:p-8">
@@ -87,16 +90,20 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
       <nav className="my-5 flex flex-wrap gap-2" aria-label="Filter submission status">
         {(["all","draft","published","archived"] as const).map(value=><Link key={value} href={`/updates/manage?status=${value}`} className={`rounded-full border px-4 py-2 text-sm capitalize ${status===value?"border-accent bg-accent-fill text-white":"border-line"}`}>{value}</Link>)}
       </nav>
+      {actor.admin && status==="archived" && <ArchiveBulkDelete initialCount={count??0}/>}
       <div className="space-y-4">
         {updates.map(u=><details key={u.id} className="rounded-xl border border-line bg-surface-solid p-4">
           <summary className="cursor-pointer break-words font-semibold">{u.title} <span className="ml-2 text-xs font-normal uppercase text-muted">{u.status} · {streamLabels[u.stream]} · {categoryLabels[u.category]}</span></summary>
           <div className="mt-5 space-y-4">
+            {u.cover_path && <a href={`/api/updates/image/${u.id}`} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-accent underline">View current cover image</a>}
             {u.status==="published" && <Link href={`/updates/${u.slug}`} className="text-sm text-accent">Open public article →</Link>}
             {(actor.admin || u.status==="draft") &&
               <div className="rounded-xl border border-line p-4">
                 <h3 className="mb-4 font-semibold">Edit article</h3>
                 <UpdateForm update={u}/>
+                <div className="mt-5"><UpdateCoverUpload id={u.id} hasCover={Boolean(u.cover_path)} status={u.status}/></div>
               </div>}
+            {actor.admin && u.status==="archived" && <ActionForm action={deleteArchivedUpdate} label="Permanently delete archived post" confirm="PERMANENTLY delete this archived update and its R2 image? This cannot be undone."><input type="hidden" name="id" value={u.id}/></ActionForm>}
             {actor.admin && <div className="rounded-xl border border-line p-4">
               <h3 className="mb-3 font-semibold">Publication controls</h3>
               <p className="mb-4 text-sm text-muted">Verify accuracy, source and deadlines first. Pin only genuinely urgent notices.</p>
