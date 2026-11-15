@@ -108,6 +108,27 @@ export async function linkSharedCourse(
     revalidatePath(path);
   return { success: "Course linked to department. Lecturer assignments are independent." };
 }
+\n
+/** Rename a canonical course for every linked offering atomically. */
+export async function updateSharedCourse(
+  _state: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  const id = field(form, "course_id");
+  const code = field(form, "code");
+  const name = field(form, "name");
+  if (!UUID.test(id) || !code || code.length > 32 ||
+      !name || name.length > 160)
+    return { error: "Enter a valid shared course code and name." };
+  const db = await createClient();
+  const { data, error } = await db.from("courses")
+    .update({ code, name }).eq("id", id).select("id").maybeSingle();
+  if (error || !data) return { error: "Unable to update shared course. Check for duplicate codes or conflicting department offerings." };
+  for (const path of ["/admin/catalogue", "/staff", "/browse", "/"])
+    revalidatePath(path);
+  return { success: "Shared course updated across linked departments; lecturers and notes are preserved." };
+}
 \nexport async function deleteCatalogueItem(
   _state: ActionState,
   form: FormData,
