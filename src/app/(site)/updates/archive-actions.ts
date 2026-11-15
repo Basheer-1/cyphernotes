@@ -44,3 +44,24 @@ export async function deleteAllArchivedUpdates(_old:ActionState,form:FormData):P
   if(!completed)return {error:"Deletion did not complete. No other posts were touched."};
   return {success:`Deleted ${completed} archived post(s) and their stored R2 covers. Reload and repeat for any remaining archive batches.`};
 }
+
+/** One bounded pass so the browser can safely repeat batches until empty.
+ * The Edge service independently checks administrator identity on each item. */
+export async function deleteArchivedBatch(confirmation:string) {
+  if (confirmation!=="DELETE ARCHIVED") return {ok:false,deleted:0,remaining:0,error:"Invalid confirmation."};
+  const actor=await requireUpdatesAdmin();
+  const {data,error}=await actor.db.from("university_updates")
+    .select("id").eq("status","archived").order("created_at").limit(10);
+  if(error || !data)return {ok:false,deleted:0,remaining:0,error:"Could not read archived entries."};
+  let deleted=0;
+  for(const item of data) {
+    if(!await permanentDelete(item.id))break;
+    deleted++;
+  }
+  const {count,error:countError}=await actor.db.from("university_updates")
+    .select("id",{count:"exact",head:true}).eq("status","archived");
+  refresh();
+  if(countError)return {ok:false,deleted,remaining:0,error:"Some deleted; unable to verify remaining count."};
+  if(data.length && deleted===0)return {ok:false,deleted,remaining:count??0,error:"Deletion failed. Existing entries were preserved."};
+  return {ok:true,deleted,remaining:count??0};
+}
