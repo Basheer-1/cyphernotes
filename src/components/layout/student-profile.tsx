@@ -6,7 +6,7 @@ import type { StudentProfile as Profile } from "@/lib/students/profile";
 import { studentLogout } from "@/app/verify/actions";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
-export function StudentProfile({ profile }: { profile: Profile }) {
+export function StudentProfile({ profile, updatesEditor = false }: { profile: Profile; updatesEditor?: boolean }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null),
     button = useRef<HTMLButtonElement>(null),
@@ -85,6 +85,10 @@ export function StudentProfile({ profile }: { profile: Profile }) {
             <dd className="mt-1 break-all">{profile.verified_email}</dd>
           </div>
           <div>
+            <dt className="text-muted">Roles</dt>
+            <dd className="mt-1 capitalize">{profile.role}{updatesEditor ? " · Updates Editor" : ""}</dd>
+          </div>
+          <div>
             <dt className="text-muted">Account status</dt>
             <dd className="mt-1 capitalize">{profile.account_status}</dd>
           </div>
@@ -124,6 +128,12 @@ export function StudentProfile({ profile }: { profile: Profile }) {
               className="min-h-11 rounded-xl px-4 py-3 text-accent hover:bg-accent/10"
             >
               Contributor Dashboard
+            </Link>
+          )}
+          {(updatesEditor || profile.role === "admin") && (
+            <Link href="/updates/manage" onClick={() => setOpen(false)}
+              className="min-h-11 rounded-xl px-4 py-3 text-accent hover:bg-accent/10">
+              University Updates newsroom
             </Link>
           )}
           {profile.role === "admin" && (
