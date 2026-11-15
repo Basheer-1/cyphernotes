@@ -12,9 +12,9 @@ import { AuthDialog } from "@/components/auth/auth-dialog";
 
 const browseLinks = siteConfig.browseLinks;
 
-export function Navbar({ profile, loginEnabled = false, unreadNotifications = 0 }: { profile?: Profile; loginEnabled?: boolean; unreadNotifications?: number }) {
+export function Navbar({ profile, loginEnabled = false, unreadNotifications = 0, updatesEditor = false }: { profile?: Profile; loginEnabled?: boolean; unreadNotifications?: number; updatesEditor?: boolean }) {
   const pathname = usePathname();
-  return <NavbarContent pathname={pathname} profile={profile} loginEnabled={loginEnabled} unreadNotifications={unreadNotifications} />;
+  return <NavbarContent pathname={pathname} profile={profile} loginEnabled={loginEnabled} unreadNotifications={unreadNotifications} updatesEditor={updatesEditor} />;
 }
 
 /** Preserve the same navigation layout while dynamic URL data streams in. */
@@ -27,11 +27,13 @@ function NavbarContent({
   profile,
   loginEnabled,
   unreadNotifications = 0,
+  updatesEditor = false,
 }: {
   pathname: string;
   profile?: Profile;
   loginEnabled: boolean;
   unreadNotifications?: number;
+  updatesEditor?: boolean;
 }) {
   const [browseOpen, setBrowseOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -117,7 +119,7 @@ function NavbarContent({
         </Link>
 
         {/* Desktop navigation */}
-        <div className="hidden items-center gap-1 md:flex lg:gap-4">
+        <div className="hidden items-center gap-1 lg:flex lg:gap-3">
           <Link
             href="/"
             aria-current={pathname === "/" ? "page" : undefined}
@@ -206,7 +208,7 @@ function NavbarContent({
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg>
             {unreadNotifications > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-accent-fill px-1.5 py-0.5 text-xs font-bold text-white">{Math.min(unreadNotifications,99)}</span>}
           </Link>}
-          {profile ? <StudentProfile profile={profile} /> : <>
+          {profile ? <StudentProfile profile={profile} updatesEditor={updatesEditor} /> : <>
             <ThemeToggle />
             <AuthDialog label="Sign in" enabled={loginEnabled} className="min-h-11 rounded-xl border border-accent/40 px-3 text-sm font-semibold text-accent" />
           </>}
