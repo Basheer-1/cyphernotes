@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
       process.env.NEXT_PUBLIC_SUPABASE_URL ||
         "https://qwfofzydcypusgylukdr.supabase.co",
     ).origin;
+    const r2Origin = process.env.NOTE_MEDIA_R2_ORIGIN;
+    if (r2Origin && !/^https:\/\/[a-f0-9]{32}\.r2\.cloudflarestorage\.com$/.test(r2Origin)) {
+      throw new Error("NOTE_MEDIA_R2_ORIGIN must be the exact Cloudflare R2 S3 origin.");
+    }
     const dev = process.env.NODE_ENV !== "production";
     const csp = [
       "default-src 'self'",
@@ -14,7 +18,7 @@ const nextConfig: NextConfig = {
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self'",
       `img-src 'self' data: blob: ${origin}`,
-      `connect-src 'self' ${origin} https://challenges.cloudflare.com${dev ? " ws: wss:" : ""}`,
+      `connect-src 'self' ${origin}${r2Origin ? ` ${r2Origin}` : ""} https://challenges.cloudflare.com${dev ? " ws: wss:" : ""}`,
       "frame-src https://challenges.cloudflare.com",
       "frame-ancestors 'none'",
       "object-src 'none'",
