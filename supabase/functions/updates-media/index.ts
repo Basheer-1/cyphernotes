@@ -84,6 +84,7 @@ async function verifyCover(path: string) {
   if (res.status!==206 || !res.body) throw Error("Unable to inspect uploaded WebP");
   const prefix=new Uint8Array(await res.arrayBuffer());
   if(prefix.length>64 || !webpDimensions(prefix)) throw Error("Invalid WebP image dimensions");
+  return head.size;
 }
 async function identity(req: Request) {
   const token=req.headers.get("authorization")?.replace(/^Bearer\s+/i,"") ?? "";
@@ -133,18 +134,43 @@ Deno.serve(async (req: Request) => {
       const bytes=body.bytes;
       if(!Number.isInteger(bytes) || bytes<50 || bytes>maxBytes)
         return reply({error:"Image must be WebP and under 3 MiB"},400);
+      const sinceHour=new Date(Date.now()-3600000).toISOString();
+      const sinceDay=new Date(Date.now()-86400000).toISOString();
+      const [hour,day]=await Promise.all([
+        db.from("update_cover_tickets").select("id",{head:true,count:"exact"})
+          .eq("actor_id",actor!.id).gte("created_at",sinceHour),
+        db.from("update_cover_tickets").select("id",{head:true,count:"exact"})
+          .eq("actor_id",actor!.id).gte("created_at",sinceDay),
+      ]);
+      if(hour.error || day.error) return reply({error:"Upload quota unavailable"},503);
+      if((hour.count??0)>=8 || (day.count??0)>=40)
+        return reply({error:"Image upload limit reached. Try again later."},429);
       const path=`updates/${id}/${crypto.randomUUID()}.webp`;
-      return reply({path,...await signedPut(path,bytes)});
+      const ticket=await signedPut(path,bytes);
+      const {error:ticketError}=await db.from("update_cover_tickets").insert({
+        update_id:id,actor_id:actor!.id,object_path:path,expected_bytes:bytes,
+      });
+      if(ticketError)return reply({error:"Unable to register private upload"},503);
+      return reply({path,...ticket});
     }
     if(op==="finalize") {
       if(post.status!=="draft" || !validPath(id!,body.path))
         return reply({error:"Draft or image path invalid"},409);
       const newPath=body.path as string;
-      await verifyCover(newPath);
-      const {data:updated,error:saveError}=await db.from("university_updates")
-        .update({cover_path:newPath}) .eq("id",id).eq("status","draft")
-        .select("id").maybeSingle();
+      const {data:ticket,error:ticketError}=await db.from("update_cover_tickets")
+        .select("id,expected_bytes").eq("update_id",id).eq("actor_id",actor!.id)
+        .eq("object_path",newPath).eq("used",false).maybeSingle();
+      if(ticketError || !ticket) return reply({error:"Upload ticket not found or already used"},403);
+      const actualBytes=await verifyCover(newPath);
+      if(actualBytes!==ticket.expected_bytes)
+        return reply({error:"Uploaded image size differs from signed ticket"},409);
+      let updateQuery=db.from("university_updates")
+        .update({cover_path:newPath}).eq("id",id).eq("status","draft");
+      updateQuery=post.cover_path ? updateQuery.eq("cover_path",post.cover_path)
+        : updateQuery.is("cover_path",null);
+      const {data:updated,error:saveError}=await updateQuery.select("id").maybeSingle();
       if(saveError || !updated) return reply({error:"Draft changed during upload; refresh and retry"},409);
+      await db.from("update_cover_tickets").update({used:true}).eq("id",ticket.id);
       if(post.cover_path && post.cover_path!==newPath && validPath(id!,post.cover_path)) {
         try { await remove(post.cover_path); } catch { /* New verified cover is intact; old object may require manual cleanup. */ }
       }
@@ -162,7 +188,13 @@ Deno.serve(async (req: Request) => {
     if(op==="delete") {
       if(!actor?.admin || post.status!=="archived")
         return reply({error:"Only administrators can permanently delete archived updates"},403);
-      if(post.cover_path && validPath(id!,post.cover_path))await remove(post.cover_path);
+      const {data:tickets,error:ticketsError}=await db.from("update_cover_tickets")
+        .select("object_path").eq("update_id",id).limit(1000);
+      if(ticketsError || !tickets) return reply({error:"Unable to inventory attached R2 uploads"},503);
+      const paths=new Set<string>(tickets.map(t=>t.object_path));
+      if(post.cover_path && validPath(id!,post.cover_path))paths.add(post.cover_path);
+      if(paths.size>=1000) return reply({error:"Too many R2 objects for safe deletion; contact admin"},409);
+      for(const path of paths)if(validPath(id!,path))await remove(path);
       const {data:deleted,error:deleteError}=await db.from("university_updates")
         .delete().eq("id",id).eq("status","archived").select("id").maybeSingle();
       if(deleteError || !deleted)return reply({error:"Could not delete archived entry"},409);
