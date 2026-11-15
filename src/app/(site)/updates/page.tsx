@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getUpdatesActor } from "@/lib/updates/auth";
-import { updateCoverUrl } from "@/lib/updates/media";
 import { UPDATE_SELECT, streamLabels, dateDisplay, type UniversityUpdate, type UpdateStream } from "@/lib/updates/types";
 
 export const metadata: Metadata = {
@@ -39,7 +38,6 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
   if(error)throw new Error("Unable to load updates. Please try again.");
   const updates=(data??[]) as UniversityUpdate[];
   const total=count??0;
-  const covers=await Promise.all(updates.map(u=>updateCoverUrl(db,u.id,Boolean(u.cover_path))));
   const actor=await getUpdatesActor();
   const hasFilter=Boolean(q||stream||deadlines||sort==="oldest");
   return <main className="mx-auto w-full max-w-7xl space-y-7 px-4 py-10 sm:px-6 sm:py-14">
@@ -104,7 +102,7 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
       </div>
       {updates.length ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {updates.map((u,i)=><article key={u.id} className="glass-panel flex h-full flex-col overflow-hidden p-0">
-          {covers[i] && <Link href={`/updates/${u.slug}`} className="block overflow-hidden bg-surface-solid" aria-label={`Read ${u.title}`}><img src={covers[i]!} alt={`Cover for ${u.title}`} loading="lazy" className="aspect-[16/10] w-full object-cover"/></Link>}
+          {u.cover_path && <Link href={`/updates/${u.slug}`} className="block overflow-hidden bg-surface-solid" aria-label={`Read ${u.title}`}><img src={`/api/updates/image/${u.id}`} alt={`Cover for ${u.title}`} loading="lazy" className="aspect-[16/10] w-full object-cover"/></Link>}
           <div className="flex flex-1 flex-col p-6">
           <div className="flex flex-wrap gap-2 text-xs font-semibold">
             <span className="rounded-full border border-line px-3 py-1 text-accent">{streamLabels[u.stream]}</span>
