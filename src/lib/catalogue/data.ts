@@ -26,6 +26,7 @@ export async function getCatalogue() {
       .order("semester")
       .order("name")
       .limit(1000),
+    supabase.from("courses").select("id,code,name").order("code").limit(1000),
   ]);
   if (departments.error || subjects.error || courses.error)
     throw new Error("Unable to load the catalogue. Please retry.");
