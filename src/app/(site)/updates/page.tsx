@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getUpdatesActor } from "@/lib/updates/auth";
+import { updateCoverUrl } from "@/lib/updates/media";
 import { UPDATE_SELECT, streamLabels, dateDisplay, type UniversityUpdate, type UpdateStream } from "@/lib/updates/types";
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
   const filters = {stream,q,sort:sort==="oldest"?"oldest":"",deadlines};
   const db = await createClient();
   let query = db.from("university_updates").select(UPDATE_SELECT,{count:"exact"})
-    .eq("status","published");
+    .eq("status","published").or(`deadline_date.is.null,deadline_date.gte.${new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}`);
   if(stream) query=query.eq("stream",stream);
   if(q) query=query.textSearch("search_vector",q,{type:"plain",config:"english"});
   if(deadlines) query=query.gte("deadline_date",new Date().toISOString().slice(0,10));
@@ -38,6 +39,7 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
   if(error)throw new Error("Unable to load updates. Please try again.");
   const updates=(data??[]) as UniversityUpdate[];
   const total=count??0;
+  const covers=await Promise.all(updates.map(u=>updateCoverUrl(db,u.id,Boolean(u.cover_path))));
   const actor=await getUpdatesActor();
   const hasFilter=Boolean(q||stream||deadlines||sort==="oldest");
   return <main className="mx-auto w-full max-w-7xl space-y-7 px-4 py-10 sm:px-6 sm:py-14">
@@ -101,7 +103,9 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
         <p role="status" className="text-sm text-muted">{total} result{total===1?"":"s"}</p>
       </div>
       {updates.length ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {updates.map(u=><article key={u.id} className="glass-panel flex h-full flex-col p-6">
+        {updates.map((u,i)=><article key={u.id} className="glass-panel flex h-full flex-col overflow-hidden p-0">
+          {covers[i] && <Link href={`/updates/${u.slug}`} className="block overflow-hidden bg-surface-solid" aria-label={`Read ${u.title}`}><img src={covers[i]!} alt={`Cover for ${u.title}`} loading="lazy" className="aspect-[16/10] w-full object-cover"/></Link>}
+          <div className="flex flex-1 flex-col p-6">
           <div className="flex flex-wrap gap-2 text-xs font-semibold">
             <span className="rounded-full border border-line px-3 py-1 text-accent">{streamLabels[u.stream]}</span>
             {u.is_pinned && <span className="rounded-full border border-amber-500/40 px-3 py-1 text-amber-500">Important</span>}
@@ -111,6 +115,7 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
           <p className="mt-3 flex-1 text-sm leading-6 text-muted">{u.summary}</p>
           <p className="mt-4 text-xs text-muted">{dateDisplay(u.published_at)}</p>
           <Link href={`/updates/${u.slug}`} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-accent">Read full update →</Link>
+          </div>
         </article>)}
       </div> : <div className="glass-panel p-10 text-center">
         <h3 className="text-lg font-semibold">{hasFilter?"Nothing matches this search yet":"No updates published yet"}</h3>
