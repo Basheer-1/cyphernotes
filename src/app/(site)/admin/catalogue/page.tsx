@@ -8,7 +8,7 @@ import {
 } from "@/lib/catalogue/data";
 import { ActionForm } from "@/components/staff/action-form";
 import { inputClass } from "@/components/staff/fields";
-import { saveDepartment, saveSubject, linkSharedCourse, deleteCatalogueItem } from "./actions";
+import { saveDepartment, saveSubject, linkSharedCourse, updateSharedCourse, deleteCatalogueItem } from "./actions";
 export const metadata = { title: "Manage catalogue" };
 function DepartmentFields({ department }: { department?: Department }) {
   return (
