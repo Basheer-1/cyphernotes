@@ -11,7 +11,7 @@ export async function getUpdatesActor() {
   ]);
   if (staff.error || editor.error) return null;
   const admin = staff.data?.role === "admin";
-  const canEdit = admin || Boolean(editor.data);
+  // Match contributor eligibility: an approved Student Card plus a currently\n  // valid verified student session, not merely an old role assignment.\n  let verifiedEditor = false;\n  if (!admin && editor.data) {\n    const { data: verification, error: verificationError } =\n      await db.rpc("student_verification_status");\n    verifiedEditor = !verificationError && verification?.status === "verified";\n  }\n  const canEdit = admin || verifiedEditor;
   return { db, user, admin, canEdit };
 }
 export async function requireUpdatesActor() {
