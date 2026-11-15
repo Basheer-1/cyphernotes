@@ -126,7 +126,7 @@ export function PdfConvert({ id }: { id: string }) {
             · Potential WebP saving: {saving}% ({stats.optimizedPages} smaller pages)
           </p>
           <p className="text-sm text-muted">
-            Original PDF size is unchanged. Results are for this PDF in this browser; they do not represent all notes.
+            Original PDF: {mib(stats.originalBytes)} MiB · Current total: {mib(stats.originalBytes + stats.legacyBytes)} MiB · Optimized total: {mib(stats.originalBytes + stats.optimizedBytes)} MiB. Results are for this PDF in this browser; they do not represent all notes.
             Compare text, diagrams and equations before selecting the optimized profile.
           </p>
           {preview && (
