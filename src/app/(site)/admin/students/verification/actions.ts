@@ -20,7 +20,7 @@ export async function reviewStudentCard(_state: ActionState, form: FormData): Pr
     p_student_id: id,
   });
   if (pathError || typeof cardPath !== "string" ||
-      !/^[0-9a-f-]{36}\\/[0-9a-f-]{36}\\.(jpg|png|webp)$/.test(cardPath))
+      !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(cardPath))
     return { error: "The submitted card could not be located. No decision was saved." };
   const { error } = await db.rpc("admin_review_student_card", {
     p_student_id: id,
