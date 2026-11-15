@@ -13,7 +13,8 @@ import {
 import { siteConfig } from "@/config/site";
 import { VerificationWelcome } from "@/components/students/verification-welcome";
 
-export const metadata = { alternates: { canonical: "/" } };
+import { publicPageMetadata } from "@/lib/seo";
+export const metadata = publicPageMetadata("/", "Free Notes for SMIU Students", "Find free student-contributed notes for Sindh Madressatul Islam University (SMIU), organized by semester, department, subject and lecturer. An independent student project.");
 
 async function LatestNotes() {
   const notes = await publicResult(() =>
@@ -192,3 +193,4 @@ export default function HomePage() {
     </Suspense>
   );
 }
+

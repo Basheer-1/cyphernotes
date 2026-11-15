@@ -107,11 +107,11 @@ do $$begin assert (select count(*) from storage.objects where bucket_id='avatars
 reset role;
 -- A larger catalogue: top ten cap, deterministic ties, directory pagination,
 -- future departments and private student photos.
-insert into auth.users(id,email) select md5('vip-tie-user-'||g)::uuid,'tie-'||g||'@example.test' from generate_series(1,30)g;
-insert into public.staff_members(user_id,role) select md5('vip-tie-user-'||g)::uuid,'contributor' from generate_series(1,30)g;
-insert into public.notes(id,subject_id,contributor_id,title,contributor_name) select md5('vip-tie-note-'||g)::uuid,'cd000000-0000-4000-8000-000000000001',md5('vip-tie-user-'||g)::uuid,'Tie note '||g,'Tie Name' from generate_series(1,12)g;
-insert into public.note_renders(id,note_id,created_by,page_count,original_sha256,state,total_bytes) select md5('vip-tie-render-'||g)::uuid,md5('vip-tie-note-'||g)::uuid,md5('vip-tie-user-'||g)::uuid,1,repeat('f',64),'ready',100 from generate_series(1,12)g;
-insert into public.note_pages(render_id,note_id,page_number,object_path,width,height,size_bytes) select r.id,r.note_id,1,r.note_id::text||'/'||r.id::text||'/1.webp',100,100,100 from public.note_renders r where r.id in(select md5('vip-tie-render-'||g)::uuid from generate_series(1,12)g);
+insert into auth.users(id,email) select md5('vip-tie-user-'||g)::uuid,'tie-'||g||'@example.test' from generate_series(1,32)g;
+insert into public.staff_members(user_id,role) select md5('vip-tie-user-'||g)::uuid,'contributor' from generate_series(1,32)g;
+insert into public.notes(id,subject_id,contributor_id,title,contributor_name) select md5('vip-tie-note-'||g)::uuid,'cd000000-0000-4000-8000-000000000001',md5('vip-tie-user-'||g)::uuid,'Tie note '||g,'Tie Name' from generate_series(1,30)g;
+insert into public.note_renders(id,note_id,created_by,page_count,original_sha256,state,total_bytes) select md5('vip-tie-render-'||g)::uuid,md5('vip-tie-note-'||g)::uuid,md5('vip-tie-user-'||g)::uuid,1,repeat('f',64),'ready',100 from generate_series(1,30)g;
+insert into public.note_pages(render_id,note_id,page_number,object_path,width,height,size_bytes) select r.id,r.note_id,1,r.note_id::text||'/'||r.id::text||'/1.webp',100,100,100 from public.note_renders r where r.id in(select md5('vip-tie-render-'||g)::uuid from generate_series(1,30)g);
 update public.notes n set status='published',active_render_id=r.id from public.note_renders r where r.note_id=n.id and n.contributor_name='Tie Name';
 insert into public.departments(name,slug) values('VIP Future','vip-future');
 insert into private.member_profiles(user_id) values('ca000000-0000-4000-8000-000000000002');
@@ -125,7 +125,8 @@ do $$declare boards jsonb; ranks jsonb;begin
  select b->'leaders' into ranks from jsonb_array_elements(boards)b where b->>'name'='VIP One';
  assert jsonb_array_length(ranks)=10,'Top ten not capped';
  assert ranks= (select b->'leaders' from jsonb_array_elements(public.contributor_leaderboards())b where b->>'name'='VIP One'),'Ties not deterministic';
- assert exists(select 1 from jsonb_array_elements(boards)b where b->>'name'='VIP Future' and jsonb_array_length(b->'leaders')=0),'Future department missing';
+ assert not exists(select 1 from jsonb_array_elements(boards)b where b->>'name'='VIP Future'),'Empty department exposed';
+ assert not exists(select 1 from jsonb_array_elements(public.contributor_directory())p where (p->>'notes')::int=0),'Contributor without published notes exposed';
  assert jsonb_array_length(public.contributor_directory())=25,'Directory sentinel missing';
  assert jsonb_array_length(public.contributor_directory('',null,'notes',2))>0,'Directory pagination';
  assert (select count(*) from storage.objects where bucket_id='avatars')=1,'Another student photo exposed';
@@ -184,3 +185,4 @@ do $$begin
 end$$;
 reset role;
 rollback;
+

@@ -5,9 +5,10 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/staff", "/api", "/auth", "/login", "/notifications", "/profile"],
+      disallow: ["/admin", "/staff", "/api", "/auth", "/login", "/verify", "/recover", "/notifications", "/profile", "/forum/new"],
     },
     sitemap: "https://smiunotes.com/sitemap.xml",
     host: "https://smiunotes.com",
   };
 }
+

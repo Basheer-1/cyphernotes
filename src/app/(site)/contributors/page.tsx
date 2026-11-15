@@ -9,7 +9,8 @@ import { Reveal } from "@/components/ui/reveal";
 import type { Contributor, DepartmentLeaders } from "@/lib/contributors/types";
 import { UUID } from "@/lib/notes/validation";
 import Loading from "./loading";
-export const metadata = { title: "Contributors" };
+import { publicPageMetadata } from "@/lib/seo";
+export const metadata = publicPageMetadata("/contributors", "Contributors", "Meet the students sharing published SMIU course notes and explore department contributor rankings.");
 type Params = {
   q?: string;
   department?: string;
@@ -265,3 +266,4 @@ export default function Contributors(props: { searchParams: Promise<Params> }) {
     </main>
   );
 }
+

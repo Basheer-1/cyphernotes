@@ -18,10 +18,16 @@ export async function proxy(request: NextRequest) {
     });
   }
   const path = request.nextUrl.pathname;
-  const responseHeaders = /^\/(admin|staff|profile|verify|recover|login)(\/|$)/.test(path);
+  const responseHeaders = /^\/(admin|staff|profile|verify|recover|login|notifications|api)(\/|$)/.test(path) || path === "/forum/new";
   let response = NextResponse.next({ request });
   const config = getSupabaseConfig();
-  if (!config) return response;
+  if (!config) {
+    if (responseHeaders) {
+      response.headers.set("Cache-Control", "private, no-store");
+      response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
+    return response;
+  }
   const supabase = createServerClient(config.url, config.key, {
     cookieOptions: {
       httpOnly: true,
@@ -47,3 +53,4 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
+

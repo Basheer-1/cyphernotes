@@ -1,10 +1,7 @@
 import Link from "next/link";
 import { ContentPage } from "@/components/content/content-page";
-export const metadata = {
-  title: "Disclaimer",
-  description:
-    "Educational use, accuracy and copyright information for SMIU Notes.",
-};
+import { publicPageMetadata } from "@/lib/seo";
+export const metadata = publicPageMetadata("/disclaimer", "Disclaimer", "SMIU Notes is an independent, unofficial student project. Read our educational content and contribution guidelines.");
 export default function DisclaimerPage() {
   return (
     <ContentPage
@@ -49,3 +46,4 @@ export default function DisclaimerPage() {
     </ContentPage>
   );
 }
+

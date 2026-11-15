@@ -3,11 +3,8 @@ import { ContentPage } from "@/components/content/content-page";
 import { ContactForm } from "./contact-form";
 import { getContactFormState } from "@/lib/contact/form";
 import { siteConfig } from "@/config/site";
-export const metadata = {
-  title: "Contact",
-  description:
-    "Ask a question, report a correction or contact the SMIU Notes student team.",
-};
+import { publicPageMetadata } from "@/lib/seo";
+export const metadata = publicPageMetadata("/contact", "Contact", "Contact the SMIU Notes team for corrections, contributions, account help and privacy requests.");
 async function RequestForm() {
   const state = await getContactFormState();
   return <ContactForm {...state} />;
@@ -46,3 +43,4 @@ export default function ContactPage() {
     </ContentPage>
   );
 }
+

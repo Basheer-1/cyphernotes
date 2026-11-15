@@ -38,9 +38,9 @@ export function SearchSuggestions({
     else input.current?.focus();
   };
   return <div className="relative min-w-0 flex-1">
-    <input ref={input} id={id} name={name} type="search" maxLength={100}
+    <input ref={input} id={id} name={name} type="search" role="combobox" maxLength={100}
       value={value} autoComplete="off" aria-autocomplete="list"
-      aria-expanded={visible} aria-controls={listId} aria-activedescendant={
+      aria-expanded={visible} aria-controls={visible ? listId : undefined} aria-activedescendant={
         visible && active>=0 ? `${listId}-${active}` : undefined}
       placeholder={placeholder} className={className}
       onChange={e=>{setValue(e.target.value);setOptions([]);setOpen(true);setActive(-1);}}
@@ -63,3 +63,4 @@ export function SearchSuggestions({
     </div>}
   </div>;
 }
+

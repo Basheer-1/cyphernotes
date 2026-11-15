@@ -39,9 +39,10 @@ try {
     assert.equal(r.status, 503);
     assert.equal(r.headers.get("cache-control"), "private, no-store");
     assert.match(r.headers.get("x-robots-tag"), /noindex/);
-    assert.equal(await r.text(), "CypherNotes is awaiting launch approval.");
+    assert.equal(await r.text(), "SMIU Notes is awaiting launch approval.");
   }
   console.log("PASS production launch gate stays closed by default");
 } finally {
   server.kill("SIGTERM");
 }
+

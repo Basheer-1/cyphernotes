@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { ContentPage } from "@/components/content/content-page";
-export const metadata = {
-  title: "Privacy",
-  description:
-    "How SMIU Notes uses contact messages, staff account information and essential browser storage.",
-};
+import { publicPageMetadata } from "@/lib/seo";
+export const metadata = publicPageMetadata("/privacy", "Privacy", "How SMIU Notes handles student verification, private card images, accounts, messages and optional support.");
 export default function PrivacyPage() {
   return (
     <ContentPage
       title="Privacy notice"
-      intro="Educational notes require an approved student verification session or staff account. Support and privacy information remain publicly accessible."
+      intro="Published notes and community discussions are publicly readable. Accounts are used for bookmarks, progress, contributions and participation in discussions."
     >
       <section id="student-verification">
         <h2 className="text-xl font-semibold">
@@ -23,8 +20,10 @@ export default function PrivacyPage() {
           administrator review through Account Recovery.
         </p>
         <p className="mt-3 text-muted">
-          Your verified email, approved name and Student ID are shown only in
-          your own signed-in profile and authorized administrative workflows.
+          Your verified email and Student ID are shown only in your own
+          signed-in profile and authorized administrative workflows. Your
+          verified name can appear beside your published contributions and
+          community posts, and on the Supporters Wall when you opt in.
           You cannot edit these through the profile. Student support issues
           include your verified identity automatically; public recovery requests
           use a separate support flow.
@@ -39,13 +38,16 @@ export default function PrivacyPage() {
           Students may submit an image of their Student Card to verify identity. The face photograph may be covered for privacy, provided the Student ID, name and relevant printed details remain clearly readable.
           SMIU Notes stores card images in a private Supabase Storage bucket,
           separate from database records containing the Student ID and review
-          decision. Approved and rejected card images are retained for future
-          identity investigations; they are not public, and only authorized
-          administrators may review them. This retention applies to new uploads:
-          cards deleted under an earlier policy cannot be restored.
+          decision. Card images remain private while awaiting review. After an
+          administrator approves or rejects a card, the application deletes its
+          image from Storage while preserving the Student ID, verification
+          decision and review history. A rejected student may submit a new card
+          within the stated deadline.
         </p>
         <p className="mt-3 text-muted">
-          There is currently no automatic deletion date for retained card images.
+          If image deletion fails after a review, the decision remains saved and
+          the administrator can retry removal from the reviewed-card archive.
+          Older reviewed images can also be removed through that cleanup tool.
           To request deletion or access, use the
           {" "}<Link href="/contact" className="text-accent">Contact form</Link>.
           The team must review identity and any outstanding disputes before
@@ -117,11 +119,11 @@ export default function PrivacyPage() {
       <section>
         <h2 className="text-xl font-semibold">Staff accounts and notes</h2>
         <p className="mt-3 text-muted">
-          Approved administrators and contributors use email-based login
-          accounts. Account identifiers and staff roles support access control
+          Administrators and contributors sign in using Student ID and Email
+          OTP. Account identifiers and staff roles support access control
           and note ownership. Original PDFs and drafts are private. Published
-          titles, descriptions, tags and course details are restricted to
-          authorized readers; the reader receives short-lived access to page
+          titles, descriptions, tags and course details are public; the online
+          reader receives short-lived access to published page
           images.
         </p>
       </section>
@@ -181,3 +183,4 @@ export default function PrivacyPage() {
     </ContentPage>
   );
 }
+

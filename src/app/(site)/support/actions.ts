@@ -5,7 +5,6 @@ import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/components/staff/action-form";
 import { resolveSupportMethodId } from "@/lib/support/resolve-method";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_PROOF_SIZE = 2_500_000;
 function detectProof(bytes: Uint8Array): { mime: string; ext: string } | null {
   if (bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
@@ -103,3 +102,4 @@ export async function submitSupportClaim(
   revalidatePath("/admin/support");
   return { success: "Receipt received for manual review. Your support claim remains pending until the admin independently verifies the bank transfer." };
 }
+

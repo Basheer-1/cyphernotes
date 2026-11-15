@@ -24,7 +24,7 @@ export async function acknowledgeApproval(id: string) {
   }
 }
 
-export async function clearNotifications(_state: ActionState, _form: FormData): Promise<ActionState> {
+export async function clearNotifications(): Promise<ActionState> {
   const { db } = await requireReader();
   const { error } = await db.rpc("clear_my_member_notifications");
   if (error) return { error: "Unable to clear your inbox. Please try again." };
@@ -32,3 +32,4 @@ export async function clearNotifications(_state: ActionState, _form: FormData): 
   revalidatePath("/", "layout");
   return { success: "Your notifications inbox has been cleared." };
 }
+

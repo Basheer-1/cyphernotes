@@ -12,7 +12,8 @@ import {
   type Thread,
   type ForumStatus,
 } from "@/lib/forum/types";
-export const metadata = { title: "Community forum" };
+import { publicPageMetadata } from "@/lib/seo";
+export const metadata = publicPageMetadata("/forum", "Community forum", "Read student discussions about SMIU courses and study resources. Sign in with a verified student account to participate.");
 async function Content({
   searchParams,
 }: {
@@ -201,3 +202,4 @@ export default function Forum(props: {
     </main>
   );
 }
+
