@@ -28,6 +28,29 @@ const reply = (body: unknown, status = 200) =>
     status,
     headers: { ...headers, ...(status === 429 ? { "Retry-After": "60" } : {}) },
   });
+/** Diagnostic capabilities are short lived and valid only for random test
+ * objects. HMAC prevents callers from targeting arbitrary R2 note keys. */
+const browserProbeText = "%PDF-1.4\\n%SMIUNotes-browser-R2-probe\\n%%EOF\\n";
+const browserProbeBytes = new TextEncoder().encode(browserProbeText);
+async function probeSignature(id: string, expiry: number) {
+  const secret = Deno.env.get("R2_SECRET_ACCESS_KEY");
+  if (!secret) throw Error("R2 not configured");
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`r2-browser-probe:${id}:${expiry}`));
+  return Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+async function validBrowserProbe(id: string, expiry: unknown, proof: unknown) {
+  if (!UUID.test(id) || !Number.isSafeInteger(expiry) ||
+      (expiry as number) < Date.now() || (expiry as number) > Date.now() + 120000 ||
+      typeof proof !== "string" || !/^[0-9a-f]{64}$/.test(proof)) return false;
+  const actual = await probeSignature(id, expiry as number);
+  let diff = 0;
+  for (let i = 0; i < 64; i++) diff |= actual.charCodeAt(i) ^ proof.charCodeAt(i);
+  return diff === 0;
+}
+
 Deno.serve(async (req: Request) => {
   let verifying: string | null = null;
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
@@ -36,9 +59,9 @@ Deno.serve(async (req: Request) => {
   try {
     const text = await readBody(req, 2048);
     if (text.length > 2048) return reply({ error: "Request too large" }, 413);
-    const { op, id, page, renderId, bytes } = JSON.parse(text);
+    const { op, id, page, renderId, bytes, expiry, proof } = JSON.parse(text);
     if (
-      (!["storage-status", "r2-probe"].includes(op) && !UUID.test(id ?? "")) ||
+      (!["storage-status", "r2-probe", "r2-browser-ticket"].includes(op) && !UUID.test(id ?? "")) ||
       ![
         "manifest",
         "page",
@@ -46,7 +69,7 @@ Deno.serve(async (req: Request) => {
         "publish",
         "unpublish",
         "reset",
-        "storage-status", "r2-probe", "copy-to-r2", "original-info", "original",
+        "storage-status", "r2-probe", "r2-browser-ticket", "r2-browser-inspect", "r2-browser-finish", "copy-to-r2", "original-info", "original",
         "upload-original", "verify-original", "remove-original", "upload-page",
       ].includes(op)
     )
@@ -85,6 +108,62 @@ Deno.serve(async (req: Request) => {
     if (op === "storage-status") {
       if (actor?.role !== "admin") return reply({ error: "Admin access required" }, 403);
       return reply({ provider: store.provider, r2Configured: Boolean(stores.r2) });
+    }
+    if (["r2-browser-ticket", "r2-browser-inspect", "r2-browser-finish"].includes(op)) {
+      if (actor?.role !== "admin") return reply({ error: "Admin access required" }, 403);
+      if (store.provider !== "supabase")
+        return reply({ error: "Keep Supabase as primary during R2 testing" }, 409);
+      if (!stores.r2) return reply({ error: "R2 credentials not available" }, 409);
+      if (op === "r2-browser-ticket") {
+        const testId = crypto.randomUUID();
+        const testPath = `${testId}/document.pdf`;
+        const expiryTime = Date.now() + 120000;
+        // Never use a real note ID or overwrite any existing test object.
+        const [note, existing] = await Promise.all([
+          db.from("notes").select("id").eq("id", testId).maybeSingle(),
+          stores.r2.info("notes", testPath),
+        ]);
+        if (note.error || note.data || existing)
+          return reply({ error: "Unable to allocate isolated test object" }, 409);
+        const ticket = await stores.r2.ticket("notes", testPath, browserProbeBytes.length);
+        if (ticket.provider !== "r2") return reply({ error: "R2 ticket unavailable" }, 503);
+        return reply({
+          ...ticket,
+          id: testId,
+          expiry: expiryTime,
+          proof: await probeSignature(testId, expiryTime),
+        });
+      }
+      if (!await validBrowserProbe(id, expiry, proof))
+        return reply({ error: "Expired or invalid diagnostic capability" }, 403);
+      const testPath = `${id}/document.pdf`;
+      const note = await db.from("notes").select("id").eq("id", id).maybeSingle();
+      if (note.error || note.data) return reply({ error: "A real note cannot be used for testing" }, 409);
+      if (op === "r2-browser-inspect") {
+        const info = await stores.r2.info("notes", testPath);
+        if (!info || info.size !== browserProbeBytes.length || info.contentType !== "application/pdf")
+          return reply({ error: "Browser PUT did not create expected object" }, 409);
+        const url = await stores.r2.signedRead("notes", testPath, TTL);
+        return reply({ url });
+      }
+      // Clean up even when the client failed an earlier step; only a signed,
+      // randomly created diagnostic path can be used here.
+      let verified = false;
+      let cleanupError = false;
+      try {
+        const actual = await stores.r2.read("notes", testPath, 1024);
+        const [expectedHash, actualHash] = await Promise.all(
+          [browserProbeBytes, actual].map(value => crypto.subtle.digest("SHA-256", value as BufferSource)),
+        );
+        verified = new Uint8Array(expectedHash).every((value, index) =>
+          value === new Uint8Array(actualHash)[index]);
+      } catch { /* Browser upload might have failed; cleanup still required. */ }
+      try {
+        await stores.r2.remove("notes", [testPath]);
+        if (await stores.r2.info("notes", testPath)) cleanupError = true;
+      } catch { cleanupError = true; }
+      if (cleanupError) return reply({ error: "R2 diagnostic cleanup failed", deleted: false }, 503);
+      return reply({ verified, deleted: true, provider: "supabase" });
     }
     if (op === "r2-probe") {
       if (actor?.role !== "admin") return reply({ error: "Admin access required" }, 403);
