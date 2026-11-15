@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/auth/staff";
 import { ActionForm } from "@/components/staff/action-form";
 import { testR2Connection } from "./actions";
+import { R2BrowserTest } from "./browser-test";
 
 export const metadata = {
   title: "R2 Connection Diagnostic | SMIU Notes",
@@ -32,6 +33,7 @@ export default async function R2ConnectionTest() {
         >
           <input type="hidden" name="confirm" value="temporary-r2-probe" />
         </ActionForm>
+        <R2BrowserTest />
       </section>
     </main>
   );
