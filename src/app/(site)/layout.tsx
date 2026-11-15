@@ -12,12 +12,14 @@ async function SessionLayout({ children }: { children: ReactNode }) {
   const reader = getSupabaseConfig() ? await getReader() : null;
   const profile = reader ? await getStudentProfile(reader.db) : undefined;
   const notifications = reader ? await reader.db.rpc("my_member_notifications") : null;
+  const updateEditorAccess = reader ? await reader.db.from("updates_editors").select("user_id").eq("user_id", reader.user.id).maybeSingle() : null;
+  const updatesEditor = Boolean(updateEditorAccess?.data);
   const unreadNotifications = !notifications?.error ? Number(notifications?.data?.unread ?? 0) : 0;
   return (
     <div className="site-background flex min-h-dvh flex-col">
       <FirstVisitDisclaimer />
       <SupportBanner />
-      <Navbar profile={profile} unreadNotifications={unreadNotifications} loginEnabled={process.env.STUDENT_OTP_ENABLED === "true" && Boolean(process.env.STUDENT_BROKER_KEY)} />
+      <Navbar profile={profile} updatesEditor={updatesEditor} unreadNotifications={unreadNotifications} loginEnabled={process.env.STUDENT_OTP_ENABLED === "true" && Boolean(process.env.STUDENT_BROKER_KEY)} />
       <div className="flex-1">
         <PageMotion>{children}</PageMotion>
       </div>
