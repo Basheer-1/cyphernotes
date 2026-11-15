@@ -19,8 +19,7 @@ function validate(form: FormData) {
     !VALID_SOURCE.includes(sourceType) || (department && !UUID.test(department)) ||
     (rawUrl && (!sourceUrl || rawUrl.length > 1500)) ||
     (eventDate && !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) ||
-    (deadlineDate && !/^\d{4}-\d{2}-\d{2}$/.test(deadlineDate)) ||
-    (eventDate && deadlineDate && deadlineDate < eventDate))
+    (deadlineDate && !/^\d{4}-\d{2}-\d{2}$/.test(deadlineDate)))
     return { error: "Check title (8–180), summary (15–500), text (30–12,000), category, source, and dates." } as const;
   if (sourceType === "university_website") {
     try {
