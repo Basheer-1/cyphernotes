@@ -27,3 +27,24 @@ export async function copyNoteToR2(_state: ActionState, form: FormData): Promise
     return { error: error instanceof Error ? error.message : "Copy failed; Supabase remains primary." };
   }
 }
+
+/** Read-only full source-vs-R2 audit. Requires admin and current Supabase provider. */
+export async function auditR2Note(id: string): Promise<
+  { ok: true; verifiedObjects: number } | { ok: false; error: string }
+> {
+  await requireAdmin();
+  if (!UUID.test(id)) return { ok: false, error: "Invalid note ID." };
+  try {
+    const db = await createClient();
+    const result = await invokeNoteMedia(db, { op: "verify-r2", id });
+    if (!result?.ok || result.provider !== "supabase" ||
+        !Number.isSafeInteger(result.expectedObjects) ||
+        result.expectedObjects < 1 ||
+        result.verifiedObjects !== result.expectedObjects)
+      return { ok: false, error: "R2 checksum or inventory verification failed." };
+    return { ok: true, verifiedObjects: result.verifiedObjects };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message.slice(0, 180) :
+      "Verification unavailable." };
+  }
+}
