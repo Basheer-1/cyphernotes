@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { UUID } from "@/lib/notes/validation";
 
-export const dynamic = "force-dynamic";
 /** Browser image GET: fresh short-lived R2 URL generated on each request.
  * A request for an expired/archived/private post cannot mint a public URL. */
 export async function GET(
