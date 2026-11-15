@@ -98,3 +98,40 @@ test("actual PDF.js renders every fixture page and produces bounded WebP images"
     globalThis.document = previous;
   }
 });
+
+
+test("read-only adaptive benchmark compares both profiles without upload or render writes", async () => {
+  const previous = globalThis.document;
+  globalThis.document = {
+    createElement(tag) {
+      assert.equal(tag, "canvas");
+      const c = createCanvas(1, 1);
+      c.toBlob = async (cb, type, quality) =>
+        cb(new Blob([await c.encode("webp", Math.round(quality * 100))], { type }));
+      return c;
+    },
+  };
+  try {
+    let previews = 0;
+    const stats = await convertPdf(pdfFixture(), {
+      profile: "benchmark",
+      signal: new AbortController().signal,
+      progress: () => {},
+      begin: async () => { throw Error("benchmark must not create render tickets"); },
+      page: async () => { throw Error("benchmark must never upload pages"); },
+      comparePage: (n, legacy, optimized) => {
+        assert.equal(n, 1);
+        assert.equal(legacy.type, "image/webp");
+        assert.equal(optimized.type, "image/webp");
+        previews++;
+      },
+    });
+    assert.equal(stats.pages, 2);
+    assert.ok(stats.originalBytes > 0);
+    assert.ok(stats.legacyBytes > 0);
+    assert.ok(stats.optimizedBytes <= stats.legacyBytes);
+    assert.equal(previews, 1);
+  } finally {
+    globalThis.document = previous;
+  }
+});

@@ -1,4 +1,51 @@
 import { MAX_PAGES, MAX_EDGE, MAX_PAGE_BYTES, MAX_TOTAL_BYTES } from "./limits";
+export type ConversionProfile = "legacy" | "optimized" | "benchmark";
+export type ConversionStats = {
+  pages: number;
+  originalBytes: number;
+  legacyBytes: number;
+  optimizedBytes: number;
+  selectedBytes: number;
+  optimizedPages: number;
+};
+
+/** Browser-only encoder: the benchmark NEVER issues a render ticket or upload. */
+async function encodeWebp(canvas: HTMLCanvasElement, qualities: readonly number[]) {
+  let blob: Blob | null = null;
+  for (const quality of qualities) {
+    blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", quality));
+    if (blob && blob.type !== "image/webp") {
+      throw new Error("This browser cannot encode WebP. Use Chrome or Firefox.");
+    }
+    if (blob && blob.size <= MAX_PAGE_BYTES) return blob;
+  }
+  if (!blob || blob.type !== "image/webp" || blob.size > MAX_PAGE_BYTES) {
+    throw new Error("This page exceeds the 1 MiB WebP limit.");
+  }
+  return blob;
+}
+
+async function optimizedWebp(source: HTMLCanvasElement, dense: boolean) {
+  // Keep dense text and mathematical notation at higher resolution.
+  // Optimization is intentionally conservative; visual approval remains necessary.
+  const targetEdge = dense ? 1500 : 1400;
+  const factor = Math.min(1, targetEdge / Math.max(source.width, source.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(source.width * factor));
+  canvas.height = Math.max(1, Math.round(source.height * factor));
+  try {
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) throw new Error("Canvas is unavailable.");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return await encodeWebp(canvas, [0.7, 0.64, 0.56]);
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
 export async function convertPdf(
   bytes: Uint8Array,
   callbacks: {
@@ -6,9 +53,13 @@ export async function convertPdf(
     page: (number: number, blob: Blob) => Promise<void>;
     progress: (text: string) => void;
     signal: AbortSignal;
+    profile?: ConversionProfile;
+    comparePage?: (page: number, original: Blob, optimized: Blob) => void;
   },
-) {
+): Promise<ConversionStats> {
   const { signal } = callbacks;
+  const profile = callbacks.profile ?? "legacy";
+  const stats: ConversionStats = { pages: 0, originalBytes: bytes.byteLength, legacyBytes: 0, optimizedBytes: 0, selectedBytes: 0, optimizedPages: 0 };
   signal.throwIfAborted();
   const hash = await crypto.subtle.digest(
     "SHA-256",
@@ -39,8 +90,8 @@ export async function convertPdf(
     if (pdf.numPages < 1 || pdf.numPages > MAX_PAGES)
       throw new Error(`Use PDFs with 1–${MAX_PAGES} pages.`);
     signal.throwIfAborted();
-    await callbacks.begin(pdf.numPages, sha);
-    let total = 0;
+    if (profile !== "benchmark") await callbacks.begin(pdf.numPages, sha);
+    stats.pages = pdf.numPages;
     for (let n = 1; n <= pdf.numPages; n++) {
       signal.throwIfAborted();
       callbacks.progress(`Converting page ${n} of ${pdf.numPages}…`);
@@ -81,33 +132,43 @@ export async function convertPdf(
         )
           context.fillText("SMIUNotes.com", 0, y);
         context.restore();
-        let blob: Blob | null = null;
-        for (const quality of [0.78, 0.6, 0.45]) {
-          blob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob(resolve, "image/webp", quality),
-          );
-          if (blob && blob.type !== "image/webp")
-            throw new Error(
-              "This browser cannot encode WebP. Use a current Chrome or Firefox browser.",
-            );
-          if (blob?.type === "image/webp" && blob.size <= MAX_PAGE_BYTES) break;
+        // Legacy baseline remains byte-for-byte equivalent in codec settings.
+        const legacy = await encodeWebp(canvas, [0.78, 0.6, 0.45]);
+        stats.legacyBytes += legacy.size;
+        let selected = legacy;
+        let optimized = legacy;
+        if (profile !== "legacy") {
+          // Text density: only reduce resolution of sparse pages more aggressively.
+          const text = await page.getTextContent().catch(() => null);
+          const dense = !text || text.items.length > 100;
+          // Optimization is optional; a difficult page must never break a
+          // conversion that the existing encoder can handle.
+          optimized = await optimizedWebp(canvas, dense).catch(() => legacy);
+          // Never increase storage; keep baseline on low-impact outcomes.
+          if (optimized.size <= legacy.size * 0.9) {
+            selected = optimized;
+            stats.optimizedPages++;
+          }
         }
-        if (!blob || blob.type !== "image/webp" || blob.size > MAX_PAGE_BYTES)
-          throw new Error(`Page ${n} is too complex to fit the page limit.`);
-        total += blob.size;
-        if (total > MAX_TOTAL_BYTES)
-          throw new Error(
-            "Converted pages exceed 24 MiB. Split the PDF into smaller notes.",
-          );
+        stats.optimizedBytes += selected.size;
+        stats.selectedBytes += profile === "legacy" ? legacy.size : selected.size;
+        if (profile === "benchmark") {
+          if (n === 1) callbacks.comparePage?.(n, legacy, selected);
+          callbacks.progress(`Compared page ${n} of ${pdf.numPages}…`);
+          continue; // No signed upload tickets, no database writes.
+        }
+        if (stats.selectedBytes > MAX_TOTAL_BYTES)
+          throw new Error("Converted pages exceed 24 MiB. Split the PDF into smaller notes.");
         signal.throwIfAborted();
         callbacks.progress(`Uploading page ${n} of ${pdf.numPages}…`);
-        await callbacks.page(n, blob);
+        await callbacks.page(n, selected);
       } finally {
         canvas.width = 0;
         canvas.height = 0;
         page.cleanup();
       }
     }
+    return stats;
   } finally {
     signal.removeEventListener("abort", cancel);
     await task.destroy();
