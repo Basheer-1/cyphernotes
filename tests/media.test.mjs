@@ -38,3 +38,16 @@ test("WebP verification rejects nonimages and huge dimensions", () => {
     null,
   );
 });
+
+test("protected published notes remain listed but require current approved Student Card for media", () => {
+  const published = { status: "published", contributor_id: "owner", is_sensitive: true };
+  assert.equal(canRead(published, null, false), false);
+  assert.equal(canRead(published, { id: "unverified", role: "student" }, false), false);
+  assert.equal(canRead(published, { id: "owner", role: "contributor" }, false), false);
+  assert.equal(canRead(published, { id: "admin", role: "admin" }, false), false);
+  assert.equal(canRead(published, { id: "verified", role: "student" }, true), true);
+  assert.equal(canRead(published, { id: "owner", role: "contributor" }, true), true);
+  assert.equal(canRead({ ...published, is_sensitive: false }, null, false), true);
+  assert.equal(canRead({ ...published, status: "draft" }, null, true), false);
+  assert.equal(canRead({ ...published, status: "draft" }, { id: "owner", role: "contributor" }, false), true);
+});

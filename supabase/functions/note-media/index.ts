@@ -75,6 +75,7 @@ Deno.serve(async (req: Request) => {
     )
       return reply({ error: "Invalid request" }, 400);
     let actor: { id: string; role: string } | null = null;
+    let verifiedStudent = false;
     const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
     if (token) {
       const {
@@ -85,6 +86,11 @@ Deno.serve(async (req: Request) => {
           global: { headers: { Authorization: `Bearer ${token}` } },
           auth: { persistSession: false, autoRefreshToken: false },
         });
+        // Checked against the live approved Student Card record, never user-controlled JWT metadata.
+        // A contributor/admin role alone is NOT enough to open sensitive published notes.
+        const { data: verified, error: verifyError } =
+          await scoped.rpc("can_read_sensitive_notes");
+        verifiedStudent = !verifyError && verified === true;
         const { data: member } = await scoped
           .from("staff_members")
           .select("role")
@@ -216,6 +222,14 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: verified, provider: "supabase", r2WriteReadChecksum: verified,
         signedReadGenerated: true, temporaryObjectDeleted: true });
     }
+    const { data: note } = await db
+      .from("notes")
+      .select("id,title,description,status,is_sensitive,contributor_id,active_render_id,updated_at")
+      .eq("id", id)
+      .maybeSingle();
+    if (!note || !canRead(note, actor, verifiedStudent) ||
+        ((op === "manifest" || op === "page") && note.status === "published" && !note.active_render_id))
+      return reply({ error: "Note not found" }, 404);
     if (op === "manifest" || op === "page") {
       const { data: allowed, error: limitError } = await db.rpc(
         "consume_viewer_budget",
@@ -226,14 +240,6 @@ Deno.serve(async (req: Request) => {
       if (!allowed)
         return reply({ error: "Reader request limit reached" }, 429);
     }
-    const { data: note } = await db
-      .from("notes")
-      .select("id,title,description,status,contributor_id,active_render_id,updated_at")
-      .eq("id", id)
-      .maybeSingle();
-    if (!note || !canRead(note, actor) ||
-        ((op === "manifest" || op === "page") && note.status === "published" && !note.active_render_id))
-      return reply({ error: "Note not found" }, 404);
     const { data: render } = await db
       .from("note_renders")
       .select("id,page_count,state,original_sha256")

@@ -45,6 +45,13 @@ export async function createDraft(
     return {
       error: "Unable to create the draft. Check the subject and try again.",
     };
+  if (form.get("is_sensitive") === "on") {
+    const { data: classified, error: classifyError } = await db.from("notes")
+      .update({ is_sensitive: true }).eq("id", id).eq("status", "draft")
+      .select("id").maybeSingle();
+    if (classifyError || !classified)
+      return { error: "Draft created but access classification could not be saved. Open the draft and retry." };
+  }
   refresh(id);
   redirect(`/staff/notes/${id}`);
 }
@@ -65,6 +72,7 @@ export async function updateDraft(
       description: input.description,
       tags: input.tags,
       subject_id: input.subjectId,
+      is_sensitive: form.get("is_sensitive") === "on",
     })
     .eq("id", id)
     .eq("status", "draft")

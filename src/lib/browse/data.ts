@@ -6,6 +6,7 @@ import type { Department, Subject } from "@/lib/catalogue/data";
 import type { Filters } from "./filters";
 export type PublishedNote = {
   id: string;
+  is_sensitive: boolean;
   title: string;
   description: string | null;
   updated_at: string;
@@ -87,7 +88,20 @@ export async function getPublishedNotes(filters: Filters, size = 12) {
     throw new Error(
       "Notes are temporarily unavailable. Please try again later.",
     );
-  return data as PublishedNote[];
+  const records = (data ?? []) as PublishedNote[];
+  if (!records.length) return records;
+  // Public metadata remains visible. A single additional RLS-safe lookup
+  // attaches the verified-only badge without changing pagination/search RPCs.
+  const client = await readerClient();
+  const { data: restrictions, error: restrictionError } = await client
+    .from("notes").select("id,is_sensitive")
+    .in("id", records.map(n => n.id));
+  if (restrictionError || !restrictions)
+    throw new Error("Unable to load note access labels.");
+  const guarded = new Map(restrictions.map(n => [n.id, n.is_sensitive === true]));
+  return records.map(n => ({
+    ...n, is_sensitive: guarded.get(n.id) === true,
+  }));
 }
 
 /** Catch backend outages only after leaving prerendering; never swallow Next's dynamic-render signal. */

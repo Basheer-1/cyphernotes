@@ -78,6 +78,7 @@ export function NoteFields({
     assigned_lecturer_names?: string[];
     lecturer_names?: string[];
     contributor_name?: string;
+    is_sensitive?: boolean;
   };
 }) {
   return (
@@ -106,6 +107,22 @@ export function NoteFields({
           <SubjectOptions subjects={subjects} departments={departments} />
         </select>
       </label>
+      <fieldset className="rounded-xl border border-line p-4">
+        <legend className="px-1 text-sm font-semibold">Who can open this note?</legend>
+        <label className="mt-2 flex items-start gap-3 text-sm">
+          <input type="checkbox" name="is_sensitive" value="on"
+            defaultChecked={note?.is_sensitive === true} className="mt-1 h-4 w-4" />
+          <span>
+            <strong>Verified students only</strong> — past papers, self-made mock papers,
+            revision or other sensitive preparation material.
+          </span>
+        </label>
+        <p className="mt-2 text-xs leading-5 text-muted">
+          Everyone can see the title, description and tags in search. Only
+          Student Card-approved SMIU accounts can open the pages.
+          Do not upload leaked, unauthorized or unreleased exam material.
+        </p>
+      </fieldset>
       <p className="text-sm text-muted">Contributor credit comes from your verified student profile. Lecturer names are inherited from the subject catalogue.</p>
       <label className="block text-sm font-medium">
         Tags <span className="text-muted">(optional)</span>
