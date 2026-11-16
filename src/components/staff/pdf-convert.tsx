@@ -17,6 +17,8 @@ export function PdfConvert({ id }: { id: string }) {
   const [preview, setPreview] = useState<{ old: string; optimized: string } | null>(null);
   const [useOptimized, setUseOptimized] = useState(false);
   const [workingMode, setWorkingMode] = useState<"benchmark" | "convert" | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [failure, setFailure] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const router = useRouter();
   useEffect(() => () => controller.current?.abort(), []);
@@ -32,7 +34,9 @@ export function PdfConvert({ id }: { id: string }) {
     controller.current = abort;
     setBusy(true);
     setWorkingMode(benchmark ? "benchmark" : "convert");
-    setMessage("Loading the private PDF…");
+    setMessage("Opening your PDF securely…");
+    setProgress(null);
+    setFailure(false);
     if (benchmark) { setStats(null); setUseOptimized(false); setPreview(null); }
     try {
       const original = await originalForConversion(id);
@@ -52,7 +56,11 @@ export function PdfConvert({ id }: { id: string }) {
           setPreview({ old: URL.createObjectURL(old), optimized: URL.createObjectURL(optimized) });
         },
         signal: abort.signal,
-        progress: setMessage,
+        progress: (text) => {
+          setMessage(text);
+          const match = text.match(/(?:Converting|Uploading|Compared) page (\\d+) of (\\d+)/);
+          if (match) setProgress({done: Number(match[1]),total: Number(match[2])});
+        },
         begin: async (count, sha) => {
           if (benchmark) return;
           const result = await beginRender(id, count, sha);
@@ -78,8 +86,10 @@ export function PdfConvert({ id }: { id: string }) {
       setMessage("Verifying and sealing converted pages…");
       const result = await mediaOperation(id, "finalize", renderId);
       if (result.error) throw new Error(result.error);
-      setMessage(`${result.success ?? "Conversion complete."} Uploaded ${mib(outcome.selectedBytes)} MiB of watermarked WebP pages.`);
+      setProgress({done:outcome.pages,total:outcome.pages});
+      setMessage(`All ${outcome.pages} pages are ready. ${mib(outcome.selectedBytes)} MiB of watermarked WebP stored privately. Review the preview below before asking an admin to publish.`);
     } catch (error) {
+      if (!benchmark) setFailure(true);
       setMessage(
         abort.signal.aborted
           ? "Conversion cancelled. Reset converted pages before retrying."
@@ -96,28 +106,54 @@ export function PdfConvert({ id }: { id: string }) {
   }
   return (
     <div className="mt-5 space-y-4">
-      <p className="text-sm text-muted">
-        Convert every page to watermarked WebP in this browser. Keep this tab
-        open. Maximum 60 pages; the original stays private.
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => void convert(true)}
-          disabled={busy}
-          className="min-h-11 rounded-xl border border-line bg-surface-solid px-5 py-3 font-medium text-foreground disabled:opacity-60"
-        >
-          {workingMode === "benchmark" ? "Comparing…" : "Compare WebP sizes (no upload)"}
-        </button>
+      <div className="rounded-2xl border border-accent/30 bg-accent/5 p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent">Next step · Required</p>
+            <h3 className="mt-2 font-heading text-xl font-bold text-foreground">Prepare your PDF for viewing</h3>
+          </div>
+          <span className="rounded-full border border-line px-3 py-1 text-xs text-muted">Automatic page conversion</span>
+        </div>
+        <p className="mt-3 text-sm leading-6 text-muted">
+          Your original PDF is already uploaded. Click the button below once.
+          We’ll create protected, watermarked pages and securely upload them for readers.
+          You don’t need to change any settings.
+        </p>
+        <ol className="mt-4 list-inside list-decimal space-y-1 text-xs leading-5 text-muted">
+          <li>Prepare pages (this step)</li>
+          <li>Review the converted pages</li>
+          <li>Admin approves and publishes the note</li>
+        </ol>
         <button
           type="button"
           onClick={() => void convert(false)}
           disabled={busy}
-          className="min-h-11 rounded-xl bg-accent-fill px-5 py-3 font-medium text-white disabled:opacity-60"
+          className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent-fill px-6 py-3 text-base font-semibold text-white disabled:cursor-wait disabled:opacity-60 sm:w-auto"
         >
-          {workingMode === "convert" ? "Converting…" : "Convert PDF to pages"}
+          {workingMode === "convert" ? "Preparing your pages…" : "Prepare pages for publishing →"}
         </button>
+        {busy && workingMode==="convert" && (
+          <p className="mt-3 text-xs text-muted">Keep this tab open until the pages are ready. You can continue editing your note afterwards.</p>
+        )}
       </div>
+      <details className="rounded-xl border border-line p-4">
+        <summary className="cursor-pointer text-sm font-medium text-foreground">
+          Advanced (optional): Compare WebP file sizes
+        </summary>
+        <p className="mt-3 text-sm leading-6 text-muted">
+          Optional for experienced contributors. Compare image quality and storage size
+          before choosing optimized pages. This comparison does not upload or modify anything.
+          Skipping it is perfectly fine.
+        </p>
+        <button
+          type="button"
+          onClick={() => void convert(true)}
+          disabled={busy}
+          className="mt-3 min-h-11 rounded-xl border border-line bg-surface-solid px-4 py-2 text-sm font-medium disabled:opacity-60"
+        >
+          {workingMode === "benchmark" ? "Comparing image sizes…" : "Compare file sizes (no upload)"}
+        </button>
+      </details>
       {stats && (
         <section className="space-y-3 rounded-xl border border-line p-4" aria-label="Compression benchmark">
           <h3 className="font-semibold">Read-only comparison — {stats.pages} pages</h3>
@@ -150,6 +186,14 @@ export function PdfConvert({ id }: { id: string }) {
           </label>
         </section>
       )}
+      {busy && progress && (
+        <div className="rounded-xl border border-line p-4" role="status" aria-live="polite">
+          <div className="flex justify-between gap-3 text-sm"><span>{message}</span><strong>{progress.done} / {progress.total} pages</strong></div>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-solid" role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done} aria-label="PDF page progress">
+            <div className="h-full rounded-full bg-accent-fill transition-all" style={{width:`${Math.min(100,Math.round(progress.done/Math.max(1,progress.total)*100))}%`}} />
+          </div>
+        </div>
+      )}
       {busy && (
         <button
           type="button"
@@ -159,9 +203,8 @@ export function PdfConvert({ id }: { id: string }) {
           Cancel conversion
         </button>
       )}
-      <p role="status" className="text-sm text-muted">
-        {message}
-      </p>
+      {message && <p role="status" className={`text-sm ${failure ? "text-rose-500" : "text-muted"}`}>{message}</p>}
+      {failure && <p className="text-sm text-muted">If the conversion stopped after uploading pages, use <strong>Reset converted pages</strong> below before retrying. Your original PDF remains safe.</p>}
     </div>
   );
 }

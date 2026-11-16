@@ -62,24 +62,30 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </section>
       <section className="glass-panel p-6 sm:p-10">
-        <h2 className="font-heading text-xl font-semibold">Private PDF</h2>
+        <h2 className="font-heading text-xl font-semibold">Step 2 · Prepare PDF pages</h2>
         {object ? (
           <div className="mt-4 space-y-5">
             <p className="text-muted">
-              Original PDF is stored privately. Readers receive page images
-              only.
+              <span className="font-semibold text-emerald-500">✓ PDF uploaded successfully.</span>{" "}
+              Your original stays private. Readers see only protected watermarked page images.
             </p>
             {editable && (!render || render.state === "uploading") && (
               <PdfConvert id={id} />
             )}
             {editable && (
-              <ActionForm
-                action={removePdf}
-                label="Remove PDF"
-                confirm="Remove this private PDF? You will need to upload it again."
-              >
-                <input type="hidden" name="id" value={id} />
-              </ActionForm>
+              <details className="rounded-xl border border-line p-4">
+                <summary className="cursor-pointer text-sm text-muted">Need to replace your uploaded PDF?</summary>
+                <p className="my-3 text-sm text-muted">
+                  Only remove the PDF if you uploaded the wrong file. This does not publish anything.
+                </p>
+                <ActionForm
+                  action={removePdf}
+                  label="Remove uploaded PDF"
+                  confirm="Remove the uploaded PDF? You will need to upload it again."
+                >
+                  <input type="hidden" name="id" value={id} />
+                </ActionForm>
+              </details>
             )}
           </div>
         ) : (
@@ -93,22 +99,27 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
       </section>
       <section className="glass-panel p-6 sm:p-10">
         <h2 className="font-heading text-xl font-semibold">
-          Converted pages and publishing
+          Step 3 · Review and publish
         </h2>
         <p className="my-4 text-muted">
-          {render
-            ? `${render.page_count} pages · ${render.state}`
-            : "Convert the original PDF before publishing."}
+          {render?.state==="ready"
+            ? `✓ ${render.page_count} pages prepared. Preview every page below before publication.`
+            : render?.state==="uploading"
+              ? `Conversion not finished yet (${render.page_count} pages expected). If interrupted, reset below and prepare again.`
+              : "First prepare your PDF pages in Step 2 above. This section will unlock once conversion finishes."}
         </p>
         {render?.state === "ready" && (
           <Link
             href={`/staff/notes/${id}/preview`}
-            className="mb-5 inline-block text-accent"
+            className="mb-5 inline-flex min-h-11 items-center rounded-xl bg-accent-fill px-5 py-3 font-semibold text-white"
           >
-            Preview all pages
+            Review pages before publishing →
           </Link>
         )}
         {editable && render && (
+          <details className="mt-5 rounded-xl border border-line p-4">
+            <summary className="cursor-pointer text-sm text-muted">Conversion interrupted or incorrect? Reset prepared pages</summary>
+            <p className="mt-3 text-sm text-muted">Only use this if conversion failed or you need to start again. Your original PDF is kept.</p>
           <ActionForm
             action={manageMedia}
             label="Reset converted pages"
@@ -117,6 +128,10 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
             <input type="hidden" name="id" value={id} />
             <input type="hidden" name="op" value="reset" />
           </ActionForm>
+          </details>
+        )}
+        {editable && render?.state === "ready" && staff.role !== "admin" && (
+          <p className="mt-4 rounded-xl border border-line p-4 text-sm text-muted">After reviewing your pages, your draft is ready for admin approval. An administrator will publish it.</p>
         )}
         {staff.role === "admin" &&
           ((editable && render?.state === "ready") || !editable) && (
