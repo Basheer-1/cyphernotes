@@ -19,6 +19,7 @@ export function NoteCards({
               {note.department_name} · {note.subject_code} · Semester{" "}
               {note.semester}
             </p>
+            {note.is_sensitive && <span className="mt-3 inline-flex w-fit items-center rounded-full border border-amber-500/40 px-3 py-1 text-xs font-semibold text-amber-500">Verified students only</span>}
             <Heading className="mt-3 break-words text-xl font-semibold">
               <Link
                 prefetch={false}
@@ -47,7 +48,7 @@ export function NoteCards({
               href={`/notes/${note.id}`}
               className="mt-auto pt-6 text-sm font-semibold text-accent"
             >
-              Read notes <span aria-hidden="true">→</span>
+              {note.is_sensitive ? "View protected note" : "Read notes"} <span aria-hidden="true">→</span>
             </Link>
           </article>
         </Reveal>
