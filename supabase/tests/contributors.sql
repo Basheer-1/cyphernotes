@@ -54,7 +54,7 @@ do $$declare c jsonb;begin
 end$$;
 select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
-do $declare draft uuid; scope jsonb;begin
+do $$declare draft uuid; scope jsonb;begin
  assert private.is_staff(),'Approval did not grant current session';
  scope:=public.contributor_upload_scope();
  if coalesce((scope->>'eligible')::boolean,false) is not true then
