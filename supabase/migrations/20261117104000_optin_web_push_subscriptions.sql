@@ -45,7 +45,7 @@ where not exists(select 1 from vault.decrypted_secrets
   where name='smiunotes_push_dispatch_token');
 
 create or replace function public.web_push_public_key()
-returns text language sql stable security invoker set search_path=''
+returns text language sql stable security definer set search_path=''
 as $ select public_key from private.web_push_config where singleton=true $;
 revoke all on function public.web_push_public_key() from public,anon;
 grant execute on function public.web_push_public_key() to authenticated;
