@@ -52,7 +52,7 @@ async function Article({params}: Props) {
         {update.source_type==="community_report" && <p className="mt-2 text-xs text-amber-500">Community-submitted information. Not an official university statement.</p>}
       </section>
       {isUpdateExpired(update.deadline_date) && <p className="mt-6 rounded-xl border border-amber-500/40 p-4 text-sm text-amber-500">This notice is expired and remains available for reference. Do not assume any application, event or deadline is still open.</p>}
-      <p className="mt-8 text-xs text-muted">This is an independent student-maintained archive, not an official SMIU communication channel. When details change, the university's primary notice takes precedence.</p>
+      <p className="mt-8 text-xs text-muted">This is an independent student-maintained archive, not an official SMIU communication channel. When details change, the university&apos;s primary notice takes precedence.</p>
     </article>
     <div className="mt-7"><Link href="/updates" className="text-sm font-medium text-accent">← Back to all updates</Link></div>
   </main>;
