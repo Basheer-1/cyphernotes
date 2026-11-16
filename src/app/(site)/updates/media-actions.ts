@@ -9,8 +9,18 @@ async function invoke(id: string, body: Record<string, unknown>) {
   const { data, error } = await actor.db.functions.invoke("updates-media", {
     body: { ...body, id },
   });
-  if (error || !data || data.error)
-    return { ok: false, error: typeof data?.error === "string" ? data.error : "Private R2 image service unavailable" } as const;
+  if (error || !data || data.error) {
+    // Non-2xx Supabase Functions errors still include useful JSON in context.
+    // Do not hide 409/403 as a generic "service unavailable" message.
+    let serverMessage: unknown = data?.error;
+    if (!serverMessage && error && "context" in error && error.context instanceof Response) {
+      const context = await error.context.json().catch(() => null);
+      serverMessage = context?.error;
+    }
+    const safeMessage = typeof serverMessage === "string" && serverMessage.length <= 240
+      ? serverMessage : "Image upload could not finish. Refresh and try again.";
+    return { ok: false, error: safeMessage } as const;
+  }
   return { ok: true, data } as const;
 }
 export async function prepareUpdateCover(id: string, bytes: number) {
