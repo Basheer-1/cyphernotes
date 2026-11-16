@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getOwnedNote } from "@/lib/notes/data";
 import { getCatalogue } from "@/lib/catalogue/data";
+import { getContributorScope, scopedCatalogue, scopeHelp } from "@/lib/notes/contributor-scope";
 import { ActionForm } from "@/components/staff/action-form";
 import { NoteFields, AttributionFields } from "@/components/staff/fields";
 import { PdfConvert } from "@/components/staff/pdf-convert";
@@ -19,6 +20,9 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { db, note, staff } = await getOwnedNote(id);
   const catalogue = await getCatalogue();
+  const scope = await getContributorScope(db);
+  const options = scopedCatalogue(scope, catalogue.departments, catalogue.subjects);
+  const selectedIsAllowed = options.subjects.some(s => s.id === note.subject_id);
   // The Edge function is the authority for object presence for either provider.
   // In particular, existing migrated R2 PDFs have no Supabase Storage row.
   const original = await invokeNoteMedia(db, { op: "original-info", id });
@@ -40,11 +44,14 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
           {note.title}
         </h1>
         <div className="mt-6">
-          {editable ? (
+          {editable && selectedIsAllowed ? (
             <ActionForm action={updateDraft} label="Save details">
               <input type="hidden" name="id" value={id} />
-              <NoteFields {...catalogue} note={note} />
+              <p className="mb-4 rounded-xl border border-line p-3 text-sm text-muted">{scopeHelp(scope)}</p>
+              <NoteFields {...options} note={note} />
             </ActionForm>
+          ) : editable ? (
+            <p className="rounded-xl border border-line p-4 text-sm text-muted">{scopeHelp(scope)} This draft belongs to a different or unassigned semester. Ask an administrator to update your semester or resolve the draft subject before editing.</p>
           ) : staff.role === "admin" ? (
             <ActionForm
               action={updatePublishedAttribution}
