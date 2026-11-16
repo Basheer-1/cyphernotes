@@ -11,6 +11,7 @@ async function encode(file: File): Promise<Blob> {
   try {
     if (bitmap.width < 150 || bitmap.height < 150 || bitmap.width * bitmap.height > 25_000_000)
       throw Error("Image dimensions are too small or too large.");
+    let best: Blob | null = null;
     for (const edge of [2400, 2100, 1800]) {
       const factor = Math.min(1, edge / Math.max(bitmap.width, bitmap.height));
       const canvas = document.createElement("canvas");
@@ -26,10 +27,14 @@ async function encode(file: File): Promise<Blob> {
         for (const q of [0.88, 0.8, 0.72]) {
           const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve,"image/webp",q));
           if (!blob || blob.type !== "image/webp") throw Error("Your browser cannot encode WebP.");
-          if (blob.size >= 50 && blob.size <= 3145728) return blob;
+          if (blob.size >= 50 && blob.size <= 3145728) {
+            if (!best || blob.size < best.size) best = blob;
+            if (blob.size <= file.size * 0.85) return blob;
+          }
         }
       } finally { canvas.width=0;canvas.height=0; }
     }
+    if (best) return best;
     throw Error("This picture is too complex. Try a smaller original image.");
   } finally { bitmap.close(); }
 }
@@ -47,6 +52,10 @@ export function UpdateCoverUpload({ id, hasCover, status }:{
     setBusy(true);setMessage("Compressing the image for R2…");
     try {
       const blob=await encode(file);
+      const originalKiB=(file.size/1024).toFixed(0);
+      const optimizedKiB=(blob.size/1024).toFixed(0);
+      const delta=Math.round((1-blob.size/file.size)*100);
+      setMessage(`Compressed JPG/PNG/WebP in your browser: ${originalKiB} KiB → ${optimizedKiB} KiB WebP (${delta >= 0 ? delta+"% smaller" : Math.abs(delta)+"% larger"}). Uploading…`);
       const ticket=await prepareUpdateCover(id,blob.size);
       if(!ticket.ok)throw Error(ticket.error);
       const {url,headers,path}=ticket.data as {url:string;headers:Record<string,string>;path:string};
@@ -57,7 +66,7 @@ export function UpdateCoverUpload({ id, hasCover, status }:{
       setMessage("Verifying image in R2…");
       const finished=await finishUpdateCover(id,path);
       if(!finished.ok)throw Error(finished.error);
-      setMessage(`Cover saved in R2 (${(blob.size/1048576).toFixed(2)} MiB). Refreshing…`);
+      setMessage(`Cover saved in private R2 as compressed WebP (${originalKiB} KiB original → ${optimizedKiB} KiB WebP). Refreshing…`);
       if(input.current)input.current.value="";
       router.refresh();
     }catch(e) {setMessage(e instanceof Error?e.message:"Unable to upload image.");}
