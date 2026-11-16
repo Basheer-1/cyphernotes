@@ -42,3 +42,9 @@ No destructive migration, credential rotation, service configuration mutation, d
 - Vercel preview: `dpl_FYhbKssmdkrndm8Nup3tmi9S2KpD` at `https://cyphernotes-jb63t7kbv-muhammadbasheer600-1622.vercel.app` — READY, build log contains no reported build errors.
 - Preview is protected by Vercel Authentication; unauthenticated browser request was not sufficient to perform a real-user browser audit. Do not disable protection to test it.
 - Production release **not yet completed**. R2 signed-URL, receipt/card API live authorization, mobile Lighthouse, and live URL/header checks still need authenticated testing where feasible.
+
+## Live public-domain and media checks (16 November 2026 UTC)
+- GitHub Actions run `43962426250`: **PASS** all 15 independent public HTTP checks of `https://smiunotes.com`. Home, Updates, sitemap and robots returned 200; CSP, HSTS, X-Frame-Options, nosniff and Referrer-Policy were configured; framework header was absent; probes for `/.env`, `/.env.local`, `/.git/config` and `/.vercel/project.json` were 404; unauthenticated synthetic student-card API request redirected (307). No real student ID or media accessed.
+- GitHub Actions run `43962871409`: **PASS** full CI and hosted anonymous/storage/media script. Public note original PDF was not available through public Storage; public WebP signed page fetched with expected MIME, 60s TTL was checked, and a subsequent fetch after real expiry was denied. No signed URL was logged. The script also probed the five private bucket public routes with synthetic paths.
+- These tests do **not** prove cross-account IDOR resistance for real authenticated users or mobile Core Web Vitals. Vercel preview is SSO protected, and no authenticated browser session was available to complete a full visual audit.
+- No Supabase, R2, Vercel environment variable, or student record was changed by these tests.
