@@ -25,7 +25,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: path === "/" ? "weekly" : "monthly",
     priority: path === "/" ? 1 : 0.6,
   }));
-  const [notes, updates] = await Promise.all([getSitemapNotes(), getSitemapUpdates()]);
+  // Keep the combined sitemap below the protocol's 50,000-URL limit.
+  const updates = await getSitemapUpdates(49000);
+  const notes = await getSitemapNotes(Math.max(0, 49000 - updates.length));
   return [...pages, ...updates.map(update => ({
     url: `${baseUrl}/updates/${update.slug}`,
     lastModified: update.updated_at,
