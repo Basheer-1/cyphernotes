@@ -4,7 +4,7 @@ import { deleteArchivedUpdate } from "../archive-actions";
 import { ArchiveBulkDelete } from "./archive-bulk-delete";
 import Link from "next/link";
 import { requireUpdatesActor } from "@/lib/updates/auth";
-import { UPDATE_CATEGORIES, UPDATE_SELECT, categoryLabels, streamLabels, type UniversityUpdate } from "@/lib/updates/types";
+import { UPDATE_CATEGORIES, UPDATE_SELECT, categoryLabels, streamLabels, isUpdateExpired, type UniversityUpdate } from "@/lib/updates/types";
 import { ActionForm } from "@/components/staff/action-form";
 import { saveUniversityUpdate, moderateUniversityUpdate } from "../actions";
 import { createClient } from "@/lib/supabase/server";
@@ -87,7 +87,7 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
       {actor.admin && status==="archived" && <ArchiveBulkDelete initialCount={count??0}/>}
       <div className="space-y-4">
         {updates.map(u=><details key={u.id} className="rounded-xl border border-line bg-surface-solid p-4">
-          <summary className="cursor-pointer break-words font-semibold">{u.title} <span className="ml-2 text-xs font-normal uppercase text-muted">{u.status} · {u.deadline_date ? (u.deadline_date < new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()) ? "Expired" : "Active") : "No deadline"} · {streamLabels[u.stream]} · {categoryLabels[u.category]}</span></summary>
+          <summary className="cursor-pointer break-words font-semibold">{u.title} <span className="ml-2 text-xs font-normal uppercase text-muted">{u.status} · {u.deadline_date ? (isUpdateExpired(u.deadline_date) ? "Expired" : "Active") : "No deadline"} · {streamLabels[u.stream]} · {categoryLabels[u.category]}</span></summary>
           <div className="mt-5 space-y-4">
             {u.cover_path && <a href={`/api/updates/image/${u.id}`} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-accent underline">View current cover image</a>}
             {u.status==="published" && <Link href={`/updates/${u.slug}`} className="text-sm text-accent">Open public article →</Link>}
