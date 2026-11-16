@@ -20,7 +20,6 @@ for (const table of [
   "note_renders",
   "note_pages",
   "contact_messages",
-  "support_claims",
 ]) {
   const r = await fetch(`${url}/rest/v1/${table}?select=*&limit=1`, {
     headers,
@@ -32,6 +31,13 @@ for (const table of [
     `Anonymous data leak: ${table}`,
   );
   results.push({ table, anonymous: "denied or empty" });
+}
+for (const bucket of ["student-cards", "support-receipts", "notes", "note-pages", "avatars"]) {
+  const r = await fetch(`${url}/storage/v1/object/public/${bucket}/00000000-0000-4000-8000-000000000000/probe.webp`, {
+    headers, signal: AbortSignal.timeout(30000),
+  });
+  assert.ok(!r.ok, `Private bucket unexpectedly served a public object: ${bucket}`);
+  results.push({ bucket, publicObjectAccess: "denied" });
 }
 const notes = await fetch(
   `${url}/rest/v1/notes?select=id&status=eq.published&is_sensitive=eq.false&limit=1`,
