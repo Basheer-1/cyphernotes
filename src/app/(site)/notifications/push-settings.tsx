@@ -14,8 +14,10 @@ function vapidBytes(base64url:string): ArrayBuffer {
 export function PushNotificationSettings({publicKey}:{publicKey:string|null}) {
   const [state,setState]=useState<State>("checking");
   const [message,setMessage]=useState("");
+  const [isIOS,setIsIOS]=useState(false);
   useEffect(()=>{
     let active=true;
+    setIsIOS(/iPhone|iPad|iPod/.test(navigator.userAgent));
     async function check(){
       if(!("serviceWorker" in navigator) || !("PushManager" in window) ||
          !("Notification" in window) || !window.isSecureContext) {
@@ -74,14 +76,13 @@ export function PushNotificationSettings({publicKey}:{publicKey:string|null}) {
       setState("off");setMessage("Phone notifications disabled for this browser.");
     }catch(e){setState("on");setMessage(e instanceof Error?e.message:"Could not disable push notifications.");}
   }
-  const supportsIOS=typeof navigator!=="undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent);
   return <div className="rounded-xl border border-line p-4 sm:p-5">
     <h3 className="text-base font-semibold">Phone & browser push notifications</h3>
     <p className="mt-2 text-sm leading-6 text-muted">
       Optional. Receive important SMIU updates and account alerts in your phone&apos;s
       notification panel, even when SMIUNotes is closed. New notes broadcasts are disabled.
     </p>
-    {supportsIOS && <p className="mt-3 text-sm text-muted">
+    {isIOS && <p className="mt-3 text-sm text-muted">
       iPhone/iPad: first open SMIUNotes in Safari, tap Share → Add to Home Screen,
       then open the installed app and enable notifications here.
     </p>}
