@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { mediaOperation } from "./media-actions";
 import { invokeNoteMedia } from "@/lib/media/staff-storage";
 import { getOwnedNote } from "@/lib/notes/data";
+import { getContributorScope } from "@/lib/notes/contributor-scope";
 import {
   field,
   UUID,
@@ -32,6 +33,15 @@ export async function createDraft(
         "Enter a title, subject, description and tags within the displayed limits.",
     };
   const db = await createClient();
+  const scope = await getContributorScope(db);
+  if (!scope.eligible) return { error: "Your department and current semester must be verified by an administrator before uploading notes." };
+  if (!scope.admin) {
+    const {data:subject,error:subjectError} = await db.from("subjects")
+      .select("id").eq("id",input.subjectId)
+      .eq("department_id",scope.department_id).eq("semester",scope.semester).maybeSingle();
+    if (subjectError || !subject)
+      return { error: "You can upload only for your verified department and assigned semester." };
+  }
   const { data: id, error } = await db.rpc("create_note_draft", {
     p_subject_id: input.subjectId,
     p_title: input.title,
@@ -65,6 +75,16 @@ export async function updateDraft(
   if (note.status !== "draft") return { error: "Only drafts can be edited." };
   if (!input)
     return { error: "Check the title, subject, description and tags." };
+  const scope = await getContributorScope(db);
+  if (!scope.eligible)
+    return { error: "Your current department/semester is not confirmed. Ask an administrator to assign your semester." };
+  if (!scope.admin) {
+    const {data:subject,error:subjectError} = await db.from("subjects").select("id")
+      .eq("id",input.subjectId).eq("department_id",scope.department_id)
+      .eq("semester",scope.semester).maybeSingle();
+    if (subjectError || !subject)
+      return { error: "Subject changes are limited to your verified department and current semester." };
+  }
   const { data, error } = await db
     .from("notes")
     .update({
