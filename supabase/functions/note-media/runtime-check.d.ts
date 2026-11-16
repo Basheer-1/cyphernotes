@@ -8,6 +8,6 @@ declare namespace Deno {
 declare module "aws4fetch" {
   export class AwsClient {
     constructor(options: Record<string, unknown>);
-    sign(input: string | URL, init?: RequestInit & { aws?: { signQuery?: boolean } }): Promise<Request>;
+    sign(input: string | URL, init?: RequestInit & { aws?: { signQuery?: boolean; allHeaders?: boolean } }): Promise<Request>;
   }
 }
