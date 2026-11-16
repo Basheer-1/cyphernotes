@@ -1,6 +1,8 @@
 name: Public HTTP Security Smoke
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '15 4 * * 0' # Weekly 09:15 Pakistan time, Sunday
   push:
     branches: [audit/security-seo-nov-2026]
 permissions:
