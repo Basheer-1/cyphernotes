@@ -18,7 +18,7 @@ async function EditorAdmin() {
     </section>
     <section className="glass-panel p-6 sm:p-8">
       <h2 className="text-xl font-semibold">Grant or revoke role</h2>
-      <p className="mt-2 text-sm text-muted">Enter a verified student's ID. Other roles, notes and account permissions will remain unchanged.</p>
+      <p className="mt-2 text-sm text-muted">Enter a verified student&apos;s ID. Other roles, notes and account permissions will remain unchanged.</p>
       <div className="mt-5">
         <ActionForm action={assignUpdatesEditor} label="Apply role change" confirm="Change this student's Updates Editor permission?">
           <label className="block text-sm font-medium">Verified Student ID
