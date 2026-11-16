@@ -17,7 +17,7 @@ export function PushNotificationSettings({publicKey}:{publicKey:string|null}) {
   const [isIOS,setIsIOS]=useState(false);
   useEffect(()=>{
     let active=true;
-    setIsIOS(/iPhone|iPad|iPod/.test(navigator.userAgent));
+
     async function check(){
       if(!("serviceWorker" in navigator) || !("PushManager" in window) ||
          !("Notification" in window) || !window.isSecureContext) {
@@ -26,6 +26,7 @@ export function PushNotificationSettings({publicKey}:{publicKey:string|null}) {
       try {
         const registration=await navigator.serviceWorker.getRegistration("/push-sw.js");
         const subscription=await registration?.pushManager.getSubscription();
+        if(active)setIsIOS(/iPhone|iPad|iPod/.test(navigator.userAgent));
         if(active)setState(subscription?"on":"off");
       } catch {if(active)setState("unsupported");}
     }
