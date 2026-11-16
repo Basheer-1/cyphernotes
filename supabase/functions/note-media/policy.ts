@@ -6,17 +6,18 @@ export const MAX_TOTAL_BYTES = 24 * 1024 * 1024;
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export function canRead(
-  note: { status: string; contributor_id: string },
+  note: { status: string; contributor_id: string; is_sensitive?: boolean },
   actor: { id: string; role: string } | null,
+  verifiedStudent = false,
 ) {
-  return (
-    note.status === "published" ||
-    Boolean(
-      actor &&
-      (actor.role === "admin" ||
-        (actor.role === "contributor" && actor.id === note.contributor_id)),
-    )
-  );
+  if (note.status === "published") {
+    return !note.is_sensitive || verifiedStudent;
+  }
+  // Drafts remain private to their contributor and admins.
+  return Boolean(actor && (
+    actor.role === "admin" ||
+    (actor.role === "contributor" && actor.id === note.contributor_id)
+  ));
 }
 export function webpDimensions(
   b: Uint8Array,
