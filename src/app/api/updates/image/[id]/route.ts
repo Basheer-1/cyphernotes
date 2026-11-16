@@ -34,7 +34,7 @@ export async function GET(
     const signed = new URL(data.url);
     const pathPrefix = `/updates/${id}/`;
     if (signed.protocol !== "https:" ||
-        !/^[a-f0-9]{32}\\.r2\\.cloudflarestorage\\.com$/i.test(signed.hostname) ||
+        !/^[a-f0-9]{32}[.]r2[.]cloudflarestorage[.]com$/i.test(signed.hostname) ||
         !signed.pathname.includes(pathPrefix) ||
         !signed.pathname.endsWith(".webp") ||
         !signed.searchParams.has("X-Amz-Signature")) {
