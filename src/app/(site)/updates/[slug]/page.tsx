@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import { UPDATE_SELECT, categoryLabels, streamLabels, sourceLabels, dateDisplay, trustedSourceUrl, isUpdateExpired, getUpdateDeadlineState, deadlineBadgeClasses, deadlineBadgeLabels, type UniversityUpdate } from "@/lib/updates/types";
 type Props = { params: Promise<{slug:string}> };
@@ -11,7 +12,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   if (!/^[a-z0-9-]{1,120}$/.test(slug)) return {title:"University updates"};
   const db = await createClient();
   const {data} = await db.from("university_updates").select("title,summary").eq("slug",slug).eq("status","published").maybeSingle();
-  return data ? {title:`${data.title} | SMIU Updates`,description:data.summary} : {title:"Update not found"};
+  return data ? publicPageMetadata(`/updates/${slug}`, `${data.title} | SMIU Updates`, data.summary) : {title:"Update not found",robots:{index:false,follow:false}};
 }
 async function Article({params}: Props) {
   await connection(); // Expired/active badge must use request-time date.
@@ -51,7 +52,7 @@ async function Article({params}: Props) {
         {update.source_type==="community_report" && <p className="mt-2 text-xs text-amber-500">Community-submitted information. Not an official university statement.</p>}
       </section>
       {isUpdateExpired(update.deadline_date) && <p className="mt-6 rounded-xl border border-amber-500/40 p-4 text-sm text-amber-500">This notice is expired and remains available for reference. Do not assume any application, event or deadline is still open.</p>}
-      <p className="mt-8 text-xs text-muted">This is an independent student-maintained archive, not an official SMIU communication channel. When details change, the university's primary notice takes precedence.</p>
+      <p className="mt-8 text-xs text-muted">This is an independent student-maintained archive, not an official SMIU communication channel. When details change, the university&apos;s primary notice takes precedence.</p>
     </article>
     <div className="mt-7"><Link href="/updates" className="text-sm font-medium text-accent">← Back to all updates</Link></div>
   </main>;

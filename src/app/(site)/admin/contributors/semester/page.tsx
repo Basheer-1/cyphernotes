@@ -32,7 +32,7 @@ async function FormPage() {
       </ActionForm>
     </div>
     <p className="mt-5 text-xs leading-5 text-muted">
-      This changes only the student's recorded semester. Department is read from
+      This changes only the student&apos;s recorded semester. Department is read from
       their verified roster profile, not typed by the contributor. Existing
       published notes and R2 files are preserved. Admin roles retain catalogue-level
       access across departments.

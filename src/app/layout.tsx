@@ -55,6 +55,28 @@ export const metadata: Metadata = {
   },
 };
 
+
+const siteStructuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://smiunotes.com/#website",
+      name: "SMIUNotes",
+      url: "https://smiunotes.com",
+      description: "Independent student-contributed study notes and updates for SMIU students.",
+      inLanguage: "en",
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://smiunotes.com/#organization",
+      name: "SMIUNotes",
+      url: "https://smiunotes.com",
+      description: "An independent, student-run SMIU study resource; not an official university website.",
+    },
+  ],
+};
+
 /*
  * Apply the saved theme before React hydration.
  *
@@ -83,6 +105,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="light" suppressHydrationWarning>
       <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteStructuredData).replace(/</g, "\\u003c") }} />
         <script
           id="cypher-theme-init"
           dangerouslySetInnerHTML={{ __html: themeScript }}

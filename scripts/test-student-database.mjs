@@ -9,7 +9,29 @@ create function auth.jwt() returns jsonb language sql stable as $$select coalesc
 grant usage on schema auth to anon,authenticated;grant execute on function auth.uid(),auth.jwt() to anon,authenticated;
 create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 create table storage.objects(id uuid default gen_random_uuid() primary key,bucket_id text references storage.buckets(id),name text,metadata jsonb default '{}'::jsonb);
-alter table storage.objects enable row level security;grant usage on schema storage to anon,authenticated;grant select,insert,update,delete on storage.objects to anon,authenticated;`);
+alter table storage.objects enable row level security;grant usage on schema storage to anon,authenticated;grant select,insert,update,delete on storage.objects to anon,authenticated;
+
+-- PGlite stand-ins for Supabase-hosted extensions. Local tests never send requests.
+create schema cron; create table cron.job(jobname text primary key);
+create function cron.schedule(p_name text,p_schedule text,p_command text)
+ returns bigint language plpgsql as $cron$ begin
+ insert into cron.job(jobname) values(p_name) on conflict(jobname) do nothing;
+ return 1; end $cron$;
+create function cron.unschedule(p_name text) returns boolean language plpgsql as $cron$
+ begin delete from cron.job where jobname=p_name;return true; end $cron$;
+create schema vault;
+create table vault.decrypted_secrets(name text primary key,decrypted_secret text);
+create function vault.create_secret(p_secret text,p_name text,p_description text)
+ returns uuid language plpgsql as $vault$ begin
+ insert into vault.decrypted_secrets(name,decrypted_secret) values(p_name,p_secret)
+ on conflict(name) do nothing;return gen_random_uuid();end $vault$;
+-- Deterministic-shape random bytes shim for test fixtures only; hosted pgcrypto is unaffected.
+create function gen_random_bytes(n integer) returns bytea language sql volatile as $bytes$
+ select decode(substr(repeat(md5(random()::text), greatest(1,ceil(n / 16.0)::integer)),1,n * 2),'hex') $bytes$;
+create schema extensions; create schema net;
+create function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds integer)
+ returns bigint language sql as $net$ select 1::bigint $net$;
+`);
 try {
   for (const name of (await readdir("supabase/migrations"))
     .filter((x) => x.endsWith(".sql"))
@@ -22,7 +44,7 @@ try {
     const migration = await readFile("supabase/migrations/" + name, "utf8");
     await db.exec(name.endsWith("_provisional_student_card_verification.sql")
       ? migration.slice(0, migration.indexOf("create extension if not exists pg_cron")) + "commit;"
-      : migration);
+      : migration.replace("create extension if not exists pg_net with schema extensions;", ""));
     console.log("PASS " + name);
   }
   await db.exec(

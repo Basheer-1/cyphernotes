@@ -24,6 +24,7 @@
     "test:contact": "node --import tsx --test tests/contact.test.mjs",
     "test:production": "node --import tsx --test tests/production.test.mjs",
     "audit:secrets": "node scripts/audit-secrets.mjs",
+    "audit:history": "node scripts/audit-git-history.mjs",
     "test:launch": "node scripts/test-launch-gate.mjs",
     "test:students": "node --import tsx --test tests/students.test.mjs",
     "test:students:db": "node scripts/test-student-database.mjs",

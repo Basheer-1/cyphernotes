@@ -182,7 +182,7 @@ export function PdfConvert({ id }: { id: string }) {
           <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" checked={useOptimized}
               onChange={e => setUseOptimized(e.target.checked)} disabled={busy} />
-            <span>Use optimized WebP for this draft's next conversion (optional). Review all pages before publishing.</span>
+            <span>Use optimized WebP for this draft&apos;s next conversion (optional). Review all pages before publishing.</span>
           </label>
         </section>
       )}

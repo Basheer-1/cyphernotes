@@ -8,7 +8,9 @@ insert into private.approved_students(student_id,student_name,verified_email,ema
 values('UI-001','Approved Example','profile@example.test',now(),'fa000000-0000-4000-8000-000000000001','active');
 insert into private.student_identities(user_id,student_id) values('fa000000-0000-4000-8000-000000000001','UI-001');
 insert into private.student_sessions(session_id,user_id,expires_at) values('fb000000-0000-4000-8000-000000000001','fa000000-0000-4000-8000-000000000001',now()+interval '1 hour');
-insert into public.staff_members(user_id,role) values('fa000000-0000-4000-8000-000000000002','contributor');
+insert into public.staff_members(user_id,role) values('fa000000-0000-4000-8000-000000000002','admin');
+-- Fixture setup requires an authorized actor under the current note-subject trigger.
+select set_config('request.jwt.claim.sub','fa000000-0000-4000-8000-000000000002',true);
 insert into public.departments(id,name,slug) values('fc000000-0000-4000-8000-000000000001','UI Department','ui-fixture');
 insert into public.subjects(id,department_id,name,code,semester,lecturer_names) values('fd000000-0000-4000-8000-000000000001','fc000000-0000-4000-8000-000000000001','Fixture Subject','UI101',1,array['Catalogue Alpha','Catalogue Beta']);
 insert into public.notes(id,subject_id,contributor_id,title,lecturer_names,assigned_lecturer_names) values

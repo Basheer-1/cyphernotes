@@ -11,7 +11,7 @@ insert into auth.sessions(id,user_id) values
 insert into private.approved_students(student_id,student_name,verified_email,email_verified_at,auth_user_id,account_status,department) values
 ('VIP-001','Alpha Student','applicant@example.test',now(),'ca000000-0000-4000-8000-000000000001','active','VIP One'),
 ('VIP-002','Beta Student','peer@example.test',now(),'ca000000-0000-4000-8000-000000000002','active','VIP Two');
-update private.approved_students set verification_status='verified', student_card_verified_at=now(),provisional_until=null where student_id in ('VIP-001','VIP-002');
+update private.approved_students set semester=1, verification_status='verified', student_card_verified_at=now(),provisional_until=null where student_id in ('VIP-001','VIP-002');
 insert into private.student_identities(user_id,student_id) values('ca000000-0000-4000-8000-000000000001','VIP-001'),('ca000000-0000-4000-8000-000000000002','VIP-002');
 insert into private.student_sessions(session_id,user_id) values('cb000000-0000-4000-8000-000000000001','ca000000-0000-4000-8000-000000000001'),('cb000000-0000-4000-8000-000000000002','ca000000-0000-4000-8000-000000000002');
 insert into public.staff_members(user_id,role) values('ca000000-0000-4000-8000-000000000003','admin');
@@ -54,8 +54,12 @@ do $$declare c jsonb;begin
 end$$;
 select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
-do $$declare draft uuid;begin
+do $$declare draft uuid; scope jsonb;begin
  assert private.is_staff(),'Approval did not grant current session';
+ scope:=public.contributor_upload_scope();
+ if coalesce((scope->>'eligible')::boolean,false) is not true then
+   raise exception 'Fixture contributor scope denied: %',scope;
+ end if;
  draft:=public.create_note_draft('cd000000-0000-4000-8000-000000000001','Private VIP draft','',array[]::text[],array['Spoof Lecturer'],'Spoof Credit');
  assert (select contributor_name='Alpha Student' and cardinality(assigned_lecturer_names)=0 from public.notes where id=draft),'Untrusted draft credit or lecturer override accepted';
  begin update public.notes set status='published' where id=draft;raise exception 'Contributor published';exception when insufficient_privilege then null;end;
@@ -70,8 +74,11 @@ do $$begin
  update public.notes set title='Stolen draft' where title='Private VIP draft';assert not found,'Peer edited draft';
 end$$;
 reset role;
+-- Historical cross-department fixture simulates administrator-owned publication.
+-- A contributor must not gain cross-department upload permissions.
 -- Multiple published notes/department + two page records per note. Counts are
 -- per note, exclude draft/failed render, and a contributor can rank in both.
+select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000003',true);
 insert into public.notes(id,subject_id,contributor_id,title) values
 ('ce000000-0000-4000-8000-000000000001','cd000000-0000-4000-8000-000000000001','ca000000-0000-4000-8000-000000000001','Published one'),
 ('ce000000-0000-4000-8000-000000000002','cd000000-0000-4000-8000-000000000002','ca000000-0000-4000-8000-000000000001','Published two');
@@ -107,6 +114,8 @@ do $$begin assert (select count(*) from storage.objects where bucket_id='avatars
 reset role;
 -- A larger catalogue: top ten cap, deterministic ties, directory pagination,
 -- future departments and private student photos.
+-- Administrator creates the synthetic leaderboard records, not a contributor.
+select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000003',true);
 insert into auth.users(id,email) select md5('vip-tie-user-'||g)::uuid,'tie-'||g||'@example.test' from generate_series(1,32)g;
 insert into public.staff_members(user_id,role) select md5('vip-tie-user-'||g)::uuid,'contributor' from generate_series(1,32)g;
 insert into public.notes(id,subject_id,contributor_id,title,contributor_name) select md5('vip-tie-note-'||g)::uuid,'cd000000-0000-4000-8000-000000000001',md5('vip-tie-user-'||g)::uuid,'Tie note '||g,'Tie Name' from generate_series(1,30)g;
