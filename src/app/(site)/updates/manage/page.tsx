@@ -34,18 +34,12 @@ function UpdateForm({ update }: {update?:UniversityUpdate}) {
           {UPDATE_CATEGORIES.map(c=><option key={c} value={c}>{categoryLabels[c]}</option>)}
         </select>
       </label>
-      <label className="block text-sm font-medium">Where did you get this update?
-        <select name="source_type" required defaultValue={update?.source_type ?? "community_report"} className={input}>
-          <option value="university_website">Official SMIU website (original link required)</option>
-          <option value="campus_notice">University circular / campus notice</option>
-          <option value="community_report">Student group / other third-party report</option>
-        </select>
-        <span className="mt-1 block text-xs font-normal text-muted">For source credibility only—not a public filter. Outside opportunities from other organizations normally use third-party report.</span>
-      </label>
+      {/* Preserve existing editorial provenance without a confusing input. */}
+      <input type="hidden" name="source_type" value={update?.source_type ?? "community_report"}/>
       <label className="block text-sm font-medium">Source name
         <input name="source_label" required minLength={3} maxLength={160} defaultValue={update?.source_label} className={input} placeholder="SMIU website, Registrar Office, student group…"/>
       </label>
-      <label className="block text-sm font-medium sm:col-span-2">Original source URL (https:// only, optional unless University website)
+      <label className="block text-sm font-medium sm:col-span-2">Original source URL (optional, https:// only)
         <input name="source_url" type="url" maxLength={1500} defaultValue={update?.source_url ?? ""} className={input} placeholder="https://www.smiu.edu.pk/..."/>
       </label>
       <label className="block text-sm font-medium">Event / announcement date
@@ -55,7 +49,7 @@ function UpdateForm({ update }: {update?:UniversityUpdate}) {
         <input name="deadline_date" type="date" defaultValue={update?.deadline_date ?? ""} className={input}/>
       </label>
     </div>
-    <p className="text-xs leading-5 text-muted">All published updates are visible to everyone. Mention relevant departments in the headline/body if useful. Copy the facts, not someone else's article. Do not publish personal information or screenshots of private student chats. University website sources must link to a smiu.edu.pk page. An administrator reviews publication.</p>
+    <p className="text-xs leading-5 text-muted">All published updates are visible to everyone. Mention relevant departments in the headline/body if useful. Copy the facts, not someone else's article. Do not publish personal information or screenshots of private student chats. Original source links help students verify announcements. An administrator reviews publication.</p>
   </ActionForm>;
 }
 async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,page?:string}>}) {
@@ -93,7 +87,7 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
       {actor.admin && status==="archived" && <ArchiveBulkDelete initialCount={count??0}/>}
       <div className="space-y-4">
         {updates.map(u=><details key={u.id} className="rounded-xl border border-line bg-surface-solid p-4">
-          <summary className="cursor-pointer break-words font-semibold">{u.title} <span className="ml-2 text-xs font-normal uppercase text-muted">{u.status} · {streamLabels[u.stream]} · {categoryLabels[u.category]}</span></summary>
+          <summary className="cursor-pointer break-words font-semibold">{u.title} <span className="ml-2 text-xs font-normal uppercase text-muted">{u.status} · {u.deadline_date ? (u.deadline_date < new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()) ? "Expired" : "Active") : "No deadline"} · {streamLabels[u.stream]} · {categoryLabels[u.category]}</span></summary>
           <div className="mt-5 space-y-4">
             {u.cover_path && <a href={`/api/updates/image/${u.id}`} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-accent underline">View current cover image</a>}
             {u.status==="published" && <Link href={`/updates/${u.slug}`} className="text-sm text-accent">Open public article →</Link>}
