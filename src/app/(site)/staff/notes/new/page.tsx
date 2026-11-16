@@ -2,13 +2,15 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth/staff";
 import { getCatalogue } from "@/lib/catalogue/data";
+import { getContributorScope, scopedCatalogue, scopeHelp } from "@/lib/notes/contributor-scope";
 import { ActionForm } from "@/components/staff/action-form";
 import { NoteFields } from "@/components/staff/fields";
 import { createDraft } from "../actions";
 export const metadata = { title: "New draft" };
 async function NewDraft() {
   const staff = await requireStaff();
-  const catalogue = await getCatalogue();
+  const [catalogue, scope] = await Promise.all([getCatalogue(),getContributorScope()]);
+  const options = scopedCatalogue(scope, catalogue.departments, catalogue.subjects);
   return (
     <section className="glass-panel p-6 sm:p-10">
       <Link href="/staff" className="text-sm text-accent">
@@ -19,13 +21,14 @@ async function NewDraft() {
         Add the note details first, then upload your PDF. Drafts are private to
         you and administrators.
       </p>
-      {catalogue.subjects.length ? (
+      <p className="my-4 rounded-xl border border-line p-4 text-sm text-muted">{scopeHelp(scope)}</p>
+      {options.subjects.length ? (
         <ActionForm action={createDraft} label="Create draft">
-          <NoteFields {...catalogue} />
+          <NoteFields {...options} />
         </ActionForm>
       ) : (
         <p className="text-muted">
-          No subjects have been added yet.{" "}
+          {!scope.eligible ? "Your upload permissions need confirmation." : "No subjects are catalogued for your assigned department and semester yet."}{" "}
           {staff.role === "admin" ? (
             <Link href="/admin/catalogue" className="text-accent">
               Set up the catalogue
