@@ -3,13 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { UPDATE_SELECT, categoryLabels, streamLabels, sourceLabels, dateDisplay, trustedSourceUrl, type UniversityUpdate } from "@/lib/updates/types";
+import { UPDATE_SELECT, categoryLabels, streamLabels, sourceLabels, dateDisplay, trustedSourceUrl, isUpdateExpired, type UniversityUpdate } from "@/lib/updates/types";
 type Props = { params: Promise<{slug:string}> };
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params;
   if (!/^[a-z0-9-]{1,120}$/.test(slug)) return {title:"University updates"};
   const db = await createClient();
-  const {data} = await db.from("university_updates").select("title,summary").eq("slug",slug).eq("status","published").or(`deadline_date.is.null,deadline_date.gte.${new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}`).maybeSingle();
+  const {data} = await db.from("university_updates").select("title,summary").eq("slug",slug).eq("status","published").maybeSingle();
   return data ? {title:`${data.title} | SMIU Updates`,description:data.summary} : {title:"Update not found"};
 }
 async function Article({params}: Props) {
@@ -17,7 +17,7 @@ async function Article({params}: Props) {
   if(!/^[a-z0-9-]{1,120}$/.test(slug)) notFound();
   const db=await createClient();
   const {data,error}=await db.from("university_updates").select(UPDATE_SELECT)
-    .eq("slug",slug).eq("status","published").or(`deadline_date.is.null,deadline_date.gte.${new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}`).maybeSingle();
+    .eq("slug",slug).eq("status","published").maybeSingle();
   if(error) throw new Error("Unable to load this update.");
   if(!data) notFound();
   const update=data as UniversityUpdate;
@@ -27,6 +27,7 @@ async function Article({params}: Props) {
     <article className="glass-panel mt-6 p-6 sm:p-12">
       <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
         <span className="rounded-full border border-line px-3 py-1 text-accent">{streamLabels[update.stream]}</span>
+        <span className={`rounded-full border px-3 py-1 ${isUpdateExpired(update.deadline_date)?"border-rose-500/40 text-rose-500":"border-emerald-500/40 text-emerald-500"}`}>{isUpdateExpired(update.deadline_date)?"Expired":"Active"}</span>
         {update.is_pinned && <span className="rounded-full border border-amber-500/40 px-3 py-1 text-amber-500">Important</span>}
         <span className="text-muted">{categoryLabels[update.category]}</span>
       </div>
@@ -36,7 +37,7 @@ async function Article({params}: Props) {
         <div><dt className="text-muted">Published</dt><dd className="mt-1 font-medium">{dateDisplay(update.published_at)}</dd></div>
         <div><dt className="text-muted">Who can read it?</dt><dd className="mt-1 font-medium">Everyone</dd></div>
         {update.event_date && <div><dt className="text-muted">Event / notice date</dt><dd className="mt-1 font-medium">{update.event_date}</dd></div>}
-        {update.deadline_date && <div><dt className="text-muted">Deadline</dt><dd className="mt-1 font-semibold text-amber-500">{update.deadline_date}</dd></div>}
+        {update.deadline_date && <div><dt className="text-muted">Deadline</dt><dd className={`mt-1 font-semibold ${isUpdateExpired(update.deadline_date)?"text-rose-500":"text-amber-500"}`}>{update.deadline_date}{isUpdateExpired(update.deadline_date)?" · Expired":""}</dd></div>}
       </dl>
       {update.cover_path && <figure className="mt-8 overflow-hidden rounded-xl border border-line bg-surface-solid"><a href={`/api/updates/image/${update.id}`} target="_blank" rel="noopener noreferrer" aria-label="View full notice image"><img src={`/api/updates/image/${update.id}`} alt={`Full image for ${update.title}`} className="h-auto w-full object-contain" /></a><figcaption className="p-3 text-center text-xs text-muted">Click the image to see its original resolution</figcaption></figure>}
       <div className="mt-8 space-y-5 whitespace-pre-wrap break-words text-base leading-8">{update.body}</div>
@@ -47,6 +48,7 @@ async function Article({params}: Props) {
           : <p className="mt-2 text-sm text-muted">No public online source attached. Confirm time-sensitive instructions with SMIU directly.</p>}
         {update.source_type==="community_report" && <p className="mt-2 text-xs text-amber-500">Community-submitted information. Not an official university statement.</p>}
       </section>
+      {isUpdateExpired(update.deadline_date) && <p className="mt-6 rounded-xl border border-amber-500/40 p-4 text-sm text-amber-500">This notice is expired and remains available for reference. Do not assume any application, event or deadline is still open.</p>}
       <p className="mt-8 text-xs text-muted">This is an independent student-maintained archive, not an official SMIU communication channel. When details change, the university's primary notice takes precedence.</p>
     </article>
     <div className="mt-7"><Link href="/updates" className="text-sm font-medium text-accent">← Back to all updates</Link></div>

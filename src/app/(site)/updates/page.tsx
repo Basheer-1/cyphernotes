@@ -3,13 +3,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getUpdatesActor } from "@/lib/updates/auth";
-import { UPDATE_SELECT, streamLabels, dateDisplay, type UniversityUpdate, type UpdateStream } from "@/lib/updates/types";
+import { UPDATE_SELECT, UPDATE_CATEGORIES, categoryLabels, streamLabels, dateDisplay, pakistanToday, isUpdateExpired, type UpdateCategory, type UniversityUpdate, type UpdateStream } from "@/lib/updates/types";
 
 export const metadata: Metadata = {
   title: "SMIU Updates & Student Opportunities",
   description: "SMIU campus news and student opportunities in one easy-to-search public archive.",
 };
-type Params = { q?: string; stream?: string; page?: string; sort?: string; deadlines?: string };
+type Params = { q?: string; stream?: string; category?: string; page?: string; sort?: string; deadlineStatus?: string };
 const input = "mt-1 min-h-11 w-full rounded-xl border border-line bg-surface-solid px-4 py-2.5 text-sm text-foreground";
 function url(filters: Record<string,string>, changes: Record<string,string>) {
   const p = new URLSearchParams({...filters,...changes});
@@ -21,16 +21,20 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
   const stream: UpdateStream | "" = p.stream==="campus" || p.stream==="opportunities" ? p.stream : "";
   const q = (p.q ?? "").trim().slice(0,120);
   const sort = p.sort==="oldest" ? "oldest" : "latest";
-  const deadlines = p.deadlines==="1" ? "1" : "";
+  const category: UpdateCategory | "" = UPDATE_CATEGORIES.includes(p.category as UpdateCategory) ? p.category as UpdateCategory : "";
+  const deadlineStatus = ["active","expired"].includes(p.deadlineStatus??"") ? p.deadlineStatus! : "";
+  const today = pakistanToday();
   const parsed = Number(p.page ?? "1");
   const page = Number.isSafeInteger(parsed) && parsed>0 && parsed<=10000 ? parsed : 1;
-  const filters = {stream,q,sort:sort==="oldest"?"oldest":"",deadlines};
+  const filters = {stream,category,q,sort:sort==="oldest"?"oldest":"",deadlineStatus};
   const db = await createClient();
   let query = db.from("university_updates").select(UPDATE_SELECT,{count:"exact"})
-    .eq("status","published").or(`deadline_date.is.null,deadline_date.gte.${new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}`);
+    .eq("status","published");
   if(stream) query=query.eq("stream",stream);
+  if(category) query=query.eq("category",category);
   if(q) query=query.textSearch("search_vector",q,{type:"plain",config:"english"});
-  if(deadlines) query=query.gte("deadline_date",new Date().toISOString().slice(0,10));
+  if(deadlineStatus==="expired") query=query.lt("deadline_date",today);
+  if(deadlineStatus==="active") query=query.or(`deadline_date.is.null,deadline_date.gte.${today}`);
   const perPage=12;
   const {data,error,count}=await query.order("is_pinned",{ascending:false})
     .order("published_at",{ascending:sort==="oldest"}).order("id")
@@ -39,7 +43,7 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
   const updates=(data??[]) as UniversityUpdate[];
   const total=count??0;
   const actor=await getUpdatesActor();
-  const hasFilter=Boolean(q||stream||deadlines||sort==="oldest");
+  const hasFilter=Boolean(q||stream||category||deadlineStatus||sort==="oldest");
   return <main className="mx-auto w-full max-w-7xl space-y-7 px-4 py-10 sm:px-6 sm:py-14">
     <header className="glass-panel p-7 sm:p-12">
       <p className="text-xs font-semibold uppercase tracking-widest text-accent">SMIU Notes · Student news desk</p>
@@ -78,21 +82,30 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
             aria-current={stream===value?"page":undefined}
             className={`rounded-full border px-4 py-2 text-sm font-semibold ${stream===value?"border-accent bg-accent-fill text-white":"border-line bg-surface-solid"}`}>{label}</Link>)}
       </nav>
-      <form method="get" action="/updates" role="search" className="mt-5 grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] md:items-end">
+      <form method="get" action="/updates" role="search" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
         {stream && <input type="hidden" name="stream" value={stream}/>}
         <label className="text-sm font-medium">Search all updates
           <input className={input} type="search" name="q" maxLength={120} defaultValue={q} placeholder="Exam, internship, CS, timetable…"/>
+        </label>
+        <label className="text-sm font-medium">Category
+          <select className={input} name="category" defaultValue={category}>
+            <option value="">All categories</option>
+            {UPDATE_CATEGORIES.map(c=><option key={c} value={c}>{categoryLabels[c]}</option>)}
+          </select>
+        </label>
+        <label className="text-sm font-medium">Deadline status
+          <select className={input} name="deadlineStatus" defaultValue={deadlineStatus}>
+            <option value="">All (Active &amp; Expired)</option>
+            <option value="active">Active</option>
+            <option value="expired">Expired</option>
+          </select>
         </label>
         <label className="text-sm font-medium">Sort by
           <select className={input} name="sort" defaultValue={sort}>
             <option value="latest">Newest first</option><option value="oldest">Oldest first</option>
           </select>
         </label>
-        <button className="min-h-11 rounded-xl bg-accent-fill px-6 py-2 font-semibold text-white">Search</button>
-        <label className="flex items-center gap-2 text-sm text-muted md:col-span-3">
-          <input name="deadlines" type="checkbox" value="1" defaultChecked={Boolean(deadlines)} />
-          Only show notices with upcoming deadlines
-        </label>
+        <button className="min-h-11 rounded-xl bg-accent-fill px-6 py-2 font-semibold text-white sm:col-span-2 lg:col-span-4">Apply filters</button>
       </form>
     </section>
     <section id="updates-feed" className="space-y-5">
@@ -101,11 +114,13 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
         <p role="status" className="text-sm text-muted">{total} result{total===1?"":"s"}</p>
       </div>
       {updates.length ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {updates.map((u,i)=><article key={u.id} className="glass-panel flex h-full flex-col overflow-hidden p-0">
+        {updates.map(u=><article key={u.id} className="glass-panel flex h-full flex-col overflow-hidden p-0">
           {u.cover_path && <Link href={`/updates/${u.slug}`} className="block overflow-hidden bg-surface-solid" aria-label={`Read ${u.title}`}><img src={`/api/updates/image/${u.id}`} alt={`Cover for ${u.title}`} loading="lazy" className="aspect-[16/10] w-full object-cover"/></Link>}
           <div className="flex flex-1 flex-col p-6">
           <div className="flex flex-wrap gap-2 text-xs font-semibold">
             <span className="rounded-full border border-line px-3 py-1 text-accent">{streamLabels[u.stream]}</span>
+            <span className="rounded-full border border-line px-3 py-1 text-muted">{categoryLabels[u.category]}</span>
+            <span className={`rounded-full border px-3 py-1 ${isUpdateExpired(u.deadline_date,today)?"border-rose-500/40 text-rose-500":"border-emerald-500/40 text-emerald-500"}`}>{isUpdateExpired(u.deadline_date,today)?"Expired":"Active"}</span>
             {u.is_pinned && <span className="rounded-full border border-amber-500/40 px-3 py-1 text-amber-500">Important</span>}
             {u.deadline_date && <span className="rounded-full border border-line px-3 py-1 text-muted">Deadline {u.deadline_date}</span>}
           </div>
