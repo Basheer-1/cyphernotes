@@ -50,7 +50,7 @@ function UpdateForm({ update }: {update?:UniversityUpdate}) {
         <input name="deadline_date" type="date" defaultValue={update?.deadline_date ?? ""} className={input}/>
       </label>
     </div>
-    <p className="text-xs leading-5 text-muted">All published updates are visible to everyone. Mention relevant departments in the headline/body if useful. Copy the facts, not someone else's article. Do not publish personal information or screenshots of private student chats. Original source links help students verify announcements. An administrator reviews publication.</p>
+    <p className="text-xs leading-5 text-muted">All published updates are visible to everyone. Mention relevant departments in the headline/body if useful. Copy the facts, not someone else&apos;s article. Do not publish personal information or screenshots of private student chats. Original source links help students verify announcements. An administrator reviews publication.</p>
   </ActionForm>;
 }
 async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,page?:string}>}) {
