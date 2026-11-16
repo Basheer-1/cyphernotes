@@ -47,6 +47,7 @@ export async function saveNotificationPreferences(
   });
   if (error) return { error: "Could not save notification settings. Please retry." };
   revalidatePath("/notifications");
+  revalidatePath("/profile");
   return { success: "Notification preferences saved." };
 }
 
