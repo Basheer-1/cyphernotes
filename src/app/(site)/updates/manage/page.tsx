@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { UpdateCoverUpload } from "./update-cover-upload";
 import { deleteArchivedUpdate } from "../archive-actions";
@@ -53,6 +54,7 @@ function UpdateForm({ update }: {update?:UniversityUpdate}) {
   </ActionForm>;
 }
 async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,page?:string}>}) {
+  await connection(); // Deadline badges use the request-time calendar.
   const actor=await requireUpdatesActor();
   const params=await searchParams;
   const status=["all","draft","published","archived"].includes(params.status??"") ? params.status! : "all";
