@@ -17,7 +17,7 @@ async function Article({params}: Props) {
   if(!/^[a-z0-9-]{1,120}$/.test(slug)) notFound();
   const db=await createClient();
   const {data,error}=await db.from("university_updates").select(UPDATE_SELECT)
-    .eq("slug",slug).eq("status","published").or(`deadline_date.is.null,deadline_date.gte.${new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}`).maybeSingle();
+    .eq("slug",slug).eq("status","published").maybeSingle();
   if(error) throw new Error("Unable to load this update.");
   if(!data) notFound();
   const update=data as UniversityUpdate;
