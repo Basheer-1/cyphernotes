@@ -79,7 +79,7 @@ export function PushNotificationSettings({publicKey}:{publicKey:string|null}) {
   return <div className="rounded-xl border border-line p-4 sm:p-5">
     <h3 className="text-base font-semibold">Phone & browser push notifications</h3>
     <p className="mt-2 text-sm leading-6 text-muted">
-      Optional. Receive important SMIU updates and account alerts in your phone&apos;s
+      On by default for important alerts once this device allows notifications. Receive SMIU updates and account alerts in your phone&apos;s
       notification panel, even when SMIUNotes is closed. New notes broadcasts are disabled.
     </p>
     {isIOS && <p className="mt-3 text-sm text-muted">
@@ -106,7 +106,7 @@ export function PushNotificationSettings({publicKey}:{publicKey:string|null}) {
           </button>
         )}
         <span className="text-xs text-muted">
-          {state==="on"?"Enabled on this device":state==="busy"?"Updating device…":"Off by default"}
+          {state==="on"?"Enabled on this device":state==="busy"?"Updating device…":"Browser permission required"}
         </span>
       </div>
     )}
