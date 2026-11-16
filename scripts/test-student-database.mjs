@@ -25,6 +25,9 @@ create function vault.create_secret(p_secret text,p_name text,p_description text
  returns uuid language plpgsql as $vault$ begin
  insert into vault.decrypted_secrets(name,decrypted_secret) values(p_name,p_secret)
  on conflict(name) do nothing;return gen_random_uuid();end $vault$;
+-- Deterministic-shape random bytes shim for test fixtures only; hosted pgcrypto is unaffected.
+create function gen_random_bytes(n integer) returns bytea language sql volatile as $bytes$
+ select decode(substr(repeat(md5(random()::text), greatest(1,ceil(n / 16.0)::integer)),1,n * 2),'hex') $bytes$;
 create schema extensions; create schema net;
 create function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds integer)
  returns bigint language sql as $net$ select 1::bigint $net$;
