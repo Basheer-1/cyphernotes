@@ -35,5 +35,10 @@ No destructive migration, credential rotation, service configuration mutation, d
 - ESLint, app typecheck and Edge typecheck reached PASS after correcting inherited lint and Edge declaration issues.
 - Direct anonymous RLS check: no Supabase Storage objects visible from any private bucket.
 - Admin RPC negative smoke test: sampled account-denial functions returned permission errors for synthetic unprivileged identity.
-- Main CI: **BLOCKED** in older `supabase/tests/final-ui.sql` fixture after new contributor department/semester authorization trigger. The fixture inserts notes without the now-required authenticated/verified context. Do not relax the production trigger; update the test fixture to represent a legitimate authorized administrator or contributor and rerun. Subsequent build steps have not completed.
+- Main GitHub CI: **PASS** on commit `c50369e215f3deb1a3505831cdbdf3bafbdcfe4e` (GitHub Actions run `43961220230`). Legacy final-ui and contributor test fixtures were adjusted to use authorized synthetic users; application authorization triggers were not weakened. Lint, typechecks, database tests, other unit/security tests and production build all passed.
 - No direct Cloudflare R2 signed-URL or browser performance verification from this environment. Vercel production is unchanged.
+
+## Preview deployment
+- Vercel preview: `dpl_FYhbKssmdkrndm8Nup3tmi9S2KpD` at `https://cyphernotes-jb63t7kbv-muhammadbasheer600-1622.vercel.app` — READY, build log contains no reported build errors.
+- Preview is protected by Vercel Authentication; unauthenticated browser request was not sufficient to perform a real-user browser audit. Do not disable protection to test it.
+- Production release **not yet completed**. R2 signed-URL, receipt/card API live authorization, mobile Lighthouse, and live URL/header checks still need authenticated testing where feasible.
