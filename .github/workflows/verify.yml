@@ -26,3 +26,6 @@ jobs:
       - run: npm run test:security
       - run: npm run test:auth && npm run test:notes && npm run test:browse && npm run test:contact && npm run test:media && npm run test:conversion && npm run test:production
       - run: npm run build
+      - name: Public production HTTP smoke (audit branch only)
+        if: github.head_ref == 'audit/security-seo-nov-2026' || github.ref == 'refs/heads/audit/security-seo-nov-2026'
+        run: node scripts/audit-public-http.mjs https://smiunotes.com
