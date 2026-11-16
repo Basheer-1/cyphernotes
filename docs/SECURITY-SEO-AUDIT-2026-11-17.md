@@ -1,0 +1,30 @@
+# SMIUNotes Security and SEO Audit — 17 November 2026
+
+Scope: university-scale Next.js/Supabase/Cloudflare R2 platform. Inspection is read-only; no student records, media or payment claims were altered.
+Source baseline: `64c57346b81fe392c9ee9da4b333274292349416`. Work branch: `audit/security-seo-nov-2026`.
+
+## Completed in this branch
+- Sitemap includes `/updates` and published update slugs, never drafts.
+- Updates archive and articles have consistent canonical/Open Graph metadata.
+- Minimal WebSite/independent student organisation JSON-LD on the root layout.
+- Full-history Git object credential pattern scanner; CI fetches full history.
+- Read-only negative RPC regression test for three admin data-access functions.
+
+## Database checks (development project only)
+- All five Supabase storage buckets have `public=false` and size/MIME restrictions.
+- All public application tables inspected had RLS enabled.
+- 17 authenticated-callable SECURITY DEFINER functions: none have anonymous EXECUTE and all have a fixed search path. Eight admin-named functions reference explicit admin-role checks. This is structural inspection, **not** comprehensive proof against IDOR.
+- Synthetic authenticated non-admin was denied the sampled admin read RPCs. SQL smoke test uses a rollback.
+- An unprotected private table `private.contributor_phone_unlinks` has no direct anonymous/authenticated SELECT grants; review enabling RLS in a separate migration.
+- Security Advisor retains intentionally deny-by-default private tables and definer warnings; each warning should be triaged rather than blindly silenced.
+
+## Remaining verification before production promotion
+1. Run GitHub CI (including historical secret scanner and fresh `npm audit`); assess findings privately. Patterns are not exhaustive and large binary blobs are skipped.
+2. Run cross-owner tests with isolated real contributor/student accounts and direct PostgREST/R2 signed URL checks; verify draft, student-card, and support-receipt 403/404 denial. Never use live student data as fixtures.
+3. Verify HTTP to HTTPS, strict public file 404s, security headers, live CORS, crawl/canonicals, mobile Lighthouse and broken links on reachable preview/production host.
+4. Verify privilege guards for all 17 SECURITY DEFINER functions, admin event audit coverage, logging/alerts and leak prevention.
+5. Confirm unused dependencies before removal. Never remove dependencies based only on name-search without build and regression tests.
+6. Do not add malware scanning, enterprise SIEM, or broad paid SEO tools without demonstrated need.
+
+## Release gate
+No destructive migration, credential rotation, service configuration mutation, domain changes or production deploy was performed by this audit branch. Merge only after CI and runtime checks are satisfactory. Maintain secure backups and current student data.
