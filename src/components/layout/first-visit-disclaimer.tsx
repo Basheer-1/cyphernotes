@@ -23,6 +23,7 @@ export function FirstVisitDisclaimer() {
   function accept() {
     try { window.localStorage.setItem(storageKey, "accepted"); } catch { /* private browsing */ }
     setDismissed(true);
+    window.dispatchEvent(new Event("smiunotes:disclaimer-accepted"));
   }
   return (
     <div className="fixed inset-0 z-[1100] flex items-center justify-center overflow-y-auto bg-black/75 px-4 py-6"
