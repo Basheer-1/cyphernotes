@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -17,6 +18,7 @@ function url(filters: Record<string,string>, changes: Record<string,string>) {
   return "/updates" + (p.size ? "?" + p.toString() : "");
 }
 async function Archive({searchParams}:{searchParams:Promise<Params>}) {
+  await connection(); // Read current Karachi date only at request time.
   const p = await searchParams;
   const stream: UpdateStream | "" = p.stream==="campus" || p.stream==="opportunities" ? p.stream : "";
   const q = (p.q ?? "").trim().slice(0,120);
