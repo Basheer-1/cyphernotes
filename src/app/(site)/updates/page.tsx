@@ -1,15 +1,14 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import { getUpdatesActor } from "@/lib/updates/auth";
 import { UPDATE_SELECT, UPDATE_CATEGORIES, categoryLabels, streamLabels, dateDisplay, pakistanToday, getUpdateDeadlineState, deadlineBadgeLabels, deadlineBadgeClasses, type UpdateCategory, type UniversityUpdate, type UpdateStream } from "@/lib/updates/types";
 
-export const metadata: Metadata = {
-  title: "SMIU Updates & Student Opportunities",
-  description: "SMIU campus news and student opportunities in one easy-to-search public archive.",
-};
+export const metadata = publicPageMetadata("/updates",
+  "SMIU Updates & Student Opportunities",
+  "SMIU campus news and student opportunities in one easy-to-search public archive.");
 type Params = { q?: string; stream?: string; category?: string; page?: string; sort?: string; deadlineStatus?: string };
 const input = "mt-1 min-h-11 w-full rounded-xl border border-line bg-surface-solid px-4 py-2.5 text-sm text-foreground";
 function url(filters: Record<string,string>, changes: Record<string,string>) {
