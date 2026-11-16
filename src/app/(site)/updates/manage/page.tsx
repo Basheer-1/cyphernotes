@@ -87,7 +87,13 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
       {actor.admin && status==="archived" && <ArchiveBulkDelete initialCount={count??0}/>}
       <div className="space-y-4">
         {updates.map(u=><details key={u.id} className="rounded-xl border border-line bg-surface-solid p-4">
-          <summary className="cursor-pointer break-words font-semibold">{u.title} <span className="ml-2 text-xs font-normal uppercase text-muted">{u.status} · {u.deadline_date ? (isUpdateExpired(u.deadline_date) ? "Expired" : "Active") : "No deadline"} · {streamLabels[u.stream]} · {categoryLabels[u.category]}</span></summary>
+          <summary className="cursor-pointer break-words font-semibold">{u.title}
+            <span className="ml-2 inline-flex flex-wrap items-center gap-2 align-middle text-xs font-normal">
+              <span className="rounded-full border border-line px-2 py-1 uppercase text-muted">{u.status}</span>
+              {u.status==="published" && <span className={`rounded-full border px-2 py-1 font-semibold ${isUpdateExpired(u.deadline_date)?"border-rose-500/40 text-rose-500":"border-emerald-500/40 text-emerald-500"}`}>{isUpdateExpired(u.deadline_date)?"Expired":"Active"}</span>}
+              <span className="text-muted">{streamLabels[u.stream]} · {categoryLabels[u.category]}</span>
+            </span>
+          </summary>
           <div className="mt-5 space-y-4">
             {u.cover_path && <a href={`/api/updates/image/${u.id}`} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-accent underline">View current cover image</a>}
             {u.status==="published" && <Link href={`/updates/${u.slug}`} className="text-sm text-accent">Open public article →</Link>}
