@@ -33,3 +33,19 @@ export async function clearNotifications(): Promise<ActionState> {
   return { success: "Your notifications inbox has been cleared." };
 }
 
+
+/** Only optional broadcasts can be muted. Account, security and admin
+ * approval messages always remain enabled. */
+export async function saveNotificationPreferences(
+  _state: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { db } = await requireReader();
+  const { error } = await db.rpc("set_my_notification_preferences", {
+    p_updates: form.get("notify_updates") === "on",
+    p_notes: form.get("notify_notes") === "on",
+  });
+  if (error) return { error: "Could not save notification settings. Please retry." };
+  revalidatePath("/notifications");
+  return { success: "Notification preferences saved." };
+}
