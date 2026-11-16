@@ -5,7 +5,7 @@ import { deleteArchivedUpdate } from "../archive-actions";
 import { ArchiveBulkDelete } from "./archive-bulk-delete";
 import Link from "next/link";
 import { requireUpdatesActor } from "@/lib/updates/auth";
-import { UPDATE_CATEGORIES, UPDATE_SELECT, categoryLabels, streamLabels, isUpdateExpired, type UniversityUpdate } from "@/lib/updates/types";
+import { UPDATE_CATEGORIES, UPDATE_SELECT, categoryLabels, streamLabels, isUpdateExpired, getUpdateDeadlineState, deadlineBadgeClasses, deadlineBadgeLabels, type UniversityUpdate } from "@/lib/updates/types";
 import { ActionForm } from "@/components/staff/action-form";
 import { saveUniversityUpdate, moderateUniversityUpdate } from "../actions";
 import { createClient } from "@/lib/supabase/server";
@@ -92,7 +92,7 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
           <summary className="cursor-pointer break-words font-semibold">{u.title}
             <span className="ml-2 inline-flex flex-wrap items-center gap-2 align-middle text-xs font-normal">
               <span className="rounded-full border border-line px-2 py-1 uppercase text-muted">{u.status}</span>
-              {u.status==="published" && <span className={`rounded-full border px-2 py-1 font-semibold ${isUpdateExpired(u.deadline_date)?"border-rose-500/40 text-rose-500":"border-emerald-500/40 text-emerald-500"}`}>{isUpdateExpired(u.deadline_date)?"Expired":"Active"}</span>}
+              {u.status==="published" && <span className={`rounded-full border px-2 py-1 font-semibold ${deadlineBadgeClasses[getUpdateDeadlineState(u.deadline_date,u.event_date)]}`}>{deadlineBadgeLabels[getUpdateDeadlineState(u.deadline_date,u.event_date)]}</span>}
               <span className="text-muted">{streamLabels[u.stream]} · {categoryLabels[u.category]}</span>
             </span>
           </summary>
