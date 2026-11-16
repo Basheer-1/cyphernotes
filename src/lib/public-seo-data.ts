@@ -20,7 +20,7 @@ async function anonymousClient() {
 export const getPublicNoteMetadata = cache(async (id: string) => {
   if (!UUID.test(id)) return null;
   const db = await anonymousClient();
-  const { data, error } = await db.from("notes").select("id,title,description")
+  const { data, error } = await db.from("notes").select("id,title,description,is_sensitive")
     .eq("id", id).eq("status", "published").not("active_render_id", "is", null).maybeSingle();
   if (error) throw new Error("Unable to load published note metadata.");
   return data;
