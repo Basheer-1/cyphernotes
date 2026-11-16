@@ -71,16 +71,6 @@ export async function moderateUniversityUpdate(_prev: ActionState, form: FormDat
   const id = field(form,"id"), operation = field(form,"operation");
   if (!UUID.test(id) || !["publish","archive","draft"].includes(operation))
     return { error: "Invalid update action." };
-  if (operation === "publish") {
-    const {data:post,error:lookupError}=await actor.db.from("university_updates")
-      .select("deadline_date").eq("id",id).maybeSingle();
-    if (lookupError || !post) return {error:"Update not found."};
-    const today=new Intl.DateTimeFormat("en-CA",{
-      timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit",
-    }).format(new Date());
-    if(post.deadline_date && post.deadline_date < today)
-      return {error:"Deadline has passed. Update the deadline or remove it before publishing."};
-  }
   const changes = operation === "publish"
     ? { status: "published", published_at: new Date().toISOString(), published_by: actor.user.id,
         is_pinned: field(form,"pinned") === "on" }
