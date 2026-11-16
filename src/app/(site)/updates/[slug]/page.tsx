@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import { UPDATE_SELECT, categoryLabels, streamLabels, sourceLabels, dateDisplay, trustedSourceUrl, isUpdateExpired, getUpdateDeadlineState, deadlineBadgeClasses, deadlineBadgeLabels, type UniversityUpdate } from "@/lib/updates/types";
 type Props = { params: Promise<{slug:string}> };
@@ -11,7 +12,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   if (!/^[a-z0-9-]{1,120}$/.test(slug)) return {title:"University updates"};
   const db = await createClient();
   const {data} = await db.from("university_updates").select("title,summary").eq("slug",slug).eq("status","published").maybeSingle();
-  return data ? {title:`${data.title} | SMIU Updates`,description:data.summary} : {title:"Update not found"};
+  return data ? publicPageMetadata(`/updates/${slug}`, `${data.title} | SMIU Updates`, data.summary) : {title:"Update not found",robots:{index:false,follow:false}};
 }
 async function Article({params}: Props) {
   await connection(); // Expired/active badge must use request-time date.
