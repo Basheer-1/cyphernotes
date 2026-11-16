@@ -28,3 +28,12 @@ Source baseline: `64c57346b81fe392c9ee9da4b333274292349416`. Work branch: `audit
 
 ## Release gate
 No destructive migration, credential rotation, service configuration mutation, domain changes or production deploy was performed by this audit branch. Merge only after CI and runtime checks are satisfactory. Maintain secure backups and current student data.
+
+## Confirmed CI and read-only audit results
+- Git history: PASS, 1,094 blobs examined, zero pattern hits, zero oversized blobs excluded (recognisable-pattern scan, not proof that all secrets are impossible).
+- Current npm advisory scan: PASS, 0 reported vulnerabilities. Current source/index secret scan passed.
+- ESLint, app typecheck and Edge typecheck reached PASS after correcting inherited lint and Edge declaration issues.
+- Direct anonymous RLS check: no Supabase Storage objects visible from any private bucket.
+- Admin RPC negative smoke test: sampled account-denial functions returned permission errors for synthetic unprivileged identity.
+- Main CI: **BLOCKED** in older `supabase/tests/final-ui.sql` fixture after new contributor department/semester authorization trigger. The fixture inserts notes without the now-required authenticated/verified context. Do not relax the production trigger; update the test fixture to represent a legitimate authorized administrator or contributor and rerun. Subsequent build steps have not completed.
+- No direct Cloudflare R2 signed-URL or browser performance verification from this environment. Vercel production is unchanged.
