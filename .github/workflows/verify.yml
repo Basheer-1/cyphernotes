@@ -29,3 +29,7 @@ jobs:
       - name: Public production HTTP smoke (audit branch only)
         if: github.head_ref == 'audit/security-seo-nov-2026' || github.ref == 'refs/heads/audit/security-seo-nov-2026'
         run: node scripts/audit-public-http.mjs https://smiunotes.com
+      - name: Hosted anonymous RLS and media-signing audit (audit branch only)
+        if: github.head_ref == 'audit/security-seo-nov-2026' || github.ref == 'refs/heads/audit/security-seo-nov-2026'
+        timeout-minutes: 4
+        run: node scripts/audit-hosted-security.mjs
