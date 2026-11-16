@@ -169,7 +169,11 @@ Deno.serve(async (req: Request) => {
       updateQuery=post.cover_path ? updateQuery.eq("cover_path",post.cover_path)
         : updateQuery.is("cover_path",null);
       const {data:updated,error:saveError}=await updateQuery.select("id").maybeSingle();
-      if(saveError || !updated) return reply({error:"Draft changed during upload; refresh and retry"},409);
+      if(saveError) {
+        console.error("R2 cover metadata save failed", {code:saveError.code, message:saveError.message});
+        return reply({error:"The R2 image uploaded, but attaching it to the draft failed. Refresh and retry; contact the admin if it repeats."},409);
+      }
+      if(!updated) return reply({error:"Draft changed during upload; refresh and retry"},409);
       await db.from("update_cover_tickets").update({used:true}).eq("id",ticket.id);
       if(post.cover_path && post.cover_path!==newPath && validPath(id!,post.cover_path)) {
         try { await remove(post.cover_path); } catch { /* New verified cover is intact; old object may require manual cleanup. */ }
