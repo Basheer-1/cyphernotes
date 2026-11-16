@@ -41,3 +41,18 @@ export async function getSitemapNotes() {
   }
   return notes;
 }
+
+/** Public SMIU updates only. Anonymous read avoids indexing drafts and private student data. */
+export async function getSitemapUpdates() {
+  const db = await anonymousClient();
+  const updates: { slug: string; updated_at: string }[] = [];
+  for (let start = 0; start < 49000; start += 1000) {
+    const { data, error } = await db.from("university_updates")
+      .select("slug,updated_at").eq("status", "published")
+      .order("slug").range(start, start + 999);
+    if (error) throw new Error("Unable to generate published updates sitemap.");
+    updates.push(...data);
+    if (data.length < 1000) break;
+  }
+  return updates;
+}
