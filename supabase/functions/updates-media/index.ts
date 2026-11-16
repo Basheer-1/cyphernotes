@@ -119,8 +119,8 @@ Deno.serve(async (req: Request) => {
     if(error || !post) return reply({error:"Update not found"},404);
     const actor=await identity(req);
     const canEdit=Boolean(actor && (actor.admin || (actor.editor && actor.id===post.author_id)));
-    const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-    const publicVisible=post.status==="published" && (!post.deadline_date || post.deadline_date>=today);
+    // Past deadlines are informative; only explicit archival hides a post.
+    const publicVisible=post.status==="published";
     if(op==="read") {
       if(!publicVisible && !(actor?.admin || (actor?.editor && actor.id===post.author_id && post.status==="draft")))
         return reply({error:"Image unavailable"},404);
