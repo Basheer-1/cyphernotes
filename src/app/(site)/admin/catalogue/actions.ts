@@ -11,9 +11,17 @@ import {
 } from "@/lib/notes/validation";
 import type { ActionState } from "@/components/staff/action-form";
 
-const normalized = (value: string) => value.trim().replace(/\\s+/g, " ").toLocaleLowerCase("en-US");
-const duplicateError = (error: { code?: string } | null, message: string) =>
-  error?.code === "23505" ? message : "Unable to save catalogue entry. Please retry.";
+const normalized = (value: string) => value.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
+const duplicateError = (error: { code?: string } | null, message: string) => {
+  if (error?.code === "23505") return message;
+  if (error?.code === "23503") return "The selected course or department no longer exists. Refresh and try again.";
+  if (error?.code === "23514") return "A course field failed validation. Check its code, semester and lecturer names.";
+  if (error?.code === "42501") return "The catalogue database rejected your permissions. Contact an administrator with this error code: 42501.";
+  return "Could not save the catalogue entry. Please retry. If this continues, report the error code to an admin.";
+};
+const auditWriteError = (operation: string, error: { code?: string; message?: string } | null) => {
+  if (error) console.error("Catalogue write failed", { operation, code: error.code ?? "unknown" });
+};
 
 /** Lecturer identity is per offering, not globally unique across departments. */
 function duplicateLecturerMessage(names: string[]): string | null {
@@ -52,8 +60,10 @@ export async function saveDepartment(
         .select("id")
         .maybeSingle()
     : await db.from("departments").insert(input).select("id").single();
-  if (result.error || !result.data)
+  if (result.error || !result.data) {
+    auditWriteError("saveDepartment", result.error);
     return { error: duplicateError(result.error, "This department name or slug already exists. Use Edit instead.") };
+  }
   revalidatePath("/admin/catalogue");
   revalidatePath("/staff/notes/new");
   return { success: "Department saved." };
@@ -94,8 +104,10 @@ export async function saveSubject(
         .select("id")
         .maybeSingle()
     : await db.from("subjects").insert(input).select("id").single();
-  if (result.error || !result.data)
+  if (result.error || !result.data) {
+    auditWriteError("saveSubject", result.error);
     return { error: duplicateError(result.error, "This course code is already assigned in the selected department and semester.") };
+  }
   revalidatePath("/admin/catalogue");
   revalidatePath("/staff");
   revalidatePath("/");
@@ -142,7 +154,10 @@ export async function linkSharedCourse(
     semester: Number(semester),
     lecturer_names: lecturerNames,
   });
-  if (error) return { error: duplicateError(error, "This course already exists in the selected department and semester.") };
+  if (error) {
+    auditWriteError("linkSharedCourse", error);
+    return { error: duplicateError(error, "This course already exists in the selected department and semester.") };
+  }
   for (const path of ["/admin/catalogue", "/staff", "/browse", "/"])
     revalidatePath(path);
   return { success: "Course linked to department. Lecturer assignments are independent." };
@@ -168,7 +183,10 @@ export async function updateSharedCourse(
     return { error: `This shared course already exists: ${code} — ${name}. Use the existing entry instead.` };
   const { data, error } = await db.from("courses")
     .update({ code, name }).eq("id", id).select("id").maybeSingle();
-  if (error || !data) return { error: duplicateError(error, "This shared course already exists, or its code conflicts with a linked department offering.") };
+  if (error || !data) {
+    auditWriteError("updateSharedCourse", error);
+    return { error: duplicateError(error, "This shared course already exists, or its code conflicts with a linked department offering.") };
+  }
   for (const path of ["/admin/catalogue", "/staff", "/browse", "/"])
     revalidatePath(path);
   return { success: "Shared course updated across linked departments; lecturers and notes are preserved." };
