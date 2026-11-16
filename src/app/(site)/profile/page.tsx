@@ -3,11 +3,18 @@ import Link from "next/link";
 import { requireReader } from "@/lib/students/access";
 import { getStudentProfile } from "@/lib/students/profile";
 import { PhotoSettings } from "./photo-settings";
+import { ActionForm } from "@/components/staff/action-form";
+import { saveNotificationPreferences } from "../notifications/actions";
+import { PushNotificationSettings } from "../notifications/push-settings";
 export const metadata = { title: "Profile settings" };
 async function Content() {
   const { db } = await requireReader(),
     p = await getStudentProfile(db);
-  const { data: verification, error: verificationError } = await db.rpc("student_verification_status");
+  const [{ data: verification, error: verificationError }, { data: preferences }, { data: pushKey, error: keyError }] = await Promise.all([
+    db.rpc("student_verification_status"),
+    db.rpc("my_notification_preferences"),
+    db.rpc("web_push_public_key"),
+  ]);
   if (verificationError && p.role === "student")
     throw new Error("Unable to check Student ID verification. Please retry.");
   const needsStudentVerification =
@@ -49,6 +56,21 @@ async function Content() {
       </div>
       )}
       <PhotoSettings profile={p} />
+      <section className="mt-8 space-y-4" aria-labelledby="profile-notification-settings">
+        <h2 id="profile-notification-settings" className="text-lg font-semibold">Notification settings</h2>
+        <p className="text-sm text-muted">
+          Important account, verification and admin alerts stay enabled. University updates are enabled by default.
+          Notifications for every newly published note remain disabled for everyone.
+        </p>
+        <ActionForm action={saveNotificationPreferences} label="Save notification preferences">
+          <label className="flex min-h-11 items-center gap-3 text-sm">
+            <input name="notify_updates" type="checkbox" value="on"
+              defaultChecked={preferences?.notify_updates !== false} className="h-5 w-5" />
+            <span>University updates and opportunities</span>
+          </label>
+        </ActionForm>
+        <PushNotificationSettings publicKey={!keyError && typeof pushKey === "string" ? pushKey : null} />
+      </section>
       <div className="mt-8 rounded-xl border border-line p-5">
         <h2 className="text-lg font-semibold">My study library</h2>
         <p className="mt-2 text-sm text-muted">View bookmarks and track notes you have completed.</p>
