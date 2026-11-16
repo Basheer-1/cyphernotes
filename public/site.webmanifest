@@ -15,5 +15,9 @@
   ],
   "theme_color": "#0b0d10",
   "background_color": "#0b0d10",
-  "display": "standalone"
+  "display": "standalone",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "description": "SMIU student notes and university updates"
 }
