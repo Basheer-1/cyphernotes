@@ -35,7 +35,7 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
         <Link href="/staff" className="text-sm text-accent">
           Back to workspace
         </Link>
-        <p className="mt-5 text-sm text-accent capitalize">{note.status}</p>
+        <p className="mt-5 text-sm text-accent capitalize">{note.status}{note.is_sensitive ? " · Verified students only" : " · Public reading"}</p>
         <h1 className="mt-2 break-words font-heading text-3xl font-bold">
           {note.title}
         </h1>
@@ -143,7 +143,7 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
                       required
                       className="mt-1"
                     />
-                    I reviewed every converted page and approve public viewing.
+                    I reviewed every converted page and approve publishing with the selected student-access restriction.
                   </label>
                 )}
                 <input type="hidden" name="id" value={id} />
