@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireReader } from "@/lib/students/access";
 import { ActionForm } from "@/components/staff/action-form";
 import { readNotification, clearNotifications, saveNotificationPreferences } from "./actions";
+import { PushNotificationSettings } from "./push-settings";
 export const metadata = { title: "Notifications", robots: { index: false, follow: false } };
 type Notification = {
   id:string; category:string; title:string; message:string; href:string;
@@ -10,9 +11,10 @@ type Notification = {
 };
 async function Content() {
   const { db } = await requireReader();
-  const [{data,error},{data:preferences,error:prefError}] = await Promise.all([
+  const [{data,error},{data:preferences,error:prefError},{data:pushKey,error:keyError}] = await Promise.all([
     db.rpc("my_member_notifications"),
     db.rpc("my_notification_preferences"),
+    db.rpc("web_push_public_key"),
   ]);
   if (error || prefError) throw new Error("Notifications are unavailable. Please try again.");
   const items = (data?.items ?? []) as Notification[];
@@ -23,13 +25,13 @@ async function Content() {
       {items.length > 0 && <ActionForm action={clearNotifications} label="Clear all notifications" confirm="Clear all notifications from your inbox? This cannot be undone." />}
     </div>
     <p className="text-sm text-muted">
-      New university announcements, notes, verification decisions, contributor requests and account activity.
+      University announcements, verification decisions, contributor requests and important account activity.
       This inbox is available only to signed-in members.
     </p>
     <details className="rounded-xl border border-line p-4 sm:p-5">
       <summary className="cursor-pointer text-sm font-semibold text-foreground">Notification settings</summary>
       <p className="mt-3 text-sm text-muted">
-        Choose which announcements appear in your bell. Student Card verification,
+        Choose whether university announcements appear in your bell and phone push. Student Card verification,
         contributor decisions, account security and administrative approval requests
         always stay enabled.
       </p>
@@ -41,16 +43,11 @@ async function Content() {
               className="h-5 w-5" />
             <span>New university updates and opportunities</span>
           </label>
-          <label className="flex min-h-11 items-center gap-3 text-sm">
-            <input name="notify_notes" type="checkbox" value="on"
-              defaultChecked={preferences?.notify_notes !== false}
-              className="h-5 w-5" />
-            <span>New published study notes</span>
-          </label>
         </ActionForm>
       </div>
-      <p className="mt-3 text-xs text-muted">In-app alerts only. No email, phone or browser push notifications are sent.</p>
+      <p className="mt-3 text-xs text-muted">Alerts about every newly published note are turned off for everyone. Contributors still receive their own approval decisions.</p>
     </details>
+    <PushNotificationSettings publicKey={!keyError && typeof pushKey==="string" ? pushKey : null}/>
     {!items.length && <p className="rounded-xl border border-line p-5 text-muted">No notifications yet.</p>}
     <div className="space-y-4">
       {items.map(item => <article key={item.id}
