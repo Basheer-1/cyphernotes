@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +14,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   return data ? {title:`${data.title} | SMIU Updates`,description:data.summary} : {title:"Update not found"};
 }
 async function Article({params}: Props) {
+  await connection(); // Expired/active badge must use request-time date.
   const {slug}=await params;
   if(!/^[a-z0-9-]{1,120}$/.test(slug)) notFound();
   const db=await createClient();
