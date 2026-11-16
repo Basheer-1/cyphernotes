@@ -20,7 +20,26 @@ Deno.serve(async (req: Request) => {
   if (!token || token.length > 150) return new Response("Unauthorized",{status:401});
   const {data: authorized,error:authError} = await db.rpc("web_push_worker_auth",{p_token:token});
   if (authError || authorized !== true) return new Response("Unauthorized",{status:401});
-  const {data: config,error:configError} = await db.rpc("web_push_worker_config");
+  // First invocation initializes the P-256 keypair entirely inside the Edge
+  // runtime and encrypts the private key in PostgreSQL Vault.
+  let {data: config,error:configError} = await db.rpc("web_push_worker_config");
+  if (!configError && !config?.private_key) {
+    const pair=await crypto.subtle.generateKey(
+      {name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"],
+    );
+    const jwk=await crypto.subtle.exportKey("jwk",pair.privateKey);
+    const decode=(str:string)=>Uint8Array.from(atob(str.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+    const rawPublic=new Uint8Array(65);
+    rawPublic[0]=4;
+    rawPublic.set(decode(jwk.x!),1);
+    rawPublic.set(decode(jwk.y!),33);
+    const encode=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    const {error:initError}=await db.rpc("web_push_worker_initialize",{
+      p_public:encode(rawPublic),p_private:jwk.d!,
+    });
+    if(initError) console.error("Push worker VAPID initialization failed");
+    ({data:config,error:configError}=await db.rpc("web_push_worker_config"));
+  }
   if (configError || !config?.private_key || !config?.public_key) {
     console.error("Push worker missing VAPID configuration");
     return new Response("Push not configured",{status:503});
