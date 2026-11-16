@@ -114,6 +114,8 @@ do $$begin assert (select count(*) from storage.objects where bucket_id='avatars
 reset role;
 -- A larger catalogue: top ten cap, deterministic ties, directory pagination,
 -- future departments and private student photos.
+-- Administrator creates the synthetic leaderboard records, not a contributor.
+select set_config('request.jwt.claim.sub','ca000000-0000-4000-8000-000000000003',true);
 insert into auth.users(id,email) select md5('vip-tie-user-'||g)::uuid,'tie-'||g||'@example.test' from generate_series(1,32)g;
 insert into public.staff_members(user_id,role) select md5('vip-tie-user-'||g)::uuid,'contributor' from generate_series(1,32)g;
 insert into public.notes(id,subject_id,contributor_id,title,contributor_name) select md5('vip-tie-note-'||g)::uuid,'cd000000-0000-4000-8000-000000000001',md5('vip-tie-user-'||g)::uuid,'Tie note '||g,'Tie Name' from generate_series(1,30)g;
