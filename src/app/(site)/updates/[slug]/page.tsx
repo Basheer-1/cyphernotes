@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { UPDATE_SELECT, categoryLabels, streamLabels, sourceLabels, dateDisplay, trustedSourceUrl, isUpdateExpired, type UniversityUpdate } from "@/lib/updates/types";
+import { UPDATE_SELECT, categoryLabels, streamLabels, sourceLabels, dateDisplay, trustedSourceUrl, isUpdateExpired, getUpdateDeadlineState, deadlineBadgeClasses, deadlineBadgeLabels, type UniversityUpdate } from "@/lib/updates/types";
 type Props = { params: Promise<{slug:string}> };
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params;
@@ -29,7 +29,7 @@ async function Article({params}: Props) {
     <article className="glass-panel mt-6 p-6 sm:p-12">
       <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
         <span className="rounded-full border border-line px-3 py-1 text-accent">{streamLabels[update.stream]}</span>
-        <span className={`rounded-full border px-3 py-1 ${isUpdateExpired(update.deadline_date)?"border-rose-500/40 text-rose-500":"border-emerald-500/40 text-emerald-500"}`}>{isUpdateExpired(update.deadline_date)?"Expired":"Active"}</span>
+        <span className={`rounded-full border px-3 py-1 ${deadlineBadgeClasses[getUpdateDeadlineState(update.deadline_date,update.event_date)]}`}>{deadlineBadgeLabels[getUpdateDeadlineState(update.deadline_date,update.event_date)]}</span>
         {update.is_pinned && <span className="rounded-full border border-amber-500/40 px-3 py-1 text-amber-500">Important</span>}
         <span className="text-muted">{categoryLabels[update.category]}</span>
       </div>

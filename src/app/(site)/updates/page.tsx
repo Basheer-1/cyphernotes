@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getUpdatesActor } from "@/lib/updates/auth";
-import { UPDATE_SELECT, UPDATE_CATEGORIES, categoryLabels, streamLabels, dateDisplay, pakistanToday, isUpdateExpired, type UpdateCategory, type UniversityUpdate, type UpdateStream } from "@/lib/updates/types";
+import { UPDATE_SELECT, UPDATE_CATEGORIES, categoryLabels, streamLabels, dateDisplay, pakistanToday, getUpdateDeadlineState, deadlineBadgeLabels, deadlineBadgeClasses, type UpdateCategory, type UniversityUpdate, type UpdateStream } from "@/lib/updates/types";
 
 export const metadata: Metadata = {
   title: "SMIU Updates & Student Opportunities",
@@ -24,7 +24,7 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
   const q = (p.q ?? "").trim().slice(0,120);
   const sort = p.sort==="oldest" ? "oldest" : "latest";
   const category: UpdateCategory | "" = UPDATE_CATEGORIES.includes(p.category as UpdateCategory) ? p.category as UpdateCategory : "";
-  const deadlineStatus = ["active","expired"].includes(p.deadlineStatus??"") ? p.deadlineStatus! : "";
+  const deadlineStatus = ["active","expired","upcoming"].includes(p.deadlineStatus??"") ? p.deadlineStatus! : "";
   const today = pakistanToday();
   const parsed = Number(p.page ?? "1");
   const page = Number.isSafeInteger(parsed) && parsed>0 && parsed<=10000 ? parsed : 1;
@@ -36,7 +36,11 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
   if(category) query=query.eq("category",category);
   if(q) query=query.textSearch("search_vector",q,{type:"plain",config:"english"});
   if(deadlineStatus==="expired") query=query.lt("deadline_date",today);
-  if(deadlineStatus==="active") query=query.or(`deadline_date.is.null,deadline_date.gte.${today}`);
+  if(deadlineStatus==="upcoming") query=query.gt("event_date",today)
+    .or(`deadline_date.is.null,deadline_date.gte.${today}`);
+  if(deadlineStatus==="active") query=query.or(
+    `and(or(event_date.is.null,event_date.lte.${today}),or(deadline_date.is.null,deadline_date.gte.${today}))`
+  );
   const perPage=12;
   const {data,error,count}=await query.order("is_pinned",{ascending:false})
     .order("published_at",{ascending:sort==="oldest"}).order("id")
@@ -97,9 +101,10 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
         </label>
         <label className="text-sm font-medium">Deadline status
           <select className={input} name="deadlineStatus" defaultValue={deadlineStatus}>
-            <option value="">All (Active &amp; Expired)</option>
+            <option value="">All statuses</option>
             <option value="active">Active</option>
             <option value="expired">Expired</option>
+            <option value="upcoming">Upcoming</option>
           </select>
         </label>
         <label className="text-sm font-medium">Sort by
@@ -122,7 +127,7 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
           <div className="flex flex-wrap gap-2 text-xs font-semibold">
             <span className="rounded-full border border-line px-3 py-1 text-accent">{streamLabels[u.stream]}</span>
             <span className="rounded-full border border-line px-3 py-1 text-muted">{categoryLabels[u.category]}</span>
-            <span className={`rounded-full border px-3 py-1 ${isUpdateExpired(u.deadline_date,today)?"border-rose-500/40 text-rose-500":"border-emerald-500/40 text-emerald-500"}`}>{isUpdateExpired(u.deadline_date,today)?"Expired":"Active"}</span>
+            <span className={`rounded-full border px-3 py-1 ${deadlineBadgeClasses[getUpdateDeadlineState(u.deadline_date,u.event_date,today)]}`}>{deadlineBadgeLabels[getUpdateDeadlineState(u.deadline_date,u.event_date,today)]}</span>
             {u.is_pinned && <span className="rounded-full border border-amber-500/40 px-3 py-1 text-amber-500">Important</span>}
             {u.deadline_date && <span className="rounded-full border border-line px-3 py-1 text-muted">Deadline {u.deadline_date}</span>}
           </div>

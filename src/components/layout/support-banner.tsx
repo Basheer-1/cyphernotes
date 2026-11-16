@@ -12,13 +12,15 @@ export function SupportBanner() {
   const pathname = usePathname();
   const visible = useSyncExternalStore(subscribe,getVisible,()=>false);
   const [dismissed,setDismissed] = useState(false);
-  const [canDismiss,setCanDismiss] = useState(false);
+  const [secondsLeft,setSecondsLeft] = useState(10);
   const isBannerPage = pathname==="/support" || pathname.startsWith("/admin") || pathname.startsWith("/staff");
   useEffect(() => {
-    if (!visible || dismissed || isBannerPage || canDismiss) return;
-    const timer=window.setTimeout(()=>setCanDismiss(true),10000);
-    return ()=>window.clearTimeout(timer);
-  },[visible,dismissed,isBannerPage,canDismiss]);
+    if (!visible || dismissed || isBannerPage || secondsLeft === 0) return;
+    const interval = window.setInterval(() => {
+      setSecondsLeft(current => Math.max(0, current - 1));
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [visible, dismissed, isBannerPage, secondsLeft]);
   if (!visible || dismissed || isBannerPage) return null;
   return <aside aria-label="Support SMIU Notes" className="border-b border-line bg-surface-solid px-4 py-2.5">
     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center text-sm sm:justify-between sm:text-left">
@@ -31,9 +33,13 @@ export function SupportBanner() {
         <Link href="/support" className="inline-flex min-h-10 items-center rounded-xl border border-accent/40 px-4 font-semibold text-accent hover:bg-accent/10">
           Support the project
         </Link>
-        {canDismiss && <button type="button" aria-label="Dismiss support banner"
-          className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-line text-muted hover:text-foreground"
-          onClick={()=>{try{sessionStorage.setItem(key,"yes");}catch{}setDismissed(true);}}>×</button>}
+        <button type="button"
+          aria-label={secondsLeft > 0 ? `Close support banner available in ${secondsLeft} seconds` : "Dismiss support banner"}
+          disabled={secondsLeft > 0}
+          className="inline-flex min-h-10 min-w-12 items-center justify-center rounded-lg border border-line px-2 text-sm font-semibold text-muted transition-colors disabled:cursor-not-allowed disabled:opacity-60 enabled:hover:text-foreground"
+          onClick={()=>{if(secondsLeft>0)return;try{sessionStorage.setItem(key,"yes");}catch{}setDismissed(true);}}>
+          {secondsLeft>0 ? `${secondsLeft}s` : "×"}
+        </button>
       </div>
     </div>
   </aside>;
