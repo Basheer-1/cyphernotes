@@ -11,7 +11,7 @@ export async function getOwnedNote(id: string) {
   let query = db
     .from("notes")
     .select(
-      "id,title,description,subject_id,contributor_id,status,tags,lecturer_names,assigned_lecturer_names,contributor_name",
+      "id,title,description,subject_id,contributor_id,status,is_sensitive,tags,lecturer_names,assigned_lecturer_names,contributor_name",
     )
     .eq("id", id);
   // Published metadata is readable by everyone; explicitly restrict staff editing views.
