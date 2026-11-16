@@ -7,13 +7,17 @@ import { VerificationForm } from "@/app/verify/verification-form";
 export function AuthDialog({
   label,
   enabled,
+  autoOpen = false,
+  description,
   className = "min-h-11 rounded-xl bg-accent-fill px-5 py-3 font-medium text-white",
 }: {
   label: string;
   enabled: boolean;
+  autoOpen?: boolean;
+  description?: string;
   className?: string;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoOpen);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = dialog.current;
@@ -43,7 +47,7 @@ export function AuthDialog({
           <button type="button" onClick={() => setOpen(false)}
             aria-label="Close sign in" className="min-h-11 min-w-11 rounded-xl border border-line text-xl">×</button>
         </div>
-        <p className="mb-5 text-sm text-muted">Browse freely. Sign in only to save notes, track progress, contribute or join discussions.</p>
+        <p className="mb-5 text-sm text-muted">{description ?? "Browse freely. Sign in only to save notes, track progress, contribute or join discussions."}</p>
         <VerificationForm enabled={enabled} hasChallenge={false} />
         <p className="mt-5 text-sm text-muted">Need help? <a className="text-accent underline" href="/contact">Contact the team</a>.</p>
       </dialog>
