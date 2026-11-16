@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getSitemapNotes } from "@/lib/public-seo-data";
+import { getSitemapNotes, getSitemapUpdates } from "@/lib/public-seo-data";
 
 const baseUrl = "https://smiunotes.com";
 
@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/browse/subject",
     "/browse/lecturer",
     "/contributors",
+    "/updates",
     "/forum",
     "/support",
     "/about",
@@ -24,8 +25,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: path === "/" ? "weekly" : "monthly",
     priority: path === "/" ? 1 : 0.6,
   }));
-  const notes = await getSitemapNotes();
-  return [...pages, ...notes.map(note => ({
+  const [notes, updates] = await Promise.all([getSitemapNotes(), getSitemapUpdates()]);
+  return [...pages, ...updates.map(update => ({
+    url: `${baseUrl}/updates/${update.slug}`,
+    lastModified: update.updated_at,
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  })), ...notes.map(note => ({
     url: `${baseUrl}/notes/${note.id}`,
     lastModified: note.updated_at,
     changeFrequency: "monthly" as const,
