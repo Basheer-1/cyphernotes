@@ -48,6 +48,28 @@ export function pakistanToday(): string {
   const get=(type:string)=>parts.find(p=>p.type===type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
-export function isUpdateExpired(deadline:string|null,today=pakistanToday()):boolean {
-  return Boolean(deadline && deadline < today);
+export type UpdateDeadlineState = "active" | "expired" | "upcoming";
+/** Expired deadlines take priority over future event dates.
+ * Upcoming applies only when the event date is in the future.
+ * Without a future event date or expired deadline, the post is Active.
+ * These are informational badges; they never hide published updates. */
+export function getUpdateDeadlineState(
+  deadline: string | null,
+  eventDate: string | null,
+  today = pakistanToday(),
+): UpdateDeadlineState {
+  if (deadline && deadline < today) return "expired";
+  if (eventDate && eventDate > today) return "upcoming";
+  return "active";
 }
+export function isUpdateExpired(deadline:string|null,today=pakistanToday()):boolean {
+  return getUpdateDeadlineState(deadline, null, today) === "expired";
+}
+export const deadlineBadgeClasses: Record<UpdateDeadlineState, string> = {
+  active: "border-emerald-500/40 text-emerald-500",
+  expired: "border-rose-500/40 text-rose-500",
+  upcoming: "border-sky-500/40 text-sky-400",
+};
+export const deadlineBadgeLabels: Record<UpdateDeadlineState, string> = {
+  active: "Active", expired: "Expired", upcoming: "Upcoming",
+};
