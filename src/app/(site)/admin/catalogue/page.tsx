@@ -44,9 +44,13 @@ function DepartmentFields({ department }: { department?: Department }) {
 function SubjectFields({
   departments,
   subject,
+  presetDepartment,
+  presetSemester,
 }: {
   departments: Department[];
   subject?: Subject;
+  presetDepartment?: string;
+  presetSemester?: number;
 }) {
   return (
     <>
@@ -93,7 +97,7 @@ function SubjectFields({
         <select
           name="department_id"
           required
-          defaultValue={subject?.department_id ?? ""}
+          defaultValue={subject?.department_id ?? presetDepartment ?? ""}
           className={inputClass}
         >
           <option value="" disabled>
@@ -111,7 +115,7 @@ function SubjectFields({
         <select
           name="semester"
           required
-          defaultValue={subject?.semester ?? 1}
+          defaultValue={subject?.semester ?? presetSemester ?? 1}
           className={inputClass}
         >
           {Array.from({ length: 8 }, (_, i) => (
@@ -144,9 +148,12 @@ function DeleteItem({
     </div>
   );
 }
-async function Catalogue() {
+async function Catalogue({ searchParams }: {searchParams: Promise<{ department?: string; semester?: string }>}) {
   await requireAdmin();
   const { departments, subjects, courses } = await getCatalogue();
+  const query = await searchParams;
+  const selectedDepartment = departments.find(d=>d.id===query.department)?.id;
+  const selectedSemester = /^[1-8]$/.test(query.semester??"") ? Number(query.semester) : undefined;
   return (
     <div className="space-y-6">
       <section className="glass-panel p-6 sm:p-10">
@@ -160,6 +167,85 @@ async function Catalogue() {
           Existing departments and course offerings cannot be added twice. Reuse shared courses across departments instead of creating copies.
         </p>
       </section>
+
+      <section className="glass-panel p-5 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-xl font-semibold">Departments & semesters</h2>
+            <p className="mt-2 text-sm text-muted">
+              Open a department, choose a semester, then edit its subjects. Empty semesters are shown too.
+            </p>
+          </div>
+          <a href="#catalogue-tools" className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 py-2 text-sm font-semibold text-accent">
+            Add or manage courses
+          </a>
+        </div>
+        <p className="mt-3 text-xs text-muted">{departments.length} departments · {subjects.length} subject offerings</p>
+        {!departments.length && <p className="mt-5 text-sm text-muted">No departments yet. Use Add department below.</p>}
+        <div className="mt-5 space-y-3">
+          {departments.map(d => {
+            const offerings = subjects.filter(s => s.department_id===d.id);
+            return (
+              <details key={d.id} open={selectedDepartment===d.id} className="group rounded-xl border border-line bg-surface-solid/30 p-3 sm:p-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-2 py-2 font-semibold [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 break-words"><span className="mr-2 text-accent group-open:hidden">▸</span><span className="mr-2 hidden text-accent group-open:inline">▾</span>{d.name}</span>
+                  <span className="shrink-0 rounded-full border border-line px-2 py-1 text-xs font-normal text-muted">{offerings.length} subjects</span>
+                </summary>
+                <div className="mt-3 space-y-2 border-t border-line pt-4">
+                  {Array.from({length:8},(_,i)=>i+1).map(semester=>{
+                    const semesterSubjects=offerings.filter(s=>s.semester===semester);
+                    return (
+                      <details key={semester} open={selectedDepartment===d.id && selectedSemester===semester}
+                        className="rounded-xl border border-line p-3 sm:p-4">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                          <span className="flex items-center gap-2"><span className="text-accent">▸</span>Semester {semester}</span>
+                          <span className="rounded-full bg-surface-secondary px-2 py-1 text-xs font-normal text-muted">
+                            {semesterSubjects.length} {semesterSubjects.length===1?"subject":"subjects"}
+                          </span>
+                        </summary>
+                        <div className="mt-4 space-y-3 border-t border-line pt-4">
+                          {semesterSubjects.length===0 && <p className="text-sm text-muted">No subjects added for this semester yet.</p>}
+                          {semesterSubjects.map(subject=>(
+                            <details key={subject.id} className="rounded-lg border border-line p-3">
+                              <summary className="cursor-pointer break-words text-sm font-medium">
+                                {subject.code} — {subject.name}
+                                <span className="ml-2 text-xs text-muted">Edit</span>
+                              </summary>
+                              <div className="mt-4 border-t border-line pt-4">
+                                <ActionForm action={saveSubject} label="Save subject changes">
+                                  <SubjectFields departments={departments} subject={subject} />
+                                </ActionForm>
+                                <DeleteItem id={subject.id} table="subjects"/>
+                              </div>
+                            </details>
+                          ))}
+                          <Link href={`/admin/catalogue?department=${encodeURIComponent(d.id)}&semester=${semester}#add-subject`}
+                            className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 py-2 text-sm font-semibold text-accent">
+                            + Add subject to Semester {semester}
+                          </Link>
+                        </div>
+                      </details>
+                    );
+                  })}
+                  <details className="mt-4 rounded-xl border border-line p-4">
+                    <summary className="cursor-pointer text-sm font-medium text-muted">Edit department details</summary>
+                    <div className="mt-4">
+                      <ActionForm action={saveDepartment} label="Save department">
+                        <DepartmentFields department={d}/>
+                      </ActionForm>
+                      <DeleteItem id={d.id} table="departments"/>
+                    </div>
+                  </details>
+                </div>
+              </details>
+            );
+          })}
+        </div>
+        {subjects.length===1000 && <p className="mt-4 text-sm text-muted">Only the first 1,000 offerings are shown.</p>}
+      </section>
+      <details id="catalogue-tools" open={Boolean(selectedDepartment)} className="scroll-mt-24 rounded-2xl border border-line p-4 sm:p-6">
+        <summary className="cursor-pointer text-base font-semibold">Catalogue tools · Add department, subject or shared course</summary>
+        <div className="mt-5 space-y-6">
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="glass-panel p-6 sm:p-8">
           <h2 className="mb-6 font-heading text-xl font-semibold">
@@ -170,14 +256,14 @@ async function Catalogue() {
             <DepartmentFields />
           </ActionForm>
         </section>
-        <section className="glass-panel p-6 sm:p-8">
+        <section id="add-subject" className="glass-panel scroll-mt-24 p-6 sm:p-8">
           <h2 className="mb-6 font-heading text-xl font-semibold">
             Add subject
           </h2>
           <p className="mb-3 text-sm text-muted">Course codes must be unique within each department and semester. Link an existing course below if it is taught in another department.</p>
           {departments.length ? (
             <ActionForm action={saveSubject} label="Add subject">
-              <SubjectFields departments={departments} />
+              <SubjectFields departments={departments} presetDepartment={selectedDepartment} presetSemester={selectedSemester} />
             </ActionForm>
           ) : (
             <p className="text-muted">Add a department first.</p>
@@ -244,69 +330,17 @@ async function Catalogue() {
           ))}
         </div>
       </section>
-      <section className="glass-panel p-6 sm:p-10">
-        <h2 className="font-heading text-xl font-semibold">
-          Departments ({departments.length})
-        </h2>
-        {!departments.length && (
-          <p className="mt-4 text-muted">No departments yet.</p>
-        )}
-        <div className="mt-5 space-y-3">
-          {departments.map((d) => (
-            <details key={d.id} className="rounded-xl border border-line p-4">
-              <summary className="cursor-pointer break-words font-medium">
-                {d.name}
-              </summary>
-              <div className="mt-5">
-                <ActionForm action={saveDepartment} label="Save department">
-                  <DepartmentFields department={d} />
-                </ActionForm>
-                <DeleteItem id={d.id} table="departments" />
-              </div>
-            </details>
-          ))}
+
         </div>
-      </section>
-      <section className="glass-panel p-6 sm:p-10">
-        <h2 className="font-heading text-xl font-semibold">
-          Department course offerings ({subjects.length})
-        </h2>
-        {!subjects.length && (
-          <p className="mt-4 text-muted">No subjects yet.</p>
-        )}
-        <div className="mt-5 space-y-3">
-          {subjects.map((s) => (
-            <details key={s.id} className="rounded-xl border border-line p-4">
-              <summary className="cursor-pointer break-words font-medium">
-                {s.code} — {s.name}
-                <span className="ml-3 text-sm font-normal text-muted">
-                  Semester {s.semester} ·{" "}
-                  {departments.find((d) => d.id === s.department_id)?.name}
-                </span>
-              </summary>
-              <div className="mt-5">
-                <ActionForm action={saveSubject} label="Save subject">
-                  <SubjectFields departments={departments} subject={s} />
-                </ActionForm>
-                <DeleteItem id={s.id} table="subjects" />
-              </div>
-            </details>
-          ))}
-        </div>
-        {subjects.length === 1000 && (
-          <p className="mt-4 text-sm text-muted">
-            Showing the first 1,000 offerings.
-          </p>
-        )}
-      </section>
+      </details>
     </div>
   );
 }
-export default function CataloguePage() {
+export default function CataloguePage({searchParams}:{searchParams:Promise<{department?:string;semester?:string}>}) {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-16">
       <Suspense fallback={<p>Loading catalogue…</p>}>
-        <Catalogue />
+        <Catalogue searchParams={searchParams} />
       </Suspense>
     </main>
   );
