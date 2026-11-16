@@ -59,9 +59,9 @@ if (notes[0]) {
   const sigExpires = signed.searchParams.get("X-Amz-Expires");
   const sigDate = signed.searchParams.get("X-Amz-Date");
   if (sigExpires && sigDate) {
-    assert.match(signed.hostname, /^[a-f0-9]{32}\\.r2\\.cloudflarestorage\\.com$/);
+    assert.match(signed.hostname, /^[a-f0-9]{32}\.r2\.cloudflarestorage\.com$/);
     assert.equal(Number(sigExpires), 60, "Unexpected R2 signed-link TTL");
-    assert.match(sigDate, /^\\d{8}T\\d{6}Z$/);
+    assert.match(sigDate, /^\d{8}T\d{6}Z$/);
     const issuedAt = Date.UTC(Number(sigDate.slice(0,4)), Number(sigDate.slice(4,6))-1,
       Number(sigDate.slice(6,8)),Number(sigDate.slice(9,11)),Number(sigDate.slice(11,13)),
       Number(sigDate.slice(13,15)));
