@@ -1,0 +1,37 @@
+name: Mobile Browser and Lighthouse Audit
+on:
+  push:
+    branches: [audit/mobile-browser-20261117]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+      - name: Install browser runner (ephemeral, no dependency file changes)
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Live public-page responsive Chromium smoke (read-only)
+        run: node scripts/audit-mobile-browser.mjs
+      - name: Lighthouse mobile performance and accessibility
+        if: always()
+        run: |
+          npx --yes lighthouse@12 https://smiunotes.com --only-categories=performance,accessibility,best-practices,seo --form-factor=mobile --screenEmulation.mobile=true --chrome-flags="--headless --no-sandbox" --output=json --output-path=./reports/lighthouse-home-mobile.json --quiet
+          node -e 'const r=require("./reports/lighthouse-home-mobile.json"); console.log(JSON.stringify({url:r.finalDisplayedUrl,scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])),metrics:Object.fromEntries(["first-contentful-paint","largest-contentful-paint","cumulative-layout-shift","total-blocking-time"].map(k=>[k,r.audits[k]?.displayValue??"n/a"]))},null,2));'
+      - name: Attach non-sensitive audit results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mobile-browser-audit
+          path: reports/*.json
+          retention-days: 7
