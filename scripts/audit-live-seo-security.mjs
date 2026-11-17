@@ -58,8 +58,8 @@ console.log("SITEMAP_CONTENT",JSON.stringify({notes:sitemapNotes.length,articles
 for(const url of [...sitemapNotes.slice(0,4),...sitemapArticles.slice(0,4)]) {
   const path=new URL(url).pathname;
   const {r,body}=await get(path);
-  const canonicalTag=body.match(/<link\\b[^>]*rel="canonical"[^>]*>/i)?.[0]||
-    body.match(/<link\\b[^>]*href="[^"]+"[^>]*rel="canonical"[^>]*>/i)?.[0]||"";
+  const canonicalTag=body.match(/<link\b[^>]*rel="canonical"[^>]*>/i)?.[0]||
+    body.match(/<link\b[^>]*href="[^"]+"[^>]*rel="canonical"[^>]*>/i)?.[0]||"";
   const href=canonicalTag.match(/href="([^"]+)"/)?.[1];
   check("sitemap article page "+path,r.status===200,"HTTP "+r.status);
   check("article canonical "+path,href&&new URL(href,origin).href===url,href||"missing");
