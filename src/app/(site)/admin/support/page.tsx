@@ -1,3 +1,4 @@
+import { formatDateTimePK } from "@/lib/date-format";
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/staff";
@@ -55,7 +56,7 @@ async function Dashboard(){
              className="font-semibold text-accent underline">View private receipt</a> :
            "Legacy claim — reference only"}</dd></div>
          {!c.has_proof && <div><dt className="text-muted">Legacy transfer reference</dt><dd className="break-all font-mono">{c.transfer_reference}</dd></div>}
-         <div><dt className="text-muted">Submitted</dt><dd>{new Date(c.submitted_at).toLocaleString("en-PK",{timeZone:"Asia/Karachi"})} PKT</dd></div>
+         <div><dt className="text-muted">Submitted</dt><dd>{formatDateTimePK(c.submitted_at)}</dd></div>
          <div><dt className="text-muted">Public name permission</dt><dd>{c.public_name?"Yes":"No"}</dd></div>
          <div><dt className="text-muted">Public amount permission</dt><dd>{c.public_amount?"Yes":"No"}</dd></div>
        </dl>
