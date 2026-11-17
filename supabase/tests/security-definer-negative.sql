@@ -76,8 +76,16 @@ begin
   assert coalesce((s->>'eligible')::boolean,false) is false,
     'Non-contributor unexpectedly allowed to upload notes';
 
-  assert (public.forum_status()->>'can_post')::boolean is false,
-    'Unverified/unauthorized account can post in forum';
+  -- The forum status endpoint is itself restricted to a valid member.
+  begin
+    perform public.forum_status();
+    raise exception 'Authorization regression: unknown account accessed forum status'
+      using errcode='ZX001';
+  exception
+    when insufficient_privilege then null;
+    when raise_exception then
+      if sqlerrm !~* '(admin|permission|access|authorized|forbidden|denied)' then raise; end if;
+  end;
 end $audit$;
 
 reset role;
