@@ -1,3 +1,4 @@
+import { formatDateTimePK } from "@/lib/date-format";
 export type ForumStatus = {
   can_post: boolean;
   is_admin: boolean;
@@ -36,9 +37,5 @@ export const forumCategories = [
   ["announcements", "Announcements"],
 ] as const;
 export function forumDate(s: string) {
-  return new Date(s).toLocaleString("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Karachi",
-  });
+  return formatDateTimePK(s);
 }
