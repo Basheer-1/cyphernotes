@@ -1,3 +1,4 @@
+import { formatDatePK } from "@/lib/date-format";
 export const UPDATE_CATEGORIES = [
   "academics", "exams", "admissions", "fees", "events",
   "scholarships", "campus", "opportunities", "other",
@@ -28,9 +29,7 @@ export type UniversityUpdate = {
   created_at: string;
 };
 export const UPDATE_SELECT = "id,slug,title,summary,body,category,stream,cover_path,department_id,source_type,source_label,source_url,event_date,deadline_date,status,is_pinned,author_id,published_at,updated_at,created_at";
-export const dateDisplay = (s: string | null) => s
-  ? new Intl.DateTimeFormat("en-PK", { timeZone: "Asia/Karachi", year: "numeric", month: "short", day: "numeric" }).format(new Date(s))
-  : "";
+export const dateDisplay = formatDatePK;
 export function trustedSourceUrl(value: string | null): string | null {
   if (!value) return null;
   try {
