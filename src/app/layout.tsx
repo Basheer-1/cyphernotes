@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { type ReactNode } from "react";
 import { Inter, Space_Grotesk } from "next/font/google";
+import Script from "next/script";
 
 import { siteConfig } from "@/config/site";
 
@@ -129,6 +130,8 @@ export default function RootLayout({
           >
             Skip to content
           </a>
+
+          <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />
 
           <div id="main-content" className="flex-1">
             {children}
