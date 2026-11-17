@@ -1,3 +1,4 @@
+import { formatDatePK } from "@/lib/date-format";
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireUpdatesAdmin } from "@/lib/updates/auth";
@@ -39,7 +40,7 @@ async function EditorAdmin() {
       {editors.length?<div className="mt-4 divide-y divide-line">
         {editors.map(e=><div key={e.user_id} className="py-4">
           <p className="font-semibold">{e.student_name||"Verified account"}</p>
-          <p className="mt-1 text-sm text-muted">{e.student_id||"Student ID not found"} · Assigned {new Date(e.assigned_at).toLocaleDateString("en-PK",{timeZone:"Asia/Karachi"})}</p>
+          <p className="mt-1 text-sm text-muted">{e.student_id||"Student ID not found"} · Assigned {formatDatePK(e.assigned_at)}</p>
         </div>)}
       </div>:<p className="mt-4 text-sm text-muted">No Updates Editors assigned. Only administrators can currently publish notices.</p>}
     </section>
