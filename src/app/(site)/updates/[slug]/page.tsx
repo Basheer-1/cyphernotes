@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { formatDatePK } from "@/lib/date-format";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -39,8 +40,8 @@ async function Article({params}: Props) {
       <dl className="mt-7 grid gap-4 border-y border-line py-5 text-sm sm:grid-cols-2">
         <div><dt className="text-muted">Published</dt><dd className="mt-1 font-medium">{dateDisplay(update.published_at)}</dd></div>
         <div><dt className="text-muted">Who can read it?</dt><dd className="mt-1 font-medium">Everyone</dd></div>
-        {update.event_date && <div><dt className="text-muted">Event / notice date</dt><dd className="mt-1 font-medium">{update.event_date}</dd></div>}
-        {update.deadline_date && <div><dt className="text-muted">Deadline</dt><dd className={`mt-1 font-semibold ${isUpdateExpired(update.deadline_date)?"text-rose-500":"text-amber-500"}`}>{update.deadline_date}{isUpdateExpired(update.deadline_date)?" · Expired":""}</dd></div>}
+        {update.event_date && <div><dt className="text-muted">Event / notice date</dt><dd className="mt-1 font-medium">{formatDatePK(update.event_date)}</dd></div>}
+        {update.deadline_date && <div><dt className="text-muted">Deadline</dt><dd className={`mt-1 font-semibold ${isUpdateExpired(update.deadline_date)?"text-rose-500":"text-amber-500"}`}>{formatDatePK(update.deadline_date)}{isUpdateExpired(update.deadline_date)?" · Expired":""}</dd></div>}
       </dl>
       {update.cover_path && <figure className="mt-8 overflow-hidden rounded-xl border border-line bg-surface-solid"><a href={`/api/updates/image/${update.id}`} target="_blank" rel="noopener noreferrer" aria-label="View full notice image"><img src={`/api/updates/image/${update.id}`} alt={`Full image for ${update.title}`} className="h-auto w-full object-contain" /></a><figcaption className="p-3 text-center text-xs text-muted">Click the image to see its original resolution</figcaption></figure>}
       <div className="mt-8 space-y-5 whitespace-pre-wrap break-words text-base leading-8">{update.body}</div>
