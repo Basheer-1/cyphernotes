@@ -1,3 +1,4 @@
+import { formatDateTimePK } from "@/lib/date-format";
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/staff";
@@ -78,11 +79,7 @@ async function Inbox({
             )}
             <p className="mt-2 text-xs text-muted">
               <time dateTime={item.created_at}>
-                {new Date(item.created_at)
-                  .toISOString()
-                  .replace("T", " ")
-                  .slice(0, 16)}{" "}
-                UTC
+                {formatDateTimePK(item.created_at)}
               </time>
             </p>
             <p className="my-6 whitespace-pre-wrap break-words leading-relaxed">
