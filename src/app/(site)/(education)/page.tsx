@@ -1,3 +1,4 @@
+import { formatDateTimePK } from "@/lib/date-format";
 import { Reveal } from "@/components/ui/reveal";
 import { SearchSuggestions } from "@/components/ui/search-suggestions";
 import { getReader } from "@/lib/students/access";
@@ -49,13 +50,7 @@ async function HomeContent() {
     : undefined;
   const needsVerification =
     status?.status === "pending" || status?.status === "submitted";
-  const deadline = status?.expires_at
-    ? new Date(status.expires_at).toLocaleString("en-PK", {
-        timeZone: "Asia/Karachi",
-        dateStyle: "medium",
-        timeStyle: "short",
-      })
-    : null;
+  const deadline = status?.expires_at ? formatDateTimePK(status.expires_at) : null;
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
       {approvalNotification && <VerificationWelcome notificationId={approvalNotification.id} />}
