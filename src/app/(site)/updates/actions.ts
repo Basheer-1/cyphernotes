@@ -69,18 +69,25 @@ function titleSlug(title: string) {
 export async function moderateUniversityUpdate(_prev: ActionState, form: FormData): Promise<ActionState> {
   const actor = await requireUpdatesAdmin();
   const id = field(form,"id"), operation = field(form,"operation");
-  if (!UUID.test(id) || !["publish","archive","draft"].includes(operation))
+  if (!UUID.test(id) || !["keep","publish","archive","draft"].includes(operation))
     return { error: "Invalid update action." };
-  const changes = operation === "publish"
-    ? { status: "published", published_at: new Date().toISOString(), published_by: actor.user.id,
-        is_pinned: field(form,"pinned") === "on" }
-    : { status: operation, is_pinned: false };
+  const { data: existing, error: lookupError } = await actor.db.from("university_updates")
+    .select("slug,status").eq("id",id).maybeSingle();
+  if (lookupError || !existing) return { error: "Update not found. Reload and retry." };
+  const targetStatus = operation === "keep" ? existing.status : operation === "publish" ? "published" : operation === "archive" ? "archived" : "draft";
+  const changes = {
+    status: targetStatus,
+    is_pinned: targetStatus === "published" && field(form,"pinned") === "on",
+    ...(targetStatus === "published" && existing.status !== "published"
+      ? { published_at: new Date().toISOString(), published_by: actor.user.id }
+      : {}),
+  };
   const { data, error } = await actor.db.from("university_updates")
-    .update(changes).eq("id",id).select("slug").maybeSingle();
-  if (error || !data) return { error: "Could not apply the decision. Verify the source and reload." };
+    .update(changes).eq("id",id).eq("status",existing.status).select("slug").maybeSingle();
+  if (error || !data) return { error: "Could not apply the decision. The post may have changed; reload and retry." };
   refresh();
   revalidatePath("/updates/" + data.slug);
-  return { success: operation === "publish" ? "Update published." : operation === "archive" ? "Update archived from public view." : "Returned to draft." };
+  return { success: targetStatus === "published" ? "Publication status and importance saved." : targetStatus === "archived" ? "Update archived from public view." : "Update saved as draft." };
 }
 export async function assignUpdatesEditor(_prev: ActionState, form: FormData): Promise<ActionState> {
   const actor = await requireUpdatesAdmin();
