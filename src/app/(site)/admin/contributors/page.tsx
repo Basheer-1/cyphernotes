@@ -1,3 +1,4 @@
+import { formatDateTimePK } from "@/lib/date-format";
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/staff";
@@ -243,9 +244,7 @@ async function Content({
                     {e.action.replaceAll("_", " ")}
                   </span>{" "}
                   ·{" "}
-                  {new Date(e.created_at).toLocaleString("en-GB", {
-                    timeZone: "Asia/Karachi",
-                  })}
+                  {formatDateTimePK(e.created_at)}
                   {e.reason && ` — ${e.reason}`}
                 </li>
               ))}
