@@ -9,6 +9,7 @@ import { UPDATE_CATEGORIES, UPDATE_SELECT, categoryLabels, streamLabels, isUpdat
 import { ActionForm } from "@/components/staff/action-form";
 import { saveUniversityUpdate, moderateUniversityUpdate } from "../actions";
 import { createClient } from "@/lib/supabase/server";
+import { formatDatePK, formatDateTimePK } from "@/lib/date-format";
 export const metadata = { title: "Updates newsroom", robots: { index: false, follow: false } };
 const input = "mt-1 min-h-11 w-full rounded-xl border border-line bg-surface-solid px-3 py-2 text-sm text-foreground";
 function UpdateForm({ update }: {update?:UniversityUpdate}) {
@@ -43,10 +44,10 @@ function UpdateForm({ update }: {update?:UniversityUpdate}) {
       <label className="block text-sm font-medium sm:col-span-2">Original source URL (optional, https:// only)
         <input name="source_url" type="url" maxLength={1500} defaultValue={update?.source_url ?? ""} className={input} placeholder="https://www.smiu.edu.pk/..."/>
       </label>
-      <label className="block text-sm font-medium">Event / announcement date
+      <label className="block text-sm font-medium">Event / announcement date (displayed DD/MM/YYYY)
         <input name="event_date" type="date" defaultValue={update?.event_date ?? ""} className={input}/>
       </label>
-      <label className="block text-sm font-medium">Deadline date (optional)
+      <label className="block text-sm font-medium">Deadline date (optional; displayed DD/MM/YYYY)
         <input name="deadline_date" type="date" defaultValue={update?.deadline_date ?? ""} className={input}/>
       </label>
     </div>
@@ -94,9 +95,11 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
               <span className="rounded-full border border-line px-2 py-1 uppercase text-muted">{u.status}</span>
               {u.status==="published" && <span className={`rounded-full border px-2 py-1 font-semibold ${deadlineBadgeClasses[getUpdateDeadlineState(u.deadline_date,u.event_date)]}`}>{deadlineBadgeLabels[getUpdateDeadlineState(u.deadline_date,u.event_date)]}</span>}
               <span className="text-muted">{streamLabels[u.stream]} · {categoryLabels[u.category]}</span>
+              {u.is_pinned && <span className="rounded-full border border-amber-500/40 px-2 py-1 font-semibold text-amber-500">Important</span>}
             </span>
           </summary>
           <div className="mt-5 space-y-4">
+            <p className="text-xs text-muted">Last edited: {formatDateTimePK(u.updated_at)}{u.event_date ? ` · Event: ${formatDatePK(u.event_date)}` : ""}{u.deadline_date ? ` · Deadline: ${formatDatePK(u.deadline_date)}` : ""}</p>
             {u.cover_path && <a href={`/api/updates/image/${u.id}`} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-accent underline">View current cover image</a>}
             {u.status==="published" && <Link href={`/updates/${u.slug}`} className="text-sm text-accent">Open public article →</Link>}
             {(actor.admin || u.status==="draft") &&
@@ -108,18 +111,19 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
             {actor.admin && u.status==="archived" && <ActionForm action={deleteArchivedUpdate} label="Permanently delete archived post" confirm="PERMANENTLY delete this archived update and its R2 image? This cannot be undone."><input type="hidden" name="id" value={u.id}/></ActionForm>}
             {actor.admin && <div className="rounded-xl border border-line p-4">
               <h3 className="mb-3 font-semibold">Publication controls</h3>
-              <p className="mb-4 text-sm text-muted">Verify accuracy, source and deadlines first. Pin only genuinely urgent notices.</p>
+              <p className="mb-4 text-sm text-muted">Change the status or importance anytime after publishing. Keep current status to change only the Important flag. Pin only genuinely urgent notices.</p>
               <ActionForm action={moderateUniversityUpdate} label="Save publication decision"
                 confirm="Apply this publication decision to the public updates archive?">
                 <input type="hidden" name="id" value={u.id}/>
                 <label className="block text-sm">Decision
-                  <select name="operation" defaultValue={u.status==="published"?"archive":"publish"} className={input}>
+                  <select name="operation" defaultValue="keep" className={input}>
+                    <option value="keep">Keep current status ({u.status})</option>
                     <option value="publish">Publish / republish</option>
                     <option value="archive">Archive / remove from public listing</option>
                     <option value="draft">Return to draft</option>
                   </select>
                 </label>
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="pinned" defaultChecked={u.is_pinned}/> Pin as important (on publish)</label>
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="pinned" defaultChecked={u.is_pinned}/> Mark as Important (can change after publishing)</label>
               </ActionForm>
             </div>}
           </div>
