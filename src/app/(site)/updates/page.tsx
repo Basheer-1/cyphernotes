@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { formatDatePK } from "@/lib/date-format";
 import { Suspense } from "react";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/seo";
@@ -128,7 +129,7 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
             <span className="rounded-full border border-line px-3 py-1 text-muted">{categoryLabels[u.category]}</span>
             <span className={`rounded-full border px-3 py-1 ${deadlineBadgeClasses[getUpdateDeadlineState(u.deadline_date,u.event_date,today)]}`}>{deadlineBadgeLabels[getUpdateDeadlineState(u.deadline_date,u.event_date,today)]}</span>
             {u.is_pinned && <span className="rounded-full border border-amber-500/40 px-3 py-1 text-amber-500">Important</span>}
-            {u.deadline_date && <span className="rounded-full border border-line px-3 py-1 text-muted">Deadline {u.deadline_date}</span>}
+            {u.deadline_date && <span className="rounded-full border border-line px-3 py-1 text-muted">Deadline {formatDatePK(u.deadline_date)}</span>}
           </div>
           <h3 className="mt-5 break-words text-xl font-bold leading-snug"><Link href={`/updates/${u.slug}`} className="hover:text-accent">{u.title}</Link></h3>
           <p className="mt-3 flex-1 text-sm leading-6 text-muted">{u.summary}</p>
