@@ -1,3 +1,4 @@
+import { formatDateTimePK } from "@/lib/date-format";
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/staff";
@@ -33,7 +34,7 @@ async function Queue() {
       <p className="break-all text-sm text-muted">{row.verified_email || "Email association cleared"}</p>
       <p className="text-sm capitalize">Status: {row.verification_status} · {row.account_status}</p>
       {row.provisional_until && <p className="text-sm text-muted">
-        Deadline: {new Date(row.provisional_until).toLocaleString("en-PK", {timeZone:"Asia/Karachi"})} PKT
+        Deadline: {formatDateTimePK(row.provisional_until)}
       </p>}
       {row.object_path && ["submitted","expired"].includes(row.verification_status) && <>
         <p className="text-sm font-medium">Private Student Card — admin review only</p>
