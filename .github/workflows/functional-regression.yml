@@ -3,6 +3,8 @@ on:
   push:
     branches: [audit/functional-regression-20261117]
   workflow_dispatch:
+  schedule:
+    - cron: '45 4 * * 0' # Sunday 09:45 PKT, 30 min after HTTP smoke
 permissions:
   contents: read
 jobs:
