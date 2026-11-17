@@ -224,7 +224,7 @@ function NavbarContent({
             className="
               flex h-11 w-11 items-center justify-center
               rounded-xl border border-line
-              text-foreground md:hidden
+              text-foreground lg:hidden
             "
           >
             <span aria-hidden="true" className="text-2xl">
@@ -241,7 +241,7 @@ function NavbarContent({
           ref={mobilePanelRef}
           className="
             absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain
-            border-b border-line bg-surface-solid px-4 py-3 shadow-2xl md:hidden
+            border-b border-line bg-surface-solid px-4 py-3 shadow-2xl lg:hidden
           "
         >
           <div className="mx-auto flex max-w-7xl flex-col">
