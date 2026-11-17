@@ -75,71 +75,49 @@ try {
       );
     }
   }
+  // Current SMIUNotes is public-first. Do not reintroduce the old
+  // CypherNotes email/password login or student-only browsing assumptions.
   for (const [path, marker] of [
-    ["/about", "About CypherNotes"],
-    ["/contact", "Contact the team"],
+    ["/about", "About SMIU Notes"],
+    ["/contact", "Contact"],
     ["/privacy", "Privacy notice"],
     ["/disclaimer", "Disclaimer"],
     ["/verify", "Student ID"],
     ["/recover", "recovery"],
   ]) {
-    const r = await fetch("http://127.0.0.1:3190" + path);
-    const body = await r.text();
-    assert.equal(r.status, 200);
-    assert.ok(body.includes(marker));
+    const res = await fetch("http://127.0.0.1:3190" + path);
+    const body = await res.text();
+    assert.equal(res.status, 200, `Expected public page: ${path}`);
+    assert.ok(body.toLowerCase().includes(marker.toLowerCase()), `Missing public page content: ${path}`);
+    assert.ok(!body.includes("service_role") && !body.includes("sb_secret_"), "Secret-looking content in public HTML");
     console.log(`PASS public support ${path}`);
   }
-  for (const cookie of [
-    "",
-    "sb-qwfofzydcypusgylukdr-auth-token=base64-eyJ1c2VyIjp7InJvbGUiOiJhZG1pbiJ9fQ==",
-  ]) {
-    for (const path of [
-      "/",
-      "/browse",
-      "/browse/semester",
-      "/browse/subject",
-      "/browse/department",
-      "/browse/unknown",
-      "/browse?q=programming",
-      "/browse?semester=9",
-      "/notes/40000000-0000-4000-8000-000000000001",
-    ]) {
-      const r = await fetch("http://127.0.0.1:3190" + path, {
-        redirect: "manual",
-        headers: { cookie },
-      });
-      const html = await r.text();
-      assert.equal(r.headers.get("location"), "/verify");
-      assert.equal(r.headers.get("cache-control"), "private, no-store");
-      assert.ok(!html.includes("Introduction to Programming"));
-      console.log(`PASS educational route denied ${path}`);
-    }
+  for (const path of ["/", "/browse", "/browse/semester", "/browse/subject", "/browse/department", "/updates", "/forum", "/contributors"]) {
+    const res = await fetch("http://127.0.0.1:3190" + path, { redirect: "manual" });
+    const body = await res.text();
+    assert.ok(res.status === 200, `Public page ${path} unexpected HTTP ${res.status}`);
+    assert.ok(!res.headers.get("location"), `Public route unexpectedly redirected: ${path}`);
+    assert.ok(!body.includes("sb_secret_") && !body.includes("SUPABASE_SERVICE_ROLE_KEY"), `Sensitive data in public page ${path}`);
+    console.log(`PASS public first browsing ${path}`);
   }
-  const login = await fetch("http://127.0.0.1:3190/login");
-  const html = await login.text();
-  assert.equal(login.status, 200);
-  assert.ok(
-    html.includes('name="email"') && html.includes('name="password"'),
-    "Login form missing",
-  );
-  assert.ok(
-    !html.includes("service_role") && !html.includes("sb_secret_"),
-    "Privileged key text in response",
-  );
-  console.log("PASS login form renders without privileged keys");
+  const login = await fetch("http://127.0.0.1:3190/login", { redirect: "manual" });
+  const loginText = await login.text();
+  assert.ok([200, 307, 308].includes(login.status), "Login route failed");
+  assert.ok(login.status !== 200 || /Student ID|verify|Opening/i.test(loginText),
+    "Unexpected legacy login form");
+  console.log("PASS old /login resolves to Student ID sign-in");
   const worker = await fetch("http://127.0.0.1:3190/pdfjs/pdf.worker.min.mjs");
   assert.equal(worker.status, 200);
   assert.match(worker.headers.get("content-type") ?? "", /javascript/);
   console.log("PASS pinned PDF worker served locally");
-  for (const path of [
-    "/api/notes/not-a-uuid/pages/1",
-    "/api/notes/40000000-0000-4000-8000-000000000001/pages/999",
-  ]) {
-    const result = await fetch("http://127.0.0.1:3190" + path);
-    assert.equal(result.status, 401);
-    assert.equal(result.headers.get("cache-control"), "private, no-store");
+  for (const path of ["/api/notes/not-a-uuid/pages/1", "/api/notes/40000000-0000-4000-8000-000000000001/pages/999"]) {
+    const res = await fetch("http://127.0.0.1:3190" + path);
+    const body = await res.text();
+    assert.ok([400, 401, 403, 404, 405].includes(res.status), `Invalid media request unexpectedly allowed: ${path} (${res.status})`);
+    assert.ok(!body.includes("sb_secret_") && !body.includes("SUPABASE_SERVICE_ROLE_KEY"));
+    console.log(`PASS invalid media path rejected ${path}`);
   }
-  console.log("PASS media API denies anonymous access before parsing IDs");
+
 } finally {
   server.kill("SIGTERM");
 }
