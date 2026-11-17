@@ -1,3 +1,4 @@
+import { formatDateTimePK } from "@/lib/date-format";
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireReader } from "@/lib/students/access";
@@ -27,7 +28,7 @@ async function Content() {
         <div><dt className="text-muted">Student ID</dt><dd>{profile.student_id}</dd></div>
         <div className="mt-3"><dt className="text-muted">Department</dt><dd>{profile.department ?? "Not specified"}</dd></div>
         <div className="mt-3"><dt className="text-muted">Verification</dt><dd className="capitalize">{status?.status ?? "Unavailable"}</dd></div>
-        {status?.expires_at && <div className="mt-3"><dt className="text-muted">Provisional access ends</dt><dd>{new Date(status.expires_at).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })} PKT</dd></div>}
+        {status?.expires_at && <div className="mt-3"><dt className="text-muted">Provisional access ends</dt><dd>{formatDateTimePK(status.expires_at)}</dd></div>}
       </dl>
       {status?.status === "verified" ? (
         <p role="status" className="rounded-xl border border-line p-4">Your student identity has been approved. You can continue using SMIU Notes.</p>
