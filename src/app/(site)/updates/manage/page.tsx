@@ -94,6 +94,7 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
               <span className="rounded-full border border-line px-2 py-1 uppercase text-muted">{u.status}</span>
               {u.status==="published" && <span className={`rounded-full border px-2 py-1 font-semibold ${deadlineBadgeClasses[getUpdateDeadlineState(u.deadline_date,u.event_date)]}`}>{deadlineBadgeLabels[getUpdateDeadlineState(u.deadline_date,u.event_date)]}</span>}
               <span className="text-muted">{streamLabels[u.stream]} · {categoryLabels[u.category]}</span>
+              {u.is_pinned && <span className="rounded-full border border-amber-500/40 px-2 py-1 font-semibold text-amber-500">Important</span>}
             </span>
           </summary>
           <div className="mt-5 space-y-4">
@@ -108,18 +109,19 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
             {actor.admin && u.status==="archived" && <ActionForm action={deleteArchivedUpdate} label="Permanently delete archived post" confirm="PERMANENTLY delete this archived update and its R2 image? This cannot be undone."><input type="hidden" name="id" value={u.id}/></ActionForm>}
             {actor.admin && <div className="rounded-xl border border-line p-4">
               <h3 className="mb-3 font-semibold">Publication controls</h3>
-              <p className="mb-4 text-sm text-muted">Verify accuracy, source and deadlines first. Pin only genuinely urgent notices.</p>
+              <p className="mb-4 text-sm text-muted">Change the publication status or mark an existing published update Important without republishing it. Pin only genuinely urgent notices.</p>
               <ActionForm action={moderateUniversityUpdate} label="Save publication decision"
                 confirm="Apply this publication decision to the public updates archive?">
                 <input type="hidden" name="id" value={u.id}/>
                 <label className="block text-sm">Decision
-                  <select name="operation" defaultValue={u.status==="published"?"archive":"publish"} className={input}>
+                  <select name="operation" defaultValue="keep" className={input}>
+                    <option value="keep">Keep current status ({u.status})</option>
                     <option value="publish">Publish / republish</option>
                     <option value="archive">Archive / remove from public listing</option>
                     <option value="draft">Return to draft</option>
                   </select>
                 </label>
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="pinned" defaultChecked={u.is_pinned}/> Pin as important (on publish)</label>
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="pinned" defaultChecked={u.is_pinned}/> Mark as Important (editable after publishing)</label>
               </ActionForm>
             </div>}
           </div>
