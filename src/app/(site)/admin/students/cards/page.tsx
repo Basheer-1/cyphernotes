@@ -1,3 +1,4 @@
+import { formatDateTimePK } from "@/lib/date-format";
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/staff";
@@ -72,7 +73,7 @@ async function Archive({ searchParams }: { searchParams: Promise<{page?: string}
             <p className="text-sm capitalize">Decision: {record.decision} · Current status: {record.verification_status}</p>
             {record.reviewed_at && (
               <p className="text-sm text-muted">
-                Reviewed {new Date(record.reviewed_at).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })} PKT
+                Reviewed {formatDateTimePK(record.reviewed_at)}
               </p>
             )}
             {record.image_available ? (
