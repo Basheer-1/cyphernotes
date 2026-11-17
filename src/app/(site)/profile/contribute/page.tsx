@@ -1,3 +1,4 @@
+import { formatDatePK } from "@/lib/date-format";
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireReader } from "@/lib/students/access";
@@ -147,9 +148,7 @@ async function Content() {
                 <p className="font-medium capitalize">
                   {a.status.replaceAll("_", " ")}{" "}
                   <span className="ml-2 font-normal text-muted">
-                    {new Date(a.created_at).toLocaleDateString("en-GB", {
-                      timeZone: "Asia/Karachi",
-                    })}
+                    {formatDatePK(a.created_at)}
                   </span>
                 </p>
                 {a.decision_reason && (
@@ -174,9 +173,7 @@ async function Content() {
                   {e.action.replaceAll("_", " ")}
                 </span>{" "}
                 ·{" "}
-                {new Date(e.created_at).toLocaleDateString("en-GB", {
-                  timeZone: "Asia/Karachi",
-                })}
+                {formatDatePK(e.created_at)}
                 {e.reason && ` — ${e.reason}`}
               </li>
             ))}
