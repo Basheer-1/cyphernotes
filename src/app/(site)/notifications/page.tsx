@@ -1,3 +1,4 @@
+import { formatDateTimePK } from "@/lib/date-format";
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireReader } from "@/lib/students/access";
@@ -33,7 +34,7 @@ async function Content() {
           <span className="text-xs text-muted">{item.read_at ? "Read" : "New"}</span>
         </div>
         <p className="text-sm text-muted">{item.message}</p>
-        <p className="text-xs text-muted">{new Date(item.created_at).toLocaleString("en-PK",{timeZone:"Asia/Karachi"})} PKT</p>
+        <p className="text-xs text-muted">{formatDateTimePK(item.created_at)}</p>
         <div className="flex flex-wrap items-center gap-4">
           <Link href={item.href} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent">View details →</Link>
           {!item.read_at && <ActionForm action={readNotification} label="Mark read">
