@@ -51,6 +51,22 @@ check("sitemap URLs canonical host",urls.length>=10&&urls.every(url=>url.startsW
 check("sitemap no protected URLs",!urls.some(url=>/\/(?:admin|staff|profile|verify|recover|api)(?:\/|$)/.test(new URL(url).pathname)));
 check("sitemap has updates listing",urls.includes(origin+"/updates"));
 check("sitemap no duplicates",new Set(urls).size===urls.length);
+
+const sitemapNotes=urls.filter(x=>new URL(x).pathname.startsWith("/notes/"));
+const sitemapArticles=urls.filter(x=>new URL(x).pathname.startsWith("/updates/"));
+console.log("SITEMAP_CONTENT",JSON.stringify({notes:sitemapNotes.length,articles:sitemapArticles.length,static:urls.length-sitemapNotes.length-sitemapArticles.length}));
+for(const url of [...sitemapNotes.slice(0,4),...sitemapArticles.slice(0,4)]) {
+  const path=new URL(url).pathname;
+  const {r,body}=await get(path);
+  const canonicalTag=body.match(/<link\\b[^>]*rel="canonical"[^>]*>/i)?.[0]||
+    body.match(/<link\\b[^>]*href="[^"]+"[^>]*rel="canonical"[^>]*>/i)?.[0]||"";
+  const href=canonicalTag.match(/href="([^"]+)"/)?.[1];
+  check("sitemap article page "+path,r.status===200,"HTTP "+r.status);
+  check("article canonical "+path,href&&new URL(href,origin).href===url,href||"missing");
+}
+const filtered=await get("/browse?q=programming");
+check("filtered browse noindex",/noindex/i.test(filtered.body)||/noindex/i.test(filtered.r.headers.get("x-robots-tag")||""));
+
 const home=await get("/");
 for(const [header,test] of [
   ["content-security-policy",v=>v.includes("frame-ancestors 'none'")&&v.includes("object-src 'none'")],
