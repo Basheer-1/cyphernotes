@@ -35,7 +35,7 @@ export function FirstVisitDisclaimer() {
         <h2 id="cn-disclaimer-heading" className="text-2xl font-bold">Independent student notes platform</h2>
         <div id="cn-disclaimer-description" className="space-y-3 text-sm leading-relaxed text-muted">
           <p><strong className="text-foreground">SMIU Notes is an independent, unofficial student project.</strong> We are not affiliated with, sponsored by, endorsed by or operated by Sindh Madressatul Islam University (SMIU).</p>
-          <p>Notes are voluntarily contributed for educational preparation. We <strong className="text-foreground">do not provide leaked, stolen, confidential or upcoming exam papers</strong>, nor guarantee exam questions, accuracy, grades or university approval.</p>
+          <p>Notes are voluntarily contributed for educational preparation. Only original or authorized learning materials are permitted; confidential, restricted or unreleased assessment content is prohibited. We do not guarantee exam questions, accuracy, grades or university approval.</p>
           <p>Students should verify important material against their lecturer’s instructions and official university sources. Never upload restricted exam materials or another person’s private information.</p>
         </div>
         <Link href="/privacy" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline">Privacy & data practices</Link>
