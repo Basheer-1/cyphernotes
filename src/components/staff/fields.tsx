@@ -113,14 +113,15 @@ export function NoteFields({
           <input type="checkbox" name="is_sensitive" value="on"
             defaultChecked={note?.is_sensitive === true} className="mt-1 h-4 w-4" />
           <span>
-            <strong>Verified students only</strong> — past papers, self-made mock papers,
-            revision or other sensitive preparation material.
+            <strong>Verified students only</strong> — original revision notes, course
+            summaries and learning resources shared with registered SMIU students.
           </span>
         </label>
         <p className="mt-2 text-xs leading-5 text-muted">
           Everyone can see the title, description and tags in search. Only
           Student Card-approved SMIU accounts can open the pages.
-          Do not upload leaked, unauthorized or unreleased exam material.
+          Upload only original work or materials you have permission to share.
+          Confidential, restricted or unreleased assessment materials are not permitted.
         </p>
       </fieldset>
       <p className="text-sm text-muted">Contributor credit comes from your verified student profile. Lecturer names are inherited from the subject catalogue.</p>
