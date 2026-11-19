@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/(site)/login/actions";
+import { CouncilAccountProvisioning } from "./council/provisioning";
 export const metadata = { title: "Admin dashboard" };
 async function Dashboard() {
   await requireAdmin();
@@ -74,6 +75,7 @@ async function Dashboard() {
           </button>
         </form>
       </div>
+      <CouncilAccountProvisioning />
     </section>
   );
 }
