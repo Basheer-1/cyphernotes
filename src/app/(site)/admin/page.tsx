@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth/staff";
+import { requireContentAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/(site)/login/actions";
 import { CouncilAccountProvisioning } from "./council/provisioning";
 export const metadata = { title: "Admin dashboard" };
 async function Dashboard() {
-  await requireAdmin();
+  const staff = await requireContentAdmin();
   const db = await createClient();
   const results = await Promise.all([
     db.from("departments").select("id", { count: "exact", head: true }),
@@ -45,27 +45,27 @@ async function Dashboard() {
         >
           Manage catalogue
         </Link>
-        <Link href="/admin/updates" className="text-accent">
+        {staff.role === "admin" && <Link href="/admin/updates" className="text-accent">
           Updates Editors & permissions
-        </Link>
+        </Link>}
         <Link href="/updates/manage" className="text-accent">
           University Updates newsroom
         </Link>
         <Link href="/admin/contributors" className="text-accent">
           Contributor applications
         </Link>
-        <Link href="/admin/students" className="text-accent">
+        {staff.role === "admin" && <Link href="/admin/students" className="text-accent">
           Student access and recovery
-        </Link>
+        </Link>}
         <Link href="/admin/forum" className="text-accent">
           Community settings
         </Link>
-        <Link href="/admin/support" className="text-accent">
+        {staff.role === "admin" && <Link href="/admin/support" className="text-accent">
           Support payments and payment methods
-        </Link>
-        <Link href="/admin/messages" className="text-accent">
+        </Link>}
+        {staff.role === "admin" && <Link href="/admin/messages" className="text-accent">
           Contact inbox
-        </Link>
+        </Link>}
         <Link href="/staff" className="text-accent">
           Manage notes
         </Link>
@@ -75,7 +75,7 @@ async function Dashboard() {
           </button>
         </form>
       </div>
-      <CouncilAccountProvisioning />
+      {staff.role === "admin" && <CouncilAccountProvisioning />}
     </section>
   );
 }
