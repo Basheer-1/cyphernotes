@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth/staff";
+import { requireAdmin, requireContentAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import {
   field,
@@ -38,7 +38,7 @@ export async function saveDepartment(
   _state: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
+  await requireContentAdmin();
   const input = readDepartment(form),
     id = field(form, "id");
   if (!input || (id && !UUID.test(id)))
