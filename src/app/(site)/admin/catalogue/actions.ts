@@ -72,7 +72,7 @@ export async function saveSubject(
   _state: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
+  await requireContentAdmin();
   const input = readSubject(form),
     id = field(form, "id");
   if (!input || (id && !UUID.test(id)))
@@ -126,7 +126,7 @@ export async function linkSharedCourse(
   _state: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
+  await requireContentAdmin();
   const courseId = field(form, "course_id");
   const departmentId = field(form, "department_id");
   const semester = field(form, "semester");
@@ -169,7 +169,7 @@ export async function updateSharedCourse(
   _state: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
+  await requireContentAdmin();
   const id = field(form, "course_id");
   const code = field(form, "code");
   const name = field(form, "name");
