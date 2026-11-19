@@ -4,6 +4,7 @@ import { requireReader } from "@/lib/students/access";
 import { getStudentProfile } from "@/lib/students/profile";
 import { PhotoSettings } from "./photo-settings";
 import { PasswordSettings } from "./password/password-settings";
+import { ActiveDevices, type DeviceSession } from "./devices/active-devices";
 import { ActionForm } from "@/components/staff/action-form";
 import { saveNotificationPreferences } from "../notifications/actions";
 import { PushNotificationSettings } from "../notifications/push-settings";
@@ -11,11 +12,14 @@ export const metadata = { title: "Profile settings" };
 async function Content() {
   const { db } = await requireReader(),
     p = await getStudentProfile(db);
-  const [{ data: verification, error: verificationError }, { data: preferences }, { data: pushKey, error: keyError }] = await Promise.all([
+  const [{ data: verification, error: verificationError }, { data: preferences }, { data: pushKey, error: keyError }, { data: devices, error: devicesError }] = await Promise.all([
     db.rpc("student_verification_status"),
     db.rpc("my_notification_preferences"),
     db.rpc("web_push_public_key"),
+    db.rpc("my_active_devices"),
   ]);
+  if (devicesError || !Array.isArray(devices))
+    throw new Error("Unable to load device security settings. Please retry.");
   if (verificationError && p.role === "student")
     throw new Error("Unable to check Student ID verification. Please retry.");
   const needsStudentVerification =
@@ -36,10 +40,10 @@ async function Content() {
             <dd className="mt-1">{p.student_id}</dd>
           </div>
         )}
-        <div>
+        {p.student_id && <div>
           <dt className="text-muted">Verified email</dt>
           <dd className="mt-1 break-all">{p.verified_email}</dd>
-        </div>
+        </div>}
         <div>
           <dt className="text-muted">Department</dt>
           <dd className="mt-1 break-words">{p.department || "Not specified"}</dd>
@@ -58,6 +62,7 @@ async function Content() {
       )}
       <PhotoSettings profile={p} />
       <PasswordSettings />
+      <ActiveDevices devices={devices as DeviceSession[]} />
       <section className="mt-8 space-y-4" aria-labelledby="profile-notification-settings">
         <h2 id="profile-notification-settings" className="text-lg font-semibold">Notification settings</h2>
         <p className="text-sm text-muted">
