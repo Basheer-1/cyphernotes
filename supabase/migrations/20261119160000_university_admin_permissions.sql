@@ -24,6 +24,30 @@ returns boolean language sql stable security definer set search_path='' as $fn$
 $fn$;
 revoke all on function private.is_content_admin() from public,anon,authenticated;
 
+-- Existing Council login/provisioning must use the restricted role, never
+-- the privileged admin role. This prevents freshly-created Council IDs from
+-- silently becoming full administrators.
+do $role_functions$
+declare fn text;
+begin
+  select pg_get_functiondef('public.resolve_council_admin_login(text,text)'::regprocedure) into fn;
+  if position("m.role='admin'" in fn)=0 then raise exception 'Council login guard changed';end if;
+  execute replace(fn,"m.role='admin'","m.role='university_admin'");
+
+  select pg_get_functiondef('public.provision_council_admin(text,uuid)'::regprocedure) into fn;
+  if position("values(p_user_id,'admin','legacy')" in fn)=0 then
+    raise exception 'Council account provisioning guard changed';end if;
+  execute replace(fn,"values(p_user_id,'admin','legacy')",
+    "values(p_user_id,'university_admin','legacy')");
+
+  select pg_get_functiondef('private.account_profile()'::regprocedure) into fn;
+  if position("case when m.role='admin' then 'Administrator' else 'Contributor' end" in fn)=0
+     then raise exception 'Profile role label changed';end if;
+  execute replace(fn,
+    "case when m.role='admin' then 'Administrator' else 'Contributor' end",
+    "case when m.role='admin' then 'Administrator' when m.role='university_admin' then 'University Administrator' else 'Contributor' end");
+end $role_functions$;
+
 -- Only these explicit editorial/moderation functions get extended access.
 -- All other is_admin() references remain full-admin-only. Validate each
 -- function exists and contains the expected guard before replacing it.
@@ -67,8 +91,11 @@ drop policy if exists council_subject_update on public.subjects;
 create policy council_subject_update on public.subjects for update
  to authenticated using ((select private.is_content_admin()))
  with check ((select private.is_content_admin()));
-drop policy if exists council_courses_write on public.courses;
-create policy council_courses_write on public.courses for all
+drop policy if exists council_courses_insert on public.courses;
+create policy council_courses_insert on public.courses for insert
+ to authenticated with check ((select private.is_content_admin()));
+drop policy if exists council_courses_update on public.courses;
+create policy council_courses_update on public.courses for update
  to authenticated using ((select private.is_content_admin()))
  with check ((select private.is_content_admin()));
 
