@@ -168,7 +168,7 @@ function NavbarContent({
                 id="desktop-browse-links"
                 className="absolute left-0 top-full w-52 pt-2"
               >
-                <div className="rounded-xl border border-line bg-surface-solid p-2 shadow-xl">
+                <div className="glass-popover rounded-xl p-2 shadow-xl">
                   {browseLinks.map((link) => (
                     <Link
                       key={link.href}
@@ -241,7 +241,7 @@ function NavbarContent({
           ref={mobilePanelRef}
           className="
             absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain
-            border-b border-line bg-surface-solid px-4 py-3 shadow-2xl lg:hidden
+            glass-mobile-menu border-b border-line px-4 py-3 shadow-2xl lg:hidden
           "
         >
           <div className="mx-auto flex max-w-7xl flex-col">
