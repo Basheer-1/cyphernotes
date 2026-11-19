@@ -31,21 +31,21 @@ do $role_functions$
 declare fn text;
 begin
   select pg_get_functiondef('public.resolve_council_admin_login(text,text)'::regprocedure) into fn;
-  if position("m.role='admin'" in fn)=0 then raise exception 'Council login guard changed';end if;
-  execute replace(fn,"m.role='admin'","m.role='university_admin'");
+  if position($lit$m.role='admin'$lit$ in fn)=0 then raise exception 'Council login guard changed';end if;
+  execute replace(fn,$lit$m.role='admin'$lit$,$lit$m.role='university_admin'$lit$);
 
   select pg_get_functiondef('public.provision_council_admin(text,uuid)'::regprocedure) into fn;
-  if position("values(p_user_id,'admin','legacy')" in fn)=0 then
+  if position($lit$values(p_user_id,'admin','legacy')$lit$ in fn)=0 then
     raise exception 'Council account provisioning guard changed';end if;
-  execute replace(fn,"values(p_user_id,'admin','legacy')",
-    "values(p_user_id,'university_admin','legacy')");
+  execute replace(fn,$lit$values(p_user_id,'admin','legacy')$lit$,
+    $lit$values(p_user_id,'university_admin','legacy')$lit$);
 
   select pg_get_functiondef('private.account_profile()'::regprocedure) into fn;
-  if position("case when m.role='admin' then 'Administrator' else 'Contributor' end" in fn)=0
+  if position($lit$case when m.role='admin' then 'Administrator' else 'Contributor' end$lit$ in fn)=0
      then raise exception 'Profile role label changed';end if;
   execute replace(fn,
-    "case when m.role='admin' then 'Administrator' else 'Contributor' end",
-    "case when m.role='admin' then 'Administrator' when m.role='university_admin' then 'University Administrator' else 'Contributor' end");
+    $lit$case when m.role='admin' then 'Administrator' else 'Contributor' end$lit$,
+    $lit$case when m.role='admin' then 'Administrator' when m.role='university_admin' then 'University Administrator' else 'Contributor' end$lit$);
 end $role_functions$;
 
 -- Only these explicit editorial/moderation functions get extended access.
