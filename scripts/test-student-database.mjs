@@ -107,7 +107,7 @@ try {
     if uid is null then raise exception 'No race student to test'; end if;
     select s.session_id into sid from private.student_sessions s where s.user_id=uid limit 1;
     if sid is null then raise exception 'No session for password test'; end if;
-    update private.approved_students set verification_status='verified',email_verified_at=now()
+    update private.approved_students set verification_status='verified',email_verified_at=now(),student_card_verified_at=now()
       where student_id='RACE-ONE';
     perform set_config('request.jwt.claim.sub',uid::text,true);
     perform set_config('request.jwt.claims',jsonb_build_object('session_id',sid)::text,true);
