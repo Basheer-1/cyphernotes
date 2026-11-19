@@ -12,7 +12,7 @@ async function Content({
 }: {
   searchParams: Promise<{ page?: string; status?: string; history?: string }>;
 }) {
-  await requireContentAdmin();
+  const staff = await requireContentAdmin();
   const db = await createClient(),
     p = await searchParams;
   const page = Math.max(
