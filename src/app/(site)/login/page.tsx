@@ -5,7 +5,7 @@ export const metadata = { title: "Sign in" };
 async function SignIn() {
   const staff = await getStaff();
   return redirect(
-    staff ? (staff.role === "admin" ? "/admin" : "/staff") : "/verify",
+    staff ? (staff.role === "admin" || staff.role === "university_admin" ? "/admin" : "/staff") : "/verify",
   );
 }
 export default function LoginPage() {
