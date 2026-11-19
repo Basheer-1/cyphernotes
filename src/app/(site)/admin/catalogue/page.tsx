@@ -149,7 +149,7 @@ function DeleteItem({
   );
 }
 async function Catalogue({ searchParams }: {searchParams: Promise<{ department?: string; semester?: string }>}) {
-  await requireContentAdmin();
+  const staff = await requireContentAdmin();
   const { departments, subjects, courses } = await getCatalogue();
   const query = await searchParams;
   const selectedDepartment = departments.find(d=>d.id===query.department)?.id;
@@ -215,7 +215,7 @@ async function Catalogue({ searchParams }: {searchParams: Promise<{ department?:
                                 <ActionForm action={saveSubject} label="Save subject changes">
                                   <SubjectFields departments={departments} subject={subject} />
                                 </ActionForm>
-                                <DeleteItem id={subject.id} table="subjects"/>
+                                {staff.role === "admin" && <DeleteItem id={subject.id} table="subjects"/>}
                               </div>
                             </details>
                           ))}
@@ -233,7 +233,7 @@ async function Catalogue({ searchParams }: {searchParams: Promise<{ department?:
                       <ActionForm action={saveDepartment} label="Save department">
                         <DepartmentFields department={d}/>
                       </ActionForm>
-                      <DeleteItem id={d.id} table="departments"/>
+                      {staff.role === "admin" && <DeleteItem id={d.id} table="departments"/>}
                     </div>
                   </details>
                 </div>
