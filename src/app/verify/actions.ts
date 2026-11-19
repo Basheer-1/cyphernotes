@@ -116,6 +116,13 @@ export async function verifyStudentOtp(
   const code = otpCode(form.get("code"));
   const challenge = (await cookies()).get(cookieName)?.value;
   if (!code || !challenge) return { error: FAILURE };
+  const requestedPassword = form.get("new_password");
+  if (typeof requestedPassword === "string" && requestedPassword.length > 0) {
+    const invalid = passwordError(requestedPassword);
+    if (invalid) return { error: invalid };
+    if (requestedPassword !== form.get("confirm_password"))
+      return { error: "Passwords do not match." };
+  }
   let nextPath = "/profile/verification";
   try {
     const result = await broker({ op: "verify", challenge, code });
