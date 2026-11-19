@@ -75,6 +75,12 @@ begin
     if original is null or position('private.is_admin()' in original)=0 then
       raise exception 'Missing expected permissions guard in %.%(%)',f.nsp,f.proname,f.arg_types;
     end if;
+    if f.nsp='private' and f.proname='forum_moderate' then
+      if position($lit$role='admin'$lit$ in original)=0 then
+        raise exception 'Forum privileged-account protection changed'; end if;
+      original:=replace(original,$lit$role='admin'$lit$,
+        $lit$role in ('admin','university_admin')$lit$);
+    end if;
     execute replace(original,'private.is_admin()','private.is_content_admin()');
   end loop;
 end $migration$;
