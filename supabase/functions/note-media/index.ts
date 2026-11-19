@@ -96,7 +96,15 @@ Deno.serve(async (req: Request) => {
           .select("role")
           .eq("user_id", user.id)
           .maybeSingle();
-        if (member && ["admin", "university_admin", "contributor"].includes(member.role))
+        // Council tokens must also have a live Auth session. Membership alone
+        // cannot reactivate a session that was revoked in Active Devices.
+        const councilSession = member?.role === "university_admin"
+          ? await scoped.rpc("my_active_devices") : null;
+        const councilSessionActive = member?.role !== "university_admin" ||
+          (!councilSession?.error && Array.isArray(councilSession?.data) &&
+            councilSession.data.some((device: { current?: boolean }) => device.current === true));
+        if (member && councilSessionActive &&
+            ["admin", "university_admin", "contributor"].includes(member.role))
           actor = { id: user.id, role: member.role };
         else {
           const { data: name, error } = await scoped.rpc(
