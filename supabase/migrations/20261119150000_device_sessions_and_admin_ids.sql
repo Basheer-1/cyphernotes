@@ -74,15 +74,44 @@ drop trigger if exists enforce_four_sessions on auth.sessions;
 create trigger enforce_four_sessions before insert on auth.sessions
 for each row execute function private.limit_user_sessions_to_four();
 
+-- User-controlled nicknames are tied to a specific Auth session, so
+-- removing a device also deletes the nickname.
+create table private.user_device_nicknames (
+  session_id uuid primary key references auth.sessions(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  nickname text not null check (length(btrim(nickname)) between 2 and 60)
+);
+alter table private.user_device_nicknames enable row level security;
+revoke all on private.user_device_nicknames from public,anon,authenticated;
+
+create or replace function public.rename_my_device(p_session_id uuid,p_nickname text)
+returns boolean language plpgsql security definer set search_path='' as $fn$
+begin
+  if auth.uid() is null or p_nickname is null
+     or length(btrim(p_nickname)) not between 2 and 60
+     or p_nickname ~ '[[:cntrl:]]' then return false; end if;
+  if not exists(select 1 from auth.sessions where id=p_session_id and user_id=auth.uid())
+    then return false; end if;
+  insert into private.user_device_nicknames(session_id,user_id,nickname)
+  values (p_session_id,auth.uid(),btrim(p_nickname))
+  on conflict(session_id) do update set nickname=excluded.nickname
+    where private.user_device_nicknames.user_id=auth.uid();
+  return true;
+end $fn$;
+revoke all on function public.rename_my_device(uuid,text) from public,anon;
+grant execute on function public.rename_my_device(uuid,text) to authenticated;
+
 -- Only the account owner can view their own Auth device sessions.
 create or replace function public.my_active_devices()
 returns jsonb language sql stable security definer set search_path='' as $fn$
  select coalesce(jsonb_agg(jsonb_build_object(
   'id',s.id,'user_agent',left(coalesce(s.user_agent,''),500),
+  'nickname',d.nickname,
   'created_at',s.created_at,'last_seen',coalesce(s.updated_at,s.created_at),
   'current',s.id::text=(auth.jwt()->>'session_id')
  ) order by s.created_at desc),'[]'::jsonb)
  from auth.sessions s
+ left join private.user_device_nicknames d on d.session_id=s.id and d.user_id=s.user_id
  where s.user_id=auth.uid() and (s.not_after is null or s.not_after>now());
 $fn$;
 revoke all on function public.my_active_devices() from public,anon;
