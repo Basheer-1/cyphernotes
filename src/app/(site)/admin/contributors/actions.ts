@@ -42,7 +42,7 @@ export async function revokeContributor(
   _state: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
+  await requireContentAdmin();
   const db = await createClient();
   const user = field(form, "user"),
     reason = field(form, "reason");
