@@ -80,10 +80,10 @@ export function StudentProfile({ profile, updatesEditor = false }: { profile: Pr
               <dd className="mt-1 break-all">{profile.student_id}</dd>
             </div>
           )}
-          <div>
+          {profile.student_id && <div>
             <dt className="text-muted">Verified email</dt>
             <dd className="mt-1 break-all">{profile.verified_email}</dd>
-          </div>
+          </div>}
           <div>
             <dt className="text-muted">Roles</dt>
             <dd className="mt-1 capitalize">{profile.role}{updatesEditor ? " · Updates Editor" : ""}</dd>

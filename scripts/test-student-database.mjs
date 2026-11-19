@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 const db = new PGlite();
 await db.exec(`create role anon nologin;create role authenticated nologin;create role service_role nologin bypassrls;
-create schema auth;create table auth.users(id uuid primary key,email text,banned_until timestamptz,encrypted_password text);create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id),not_after timestamptz);
+create schema auth;create table auth.users(id uuid primary key,email text,banned_until timestamptz,encrypted_password text);create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id),not_after timestamptz,created_at timestamptz default now(),updated_at timestamptz default now(),user_agent text);
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
 grant usage on schema auth to anon,authenticated;grant execute on function auth.uid(),auth.jwt() to anon,authenticated;
@@ -39,6 +39,7 @@ try {
     // The security gate is activated after the legacy OTP regression fixtures,
     // matching the real no-interruption rollout (install primitives, deploy, gate).
     if (name.endsWith("_enforce_student_password_access.sql")) continue;
+    if (name.endsWith("_enforce_live_staff_sessions.sql")) continue;
     if (name.endsWith("_student_self_registration.sql")) {
       await db.exec(await readFile("supabase/tests/students.sql", "utf8"));
       console.log("PASS historical registered-email policy");
@@ -118,6 +119,43 @@ try {
     if public.student_password_setup_required() then raise exception 'Setup remains required after password change';end if;
   end $test$;`);
   console.log("PASS password enrollment blocks direct reader access until a real Auth credential-change event");
+  // Historical fixtures above intentionally use synthetic admin sessions.
+  // Apply the strict production gate afterwards and test an actual live
+  // legacy administrator's session and the four-device ceiling.
+  await db.exec(await readFile("supabase/migrations/20261119151000_enforce_live_staff_sessions.sql", "utf8"));
+  await db.exec(`insert into auth.users(id,email) values
+    ('f1000000-0000-4000-8000-000000000001','test-council@example.com');
+  insert into public.staff_members(user_id,role,source) values
+    ('f1000000-0000-4000-8000-000000000001','admin','legacy');
+  insert into auth.sessions(id,user_id,user_agent) values
+    ('f2000000-0000-4000-8000-000000000001','f1000000-0000-4000-8000-000000000001','Test Android Browser');
+  do $test$
+  begin
+    perform set_config('request.jwt.claim.sub','f1000000-0000-4000-8000-000000000001',true);
+    perform set_config('request.jwt.claims','{"session_id":"f2000000-0000-4000-8000-000000000001"}',true);
+    if not private.is_admin() then raise exception 'Active admin session denied';end if;
+    if jsonb_array_length(public.my_active_devices())<>1 then raise exception 'Own devices mismatch';end if;
+    insert into auth.sessions(id,user_id) values
+      ('f2000000-0000-4000-8000-000000000002','f1000000-0000-4000-8000-000000000001'),
+      ('f2000000-0000-4000-8000-000000000003','f1000000-0000-4000-8000-000000000001'),
+      ('f2000000-0000-4000-8000-000000000004','f1000000-0000-4000-8000-000000000001');
+    begin
+      insert into auth.sessions(id,user_id) values
+      ('f2000000-0000-4000-8000-000000000005','f1000000-0000-4000-8000-000000000001');
+      raise exception 'Fifth device was allowed';
+    exception when check_violation then null;
+    end;
+    if not public.remove_my_device('f2000000-0000-4000-8000-000000000002') then
+      raise exception 'Manual revocation rejected';end if;
+    if public.remove_my_device('f2000000-0000-4000-8000-000000000001') then
+      raise exception 'Current-device self-revocation allowed';end if;
+    if (select count(*) from auth.sessions where user_id='f1000000-0000-4000-8000-000000000001')<>3 then
+      raise exception 'Session count incorrect after revocation';end if;
+    delete from auth.sessions where id='f2000000-0000-4000-8000-000000000001';
+    if private.is_admin() then raise exception 'Deleted admin session retained access';end if;
+  end $test$;`);
+  console.log("PASS Council live-session permission checks, device removal, and four-device limit");
+
   console.log(
     "PASS student access, OTP budgets, revocation, RLS and private storage",
   );
