@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth/staff";
+import { requireContentAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/staff/action-form";
 import type { Application, ContributorEvent } from "@/lib/contributors/types";
@@ -12,7 +12,7 @@ async function Content({
 }: {
   searchParams: Promise<{ page?: string; status?: string; history?: string }>;
 }) {
-  await requireAdmin();
+  await requireContentAdmin();
   const db = await createClient(),
     p = await searchParams;
   const page = Math.max(
@@ -52,7 +52,7 @@ async function Content({
         ← Admin dashboard
       </Link>
       <h1 className="mt-5 text-3xl font-bold">Contributor applications</h1>
-      <Link href="/admin/contributors/semester" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-accent-fill px-5 py-3 font-semibold text-white">Assign contributor semester →</Link>
+      {staff.role === "admin" && <Link href="/admin/contributors/semester" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-accent-fill px-5 py-3 font-semibold text-white">Assign contributor semester →</Link>}
       <p className="mt-3 text-sm text-muted">
         Identity comes from the verified student binding. Contact details are
         visible only to administrators. Decisions take effect on the next
