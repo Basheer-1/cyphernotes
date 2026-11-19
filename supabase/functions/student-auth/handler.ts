@@ -60,6 +60,8 @@ export function createStudentHandler(deps: BrokerDependencies) {
         if (!record?.email || !record?.user_id) return reply({ error: "Invalid Student ID or password." }, 401);
         const { data: signedIn, error: signInError } = await deps.client()
           .auth.signInWithPassword({ email: record.email, password });
+        if (signInError?.message?.toLowerCase().includes("four devices"))
+          return reply({ error: "DEVICE_LIMIT" }, 409);
         if (signInError || !signedIn.session || signedIn.user?.id !== record.user_id)
           return reply({ error: "Invalid Student ID or password." }, 401);
         return reply({ session: {
