@@ -113,7 +113,7 @@ async function Content({
                 <span className="text-muted">Needs unique number update — contributor access preserved</span>
               )}
             </p>
-            {a.phone && (
+            {a.phone && staff.role === "admin" && (
               <details className="my-4 rounded-xl border border-line p-4">
                 <summary className="cursor-pointer text-sm font-semibold text-accent">Correct / unlink this phone</summary>
                 <p className="mt-3 text-xs text-muted">
