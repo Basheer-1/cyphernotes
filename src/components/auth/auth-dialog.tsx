@@ -37,7 +37,7 @@ export function AuthDialog({
           if (event.target === dialog.current) setOpen(false);
         }}
         aria-label="Sign in to SMIU Notes"
-        className="fixed inset-0 m-auto max-h-[90dvh] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-line bg-surface-solid p-5 text-foreground shadow-2xl backdrop:bg-black/75 sm:p-8"
+        className="fixed inset-0 m-auto max-h-[90dvh] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto glass-dialog rounded-2xl p-5 text-foreground shadow-2xl backdrop:bg-black/75 sm:p-8"
       >
         <div className="mb-4 flex items-center justify-between gap-4">
           <div>
