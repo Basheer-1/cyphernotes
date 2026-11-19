@@ -10,7 +10,7 @@ export async function getUpdatesActor() {
     db.from("updates_editors").select("user_id").eq("user_id", user.id).maybeSingle(),
   ]);
   if (staff.error || editor.error) return null;
-  const admin = staff.data?.role === "admin";
+  const admin = staff.data?.role === "admin" || staff.data?.role === "university_admin";
   // Match contributor eligibility: an approved Student Card plus a currently
   // valid verified student session, not merely an old role assignment.
   let verifiedEditor = false;
