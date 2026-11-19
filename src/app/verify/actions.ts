@@ -39,7 +39,8 @@ async function broker(body: object) {
     cache: "no-store",
     signal: AbortSignal.timeout(20000),
   });
-  return r.ok ? await r.json() : null;
+  return r.ok || (body && 'op' in body && body.op === 'password' && r.status === 409)
+    ? await r.json() : null;
 }
 const passwordError = (value: FormDataEntryValue | null) =>
   typeof value !== "string" || value.length < 12 || value.length > 128
@@ -56,6 +57,8 @@ export async function signInStudentPassword(
     return { error: "Invalid Student ID or password." };
   try {
     const result = await broker({ op: "password", studentId: id, password });
+    if (result?.error === "DEVICE_LIMIT")
+      return { error: "Maximum four devices reached. Sign out of another device in Profile Settings, then try again." };
     if (!result?.session) return { error: "Invalid Student ID or password. Use password recovery if needed." };
     const db = await createClient();
     const { data: session, error: sessionError } = await db.auth.setSession(result.session);
