@@ -59,6 +59,7 @@ begin
   for f in select nsp,proname,arg_types from (values
     ('private','can_manage_note','uuid'),
     ('private','enforce_contributor_note_subject',''),
+    ('private','updates_touch_guard',''),
     ('private','contributor_admin_list','integer,text'),
     ('private','contributor_admin_history','uuid'),
     ('private','review_contributor','uuid,text,text,text'),
