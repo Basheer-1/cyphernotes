@@ -130,13 +130,13 @@ export function StudentProfile({ profile, updatesEditor = false }: { profile: Pr
               Contributor Dashboard
             </Link>
           )}
-          {(updatesEditor || profile.role === "admin") && (
+          {(updatesEditor || (profile.role === "admin" || profile.role === "university_admin")) && (
             <Link href="/updates/manage" onClick={() => setOpen(false)}
               className="min-h-11 rounded-xl px-4 py-3 text-accent hover:bg-accent/10">
               University Updates newsroom
             </Link>
           )}
-          {profile.role === "admin" && (
+          {(profile.role === "admin" || profile.role === "university_admin") && (
             <Link
               href="/admin"
               onClick={() => setOpen(false)}
