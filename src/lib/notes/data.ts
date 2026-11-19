@@ -15,7 +15,7 @@ export async function getOwnedNote(id: string) {
     )
     .eq("id", id);
   // Published metadata is readable by everyone; explicitly restrict staff editing views.
-  if (staff.role !== "admin") query = query.eq("contributor_id", staff.user.id);
+  if (staff.role !== "admin" && staff.role !== "university_admin") query = query.eq("contributor_id", staff.user.id);
   const { data: note, error } = await query.maybeSingle();
   if (error) throw new Error("Unable to load this note. Please retry.");
   if (!note) notFound();
