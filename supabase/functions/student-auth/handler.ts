@@ -47,6 +47,26 @@ export function createStudentHandler(deps: BrokerDependencies) {
     try {
       const input = JSON.parse(await readBody(req, 12288));
       const db = deps.client();
+      if (input.op === "password") {
+        const id = studentId(input.studentId);
+        const password = typeof input.password === "string" ? input.password : "";
+        if (!id || password.length < 1 || password.length > 1024)
+          return reply({ error: FAILURE }, 400);
+        const { data: record, error: lookupError } = await db.rpc("begin_student_password_login", {
+          p_student_id: id,
+          p_lookup_key: await keyedLookup(id, broker),
+        });
+        if (lookupError) return reply({ error: "Login temporarily unavailable." }, 503);
+        if (!record?.email || !record?.user_id) return reply({ error: "Invalid Student ID or password." }, 401);
+        const { data: signedIn, error: signInError } = await deps.client()
+          .auth.signInWithPassword({ email: record.email, password });
+        if (signInError || !signedIn.session || signedIn.user?.id !== record.user_id)
+          return reply({ error: "Invalid Student ID or password." }, 401);
+        return reply({ session: {
+          access_token: signedIn.session.access_token,
+          refresh_token: signedIn.session.refresh_token,
+        } });
+      }
       if (input.op === "send") {
         const id = studentId(input.studentId);
         if (!id)
