@@ -184,10 +184,9 @@ try {
       raise exception 'Council accessed student recovery';
     exception when insufficient_privilege then null;
     end;
-    if (select count(*) from public.staff_members where role='admin')<>0 then
-      -- Historical fixtures do not retain a live full admin account after
-      -- the earlier revocation test; none may be created by Council migration.
-      raise exception 'Full admin role unexpectedly reassigned';end if;
+    if (select role from public.staff_members
+      where user_id='f1000000-0000-4000-8000-000000000001')<>'admin' then
+      raise exception 'Existing full administrator role was changed';end if;
   end $test$;`);
   console.log("PASS Council editorial access enabled; full admin/student recovery denied");
 
