@@ -142,12 +142,21 @@ export async function verifyStudentOtp(
 export async function studentLogout(form: FormData) {
   const db = await createClient();
   const all = form.get("all") === "true";
-  const { error } = await db.rpc("revoke_student_sessions", { p_all: all });
-  if (error) throw new Error("Unable to revoke access. Retry signing out.");
+  // A stale SSR session can make the reader-grant RPC fail. Always attempt
+  // Supabase sign-out so users are not trapped on an error page.
+  const { error: revokeError } = await db.rpc("revoke_student_sessions", { p_all: all });
+  if (revokeError) {
+    console.warn("student_session_revoke_failed", {
+      code: revokeError.code ?? "unknown",
+      all,
+    });
+  }
   const { error: signoutError } = await db.auth.signOut({
     scope: all ? "global" : "local",
   });
-  if (signoutError) throw new Error("Unable to sign out. Please retry.");
+  if (signoutError && signoutError.name !== "AuthSessionMissingError") {
+    throw new Error("Unable to sign out. Please retry.");
+  }
   (await cookies()).delete(cookieName);
   revalidatePath("/", "layout");
   redirect("/verify");
