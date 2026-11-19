@@ -21,6 +21,8 @@ function harness({
   valid = true,
   complete = true,
   provision=false,
+  passwordEligible=true,
+  passwordValid=true,
 } = {}) {
   const sent = [],
     jobs = [],
@@ -39,6 +41,7 @@ function harness({
     rpc: async (name, args) => {
       calls.push({ name, args });
       if (name === "begin_student_claim") return { data: { challenge } };
+      if (name === "begin_student_password_login") return { data: passwordEligible ? { email: "registered@example.com", user_id: uuid } : null };
       if (name === "student_claim_delivery")
         return {
           data: eligible
@@ -55,6 +58,9 @@ function harness({
     },
     auth: {
       admin:{createUser:async(input)=>{calls.push({name:"createUser",args:input});created=true;return {data:{user:{id:uuid}}};}},
+      signInWithPassword: async (input) => passwordValid && input.password === "known-secret-123"
+        ? { data: { session, user: { id: uuid } } }
+        : { error: { message: "Provider private detail" }, data: { session: null, user: null } },
       signInWithOtp: async (input) => {
         sent.push(input);
         return { data: {} };
@@ -252,4 +258,31 @@ test("first registration provisions only a pending Auth account, not a directory
  const h=harness({provision:true});const r=await h.request({op:"send",studentId:"00001",email:"registered@example.com"});await Promise.all(h.jobs);
  assert.equal(r.status,200);assert.equal(h.calls.filter(c=>c.name==="createUser").length,1);assert.equal(h.sent.length,1);
  assert.equal(h.calls.filter(c=>c.name==="complete_student_challenge").length,0);
+});
+
+test("password login returns session only for eligible, correctly authenticated Student IDs", async () => {
+  const h = harness();
+  const response = await h.request({ op: "password", studentId: "CSC-26F-027", password: "known-secret-123" });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.ok(result.session?.access_token);
+  assert.ok(!JSON.stringify(result).includes("registered@example.com"));
+  assert.equal(h.calls.filter(x => x.name === "begin_student_password_login").length, 1);
+  assert.equal(h.calls.find(x => x.name === "begin_student_password_login").args.p_student_id, "CSC-26F-027");
+});
+
+test("password login denies unknown IDs, bad passwords and unauthenticated broker callers", async () => {
+  for (const options of [{ passwordEligible: false }, { passwordValid: false }]) {
+    const h = harness(options);
+    const r = await h.request({ op: "password", studentId: "CSC-26F-027", password: "wrong-secret" });
+    assert.equal(r.status, 401);
+    const body = JSON.stringify(await r.json());
+    assert.ok(!body.includes("registered@example.com"));
+    assert.ok(!body.includes("Provider private detail"));
+    assert.ok(!body.includes("access_token"));
+  }
+  const h = harness();
+  const response = await h.request({ op: "password", studentId: "CSC-26F-027", password: "known-secret-123" }, "wrong broker key");
+  assert.equal(response.status, 401);
+  assert.equal(h.calls.length, 0);
 });
