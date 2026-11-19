@@ -10,27 +10,29 @@ function validate(form: FormData) {
     body = field(form,"body"), category = field(form,"category"),
     stream = field(form,"stream"),
     sourceType = field(form,"source_type"), sourceLabel = field(form,"source_label"),
-    rawUrl = field(form,"source_url"),
+    rawUrl = field(form,"source_url"), rawApplicationUrl = field(form,"application_url"),
     eventDate = field(form,"event_date"), deadlineDate = field(form,"deadline_date");
   const sourceUrl = rawUrl ? trustedSourceUrl(rawUrl) : null;
+  const applicationUrl = rawApplicationUrl ? trustedSourceUrl(rawApplicationUrl) : null;
   if (title.length < 8 || title.length > 180 || summary.length < 15 ||
     summary.length > 500 || body.length < 30 || body.length > 12000 ||
     sourceLabel.length < 3 || sourceLabel.length > 160 ||
     !UPDATE_CATEGORIES.includes(category as (typeof UPDATE_CATEGORIES)[number]) ||
     !VALID_SOURCE.includes(sourceType) || !["campus","opportunities"].includes(stream) ||
     (rawUrl && (!sourceUrl || rawUrl.length > 1500)) ||
+    (rawApplicationUrl && (!applicationUrl || rawApplicationUrl.length > 1500)) ||
     (eventDate && !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) ||
     (deadlineDate && !/^\d{4}-\d{2}-\d{2}$/.test(deadlineDate)))
-    return { error: "Check title (8–180), summary (15–500), text (30–12,000), category, source, and dates." } as const;
-  if (sourceType === "university_website") {
+    return { error: "Check title (8–180), summary (15–500), text (30–12,000), category, source, optional links (HTTPS only), and dates." } as const;
+  if (sourceType === "university_website" && sourceUrl) {
     try {
       if (!sourceUrl || !/(^|\.)smiu\.edu\.pk$/i.test(new URL(sourceUrl).hostname))
-        return { error: "University website notices need an https://smiu.edu.pk source link." } as const;
-    } catch { return { error: "Enter an SMIU website source link." } as const; }
+        return { error: "University website source links must use https://smiu.edu.pk." } as const;
+    } catch { return { error: "Enter a valid SMIU website source link." } as const; }
   }
   return { data: {
     title, summary, body, category, stream, source_type: sourceType,
-    source_label: sourceLabel, source_url: sourceUrl,
+    source_label: sourceLabel, source_url: sourceUrl, application_url: applicationUrl,
     department_id: null, event_date: eventDate || null,
     deadline_date: deadlineDate || null,
   } } as const;
