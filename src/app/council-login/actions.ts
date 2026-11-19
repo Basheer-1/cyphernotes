@@ -32,7 +32,7 @@ export async function councilAdminLogin(_previous: AdminLoginState, form: FormDa
     }
     const { data: membership, error: memberError } = await db.from("staff_members")
       .select("role,source").eq("user_id",session.user.id).maybeSingle();
-    if (memberError || membership?.role !== "admin" || membership?.source !== "legacy") {
+    if (memberError || membership?.role !== "university_admin" || membership?.source !== "legacy") {
       await db.auth.signOut({ scope: "local" });
       return { error: "Admin access not authorized." };
     }

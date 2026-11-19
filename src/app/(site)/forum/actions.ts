@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireReader } from "@/lib/students/access";
-import { requireAdmin } from "@/lib/auth/staff";
+import { requireContentAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { field, UUID } from "@/lib/notes/validation";
 import { validMessage, forumActions } from "@/lib/forum/validation";
@@ -86,7 +86,7 @@ export async function moderateForum(
   _state: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
+  await requireContentAdmin();
   const db = await createClient(),
     action = field(form, "operation"),
     target = field(form, "target"),

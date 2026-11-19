@@ -1,6 +1,6 @@
-export type StaffRole = "admin" | "contributor";
+export type StaffRole = "admin" | "contributor" | "university_admin";
 export function isStaffRole(role: unknown): role is StaffRole {
-  return role === "admin" || role === "contributor";
+  return role === "admin" || role === "contributor" || role === "university_admin";
 }
 
 export function readLoginInput(form: FormData) {

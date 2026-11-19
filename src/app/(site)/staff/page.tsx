@@ -39,7 +39,7 @@ async function Workspace({ searchParams }: { searchParams: Promise<Filters> }) {
   // Only departments/semesters/subjects with accessible notes appear in the filters.
   // Respect existing Supabase RLS plus explicit contributor ownership.
   let inventoryQuery = db.from("notes").select("subject_id,status").limit(1000);
-  if (staff.role !== "admin")
+  if (staff.role !== "admin" && staff.role !== "university_admin")
     inventoryQuery = inventoryQuery.eq("contributor_id", staff.user.id);
   const { data: inventory, error: inventoryError } = await inventoryQuery;
   if (inventoryError) throw new Error("Unable to load staff note filters.");
@@ -59,7 +59,7 @@ async function Workspace({ searchParams }: { searchParams: Promise<Filters> }) {
   // to the 20 displayed items.
   let query = db.from("notes")
     .select("id,title,status,subject_id,updated_at", { count: "exact" });
-  if (staff.role !== "admin") query = query.eq("contributor_id", staff.user.id);
+  if (staff.role !== "admin" && staff.role !== "university_admin") query = query.eq("contributor_id", staff.user.id);
   if (status) query = query.eq("status", status);
   if (search) query = query.ilike("title", `%${search.replace(/[\\%_]/g, "\\$&")}%`);
   const matchingSubjects = catalogue.subjects.filter(s =>
@@ -112,7 +112,7 @@ async function Workspace({ searchParams }: { searchParams: Promise<Filters> }) {
             className="inline-flex min-h-11 items-center rounded-xl bg-accent-fill px-5 py-3 font-medium text-white">
             New draft
           </Link>
-          {staff.role === "admin" && <Link href="/admin" className="text-accent">Admin dashboard</Link>}
+          {(staff.role === "admin" || staff.role === "university_admin") && <Link href="/admin" className="text-accent">Admin dashboard</Link>}
           <form action={logout}>
             <button className="min-h-11 rounded-xl border border-line bg-surface-solid px-5 py-3">Sign out</button>
           </form>
@@ -121,7 +121,7 @@ async function Workspace({ searchParams }: { searchParams: Promise<Filters> }) {
 
       <section className="glass-panel p-6 sm:p-10" aria-labelledby="notes-heading">
         <h2 id="notes-heading" className="font-heading text-xl font-semibold">
-          {staff.role === "admin" ? "All notes" : "Your notes"}
+          {(staff.role === "admin" || staff.role === "university_admin") ? "All notes" : "Your notes"}
         </h2>
         <p className="mt-2 text-sm text-muted">
           Drafts remain private. Only administrators can publish reviewed page images.

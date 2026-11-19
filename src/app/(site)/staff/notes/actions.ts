@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireStaff, requireAdmin } from "@/lib/auth/staff";
+import { requireStaff, requireContentAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { mediaOperation } from "./media-actions";
 import { invokeNoteMedia } from "@/lib/media/staff-storage";
@@ -175,7 +175,7 @@ export async function updatePublishedAttribution(
   _state: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
+  await requireContentAdmin();
   const id = field(form, "id");
   const input = readAttribution(form);
   if (!UUID.test(id) || !input)

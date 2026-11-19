@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { requireUpdatesAdmin } from "@/lib/updates/auth";
+import { requireAdmin } from "@/lib/auth/staff";
 import { field, UUID } from "@/lib/notes/validation";
 import type { ActionState } from "@/components/staff/action-form";
 
@@ -9,6 +10,7 @@ function refresh() {
   revalidatePath("/updates");
 }
 async function permanentDelete(id: string): Promise<boolean> {
+  await requireAdmin();
   const actor=await requireUpdatesAdmin();
   const {data,error}=await actor.db.functions.invoke("updates-media", {
     body:{op:"delete",id},
@@ -27,6 +29,7 @@ export async function deleteArchivedUpdate(_old:ActionState, form:FormData):Prom
   return {success:"Archived post and its R2 cover permanently deleted."};
 }
 export async function deleteAllArchivedUpdates(_old:ActionState,form:FormData):Promise<ActionState> {
+  await requireAdmin();
   await requireUpdatesAdmin();
   if(field(form,"confirmation")!=="DELETE ARCHIVED")
     return {error:"Type DELETE ARCHIVED exactly to confirm permanent cleanup."};

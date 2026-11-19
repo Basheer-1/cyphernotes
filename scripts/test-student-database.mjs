@@ -40,6 +40,7 @@ try {
     // matching the real no-interruption rollout (install primitives, deploy, gate).
     if (name.endsWith("_enforce_student_password_access.sql")) continue;
     if (name.endsWith("_enforce_live_staff_sessions.sql")) continue;
+    if (name.endsWith("_university_admin_permissions.sql")) continue;
     if (name.endsWith("_student_self_registration.sql")) {
       await db.exec(await readFile("supabase/tests/students.sql", "utf8"));
       console.log("PASS historical registered-email policy");
@@ -155,6 +156,40 @@ try {
     if private.is_admin() then raise exception 'Deleted admin session retained access';end if;
   end $test$;`);
   console.log("PASS Council live-session permission checks, device removal, and four-device limit");
+  // Two already-created Council identities are preserved and upgraded in place;
+  // their permissions must not include owner-level student and finance controls.
+  await db.exec(`insert into auth.users(id,email) values
+    ('f3000000-0000-4000-8000-000000000001','council-admin-01@accounts.smiunotes.com'),
+    ('f3000000-0000-4000-8000-000000000002','council-admin-02@accounts.smiunotes.com');
+  insert into private.admin_login_ids(login_id,user_id) values
+    ('COUNCIL-ADMIN-01','f3000000-0000-4000-8000-000000000001'),
+    ('COUNCIL-ADMIN-02','f3000000-0000-4000-8000-000000000002');
+  insert into auth.sessions(id,user_id) values
+    ('f4000000-0000-4000-8000-000000000001','f3000000-0000-4000-8000-000000000001'),
+    ('f4000000-0000-4000-8000-000000000002','f3000000-0000-4000-8000-000000000002');`);
+  await db.exec(await readFile("supabase/migrations/20261119160000_university_admin_permissions.sql", "utf8"));
+  await db.exec(`do $test$
+  declare u uuid;
+  begin
+    select user_id into u from private.admin_login_ids where login_id='COUNCIL-ADMIN-01';
+    perform set_config('request.jwt.claim.sub',u::text,true);
+    perform set_config('request.jwt.claims','{"session_id":"f4000000-0000-4000-8000-000000000001"}',true);
+    if private.is_admin() then raise exception 'Council has full admin permission';end if;
+    if not private.is_content_admin() then raise exception 'Council editorial access missing';end if;
+    if (select role from public.staff_members where user_id=u)<>'university_admin' then
+      raise exception 'Council role was not upgraded';end if;
+    if not private.is_staff() then raise exception 'Council lost staff membership';end if;
+    begin
+      perform public.admin_student_recovery_queue();
+      raise exception 'Council accessed student recovery';
+    exception when insufficient_privilege then null;
+    end;
+    if (select role from public.staff_members
+      where user_id='f1000000-0000-4000-8000-000000000001')<>'admin' then
+      raise exception 'Existing full administrator role was changed';end if;
+  end $test$;`);
+  console.log("PASS Council editorial access enabled; full admin/student recovery denied");
+
 
   console.log(
     "PASS student access, OTP budgets, revocation, RLS and private storage",

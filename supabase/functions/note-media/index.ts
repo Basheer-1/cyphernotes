@@ -96,7 +96,15 @@ Deno.serve(async (req: Request) => {
           .select("role")
           .eq("user_id", user.id)
           .maybeSingle();
-        if (member && ["admin", "contributor"].includes(member.role))
+        // Council tokens must also have a live Auth session. Membership alone
+        // cannot reactivate a session that was revoked in Active Devices.
+        const councilSession = member?.role === "university_admin"
+          ? await scoped.rpc("my_active_devices") : null;
+        const councilSessionActive = member?.role !== "university_admin" ||
+          (!councilSession?.error && Array.isArray(councilSession?.data) &&
+            councilSession.data.some((device: { current?: boolean }) => device.current === true));
+        if (member && councilSessionActive &&
+            ["admin", "university_admin", "contributor"].includes(member.role))
           actor = { id: user.id, role: member.role };
         else {
           const { data: name, error } = await scoped.rpc(
@@ -302,8 +310,8 @@ Deno.serve(async (req: Request) => {
     // Every mutation verifies the real user and current database role inside this function.
     if (
       !actor ||
-      !["admin", "contributor"].includes(actor.role) ||
-      (actor.role !== "admin" && actor.id !== note.contributor_id)
+      !["admin", "university_admin", "contributor"].includes(actor.role) ||
+      (!["admin", "university_admin"].includes(actor.role) && actor.id !== note.contributor_id)
     )
       return reply({ error: "Staff access required" }, 403);
     if (op === "verify-r2") {
@@ -418,7 +426,7 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: true });
     }
     if (op === "unpublish") {
-      if (actor.role !== "admin")
+      if (!["admin", "university_admin"].includes(actor.role))
         return reply({ error: "Admin access required" }, 403);
       const { error } = await db
         .from("notes")
@@ -464,7 +472,7 @@ Deno.serve(async (req: Request) => {
         409,
       );
     if (op === "publish") {
-      if (actor.role !== "admin")
+      if (!["admin", "university_admin"].includes(actor.role))
         return reply({ error: "Admin access required" }, 403);
       if (render.state !== "ready")
         return reply({ error: "Verify every page first" }, 409);
@@ -482,7 +490,7 @@ Deno.serve(async (req: Request) => {
         .select("role")
         .eq("user_id", actor.id)
         .maybeSingle();
-      if (currentRole?.role !== "admin")
+      if (!["admin", "university_admin"].includes(currentRole?.role))
         return reply({ error: "Administrator access required" }, 403);
       const { error } = await db.rpc("publish_verified_note", {
         p_note_id: id,

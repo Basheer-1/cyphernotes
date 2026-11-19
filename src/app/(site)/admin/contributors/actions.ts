@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth/staff";
+import { requireAdmin, requireContentAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { field, UUID } from "@/lib/notes/validation";
 import type { ActionState } from "@/components/staff/action-form";
@@ -8,7 +8,7 @@ export async function reviewApplication(
   _state: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
+  await requireContentAdmin();
   const db = await createClient();
   const id = field(form, "id"),
     status = field(form, "status"),
@@ -42,7 +42,7 @@ export async function revokeContributor(
   _state: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
+  await requireContentAdmin();
   const db = await createClient();
   const user = field(form, "user"),
     reason = field(form, "reason");

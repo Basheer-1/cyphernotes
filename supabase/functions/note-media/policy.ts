@@ -15,7 +15,7 @@ export function canRead(
   }
   // Drafts remain private to their contributor and admins.
   return Boolean(actor && (
-    actor.role === "admin" ||
+    actor.role === "admin" || actor.role === "university_admin" ||
     (actor.role === "contributor" && actor.id === note.contributor_id)
   ));
 }

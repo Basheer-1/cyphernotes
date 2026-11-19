@@ -16,6 +16,12 @@ export async function requireStaff() {
   return staff;
 }
 
+export async function requireContentAdmin() {
+  const staff = await requireStaff();
+  if (staff.role !== "admin" && staff.role !== "university_admin") redirect("/staff");
+  return staff;
+}
+
 export async function requireAdmin() {
   const staff = await requireStaff();
   if (staff.role !== "admin") redirect("/staff");

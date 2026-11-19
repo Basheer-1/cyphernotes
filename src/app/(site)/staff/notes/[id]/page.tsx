@@ -52,7 +52,7 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
             </ActionForm>
           ) : editable ? (
             <p className="rounded-xl border border-line p-4 text-sm text-muted">{scopeHelp(scope)} This draft belongs to a different or unassigned semester. Ask an administrator to update your semester or resolve the draft subject before editing.</p>
-          ) : staff.role === "admin" ? (
+          ) : (staff.role === "admin" || staff.role === "university_admin") ? (
             <ActionForm
               action={updatePublishedAttribution}
               label="Save public credits"
@@ -137,10 +137,10 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
           </ActionForm>
           </details>
         )}
-        {editable && render?.state === "ready" && staff.role !== "admin" && (
+        {editable && render?.state === "ready" && staff.role !== "admin" && staff.role !== "university_admin" && (
           <p className="mt-4 rounded-xl border border-line p-4 text-sm text-muted">After reviewing your pages, your draft is ready for admin approval. An administrator will publish it.</p>
         )}
-        {staff.role === "admin" &&
+        {(staff.role === "admin" || staff.role === "university_admin") &&
           ((editable && render?.state === "ready") || !editable) && (
             <div className="mt-5">
               <ActionForm

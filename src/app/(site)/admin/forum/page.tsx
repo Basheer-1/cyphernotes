@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth/staff";
+import { requireContentAdmin } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/staff/action-form";
 import { moderateForum } from "@/app/(site)/forum/actions";
 import { forumDate, type ForumEvent } from "@/lib/forum/types";
 export const metadata = { title: "Community settings" };
 async function Content() {
-  await requireAdmin();
+  await requireContentAdmin();
   const db = await createClient(),
     result = await db.rpc("forum_admin_queue");
   if (result.error) throw new Error("Unable to load moderation settings.");
