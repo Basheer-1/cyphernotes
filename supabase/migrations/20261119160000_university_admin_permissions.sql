@@ -23,6 +23,8 @@ returns boolean language sql stable security definer set search_path='' as $fn$
  );
 $fn$;
 revoke all on function private.is_content_admin() from public,anon,authenticated;
+-- Authenticated RLS queries need EXECUTE; the private schema is not exposed by PostgREST.
+grant execute on function private.is_content_admin() to authenticated;
 
 -- Existing Council login/provisioning must use the restricted role, never
 -- the privileged admin role. This prevents freshly-created Council IDs from
