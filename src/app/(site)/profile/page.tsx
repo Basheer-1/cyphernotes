@@ -61,7 +61,7 @@ async function Content() {
       </div>
       )}
       <PhotoSettings profile={p} />
-      <PasswordSettings />
+      <PasswordSettings institutional={p.role === "admin" && !p.student_id} />
       <ActiveDevices devices={devices as DeviceSession[]} />
       <section className="mt-8 space-y-4" aria-labelledby="profile-notification-settings">
         <h2 id="profile-notification-settings" className="text-lg font-semibold">Notification settings</h2>
