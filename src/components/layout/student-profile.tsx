@@ -62,7 +62,7 @@ export function StudentProfile({ profile, updatesEditor = false }: { profile: Pr
         role="dialog"
         aria-labelledby={id + "-title"}
         tabIndex={-1}
-        className="profile-disclosure glass-panel absolute right-[-3.25rem] top-full md:right-0 z-50 mt-3 max-h-[calc(100dvh-6rem)] w-[min(21rem,calc(100vw-2rem))] overflow-y-auto p-5 shadow-xl outline-none"
+        className="profile-disclosure glass-popover absolute right-[-3.25rem] top-full md:right-0 z-50 mt-3 max-h-[calc(100dvh-6rem)] w-[min(21rem,calc(100vw-2rem))] overflow-y-auto p-5 shadow-xl outline-none"
       >
         <h2 id={id + "-title"} className="font-heading font-semibold">
           Your Profile

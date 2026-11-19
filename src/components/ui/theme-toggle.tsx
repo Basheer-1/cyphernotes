@@ -33,7 +33,7 @@ export function ThemeToggle() {
       className="
         flex h-11 w-11 items-center justify-center
         rounded-xl border border-line
-        bg-surface-solid text-foreground
+        bg-surface/70 text-foreground
         transition-colors hover:text-accent
       "
     >
