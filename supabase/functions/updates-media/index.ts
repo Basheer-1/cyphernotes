@@ -101,8 +101,9 @@ async function identity(req: Request) {
     scoped.rpc("student_verification_status"),
   ]);
   const verifiedStudent=!verified.error && verified.data?.status==="verified";
-  const admin=staff.data?.role==="admin" && (staff.data.source==="legacy" || verifiedStudent);
-  return { id:user.id, admin, editor:Boolean(editor.data) && verifiedStudent };
+  const fullAdmin=staff.data?.role==="admin" && (staff.data.source==="legacy" || verifiedStudent);
+  const admin=fullAdmin || (staff.data?.role==="university_admin" && staff.data.source==="legacy");
+  return { id:user.id, admin, fullAdmin, editor:Boolean(editor.data) && verifiedStudent };
 }
 Deno.serve(async (req: Request) => {
   if(req.method!=="POST") return reply({error:"Method not allowed"},405);
@@ -190,7 +191,7 @@ Deno.serve(async (req: Request) => {
       return reply({ok:true});
     }
     if(op==="delete") {
-      if(!actor?.admin || post.status!=="archived")
+      if(!actor?.fullAdmin || post.status!=="archived")
         return reply({error:"Only administrators can permanently delete archived updates"},403);
       const {data:tickets,error:ticketsError}=await db.from("update_cover_tickets")
         .select("object_path").eq("update_id",id).limit(1000);
