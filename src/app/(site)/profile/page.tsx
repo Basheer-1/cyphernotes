@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireReader } from "@/lib/students/access";
 import { getStudentProfile } from "@/lib/students/profile";
 import { PhotoSettings } from "./photo-settings";
+import { PasswordSettings } from "./password/password-settings";
 import { ActionForm } from "@/components/staff/action-form";
 import { saveNotificationPreferences } from "../notifications/actions";
 import { PushNotificationSettings } from "../notifications/push-settings";
@@ -56,6 +57,7 @@ async function Content() {
       </div>
       )}
       <PhotoSettings profile={p} />
+      <PasswordSettings />
       <section className="mt-8 space-y-4" aria-labelledby="profile-notification-settings">
         <h2 id="profile-notification-settings" className="text-lg font-semibold">Notification settings</h2>
         <p className="text-sm text-muted">
