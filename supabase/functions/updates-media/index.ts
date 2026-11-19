@@ -102,7 +102,11 @@ async function identity(req: Request) {
   ]);
   const verifiedStudent=!verified.error && verified.data?.status==="verified";
   const fullAdmin=staff.data?.role==="admin" && (staff.data.source==="legacy" || verifiedStudent);
-  const admin=fullAdmin || (staff.data?.role==="university_admin" && staff.data.source==="legacy");
+  const council=staff.data?.role==="university_admin" && staff.data.source==="legacy";
+  const deviceState=council ? await scoped.rpc("my_active_devices") : null;
+  const activeCouncil=council && !deviceState?.error && Array.isArray(deviceState?.data) &&
+    deviceState.data.some((device: {current?:boolean})=>device.current===true);
+  const admin=fullAdmin || activeCouncil;
   return { id:user.id, admin, fullAdmin, editor:Boolean(editor.data) && verifiedStudent };
 }
 Deno.serve(async (req: Request) => {
