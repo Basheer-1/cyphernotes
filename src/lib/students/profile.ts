@@ -6,7 +6,7 @@ export type StudentProfile = {
   verified_email: string;
   account_status: string;
   department: string | null;
-  role: "student" | "contributor" | "admin";
+  role: "student" | "contributor" | "admin" | "university_admin";
   profile_id: string;
   avatar_version: string | null;
 };
