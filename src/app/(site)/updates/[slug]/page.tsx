@@ -24,7 +24,8 @@ async function Article({params}: Props) {
   if(error) throw new Error("Unable to load this update.");
   if(!data) notFound();
   const update=data as UniversityUpdate;
-  const href=trustedSourceUrl(update.source_url);
+  const sourceHref=trustedSourceUrl(update.source_url);
+  const applicationHref=trustedSourceUrl(update.application_url);
   return <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
     <Link href="/updates" className="text-sm font-semibold text-accent">← All university updates</Link>
     <article className="glass-panel mt-6 p-6 sm:p-12">
@@ -44,13 +45,18 @@ async function Article({params}: Props) {
       </dl>
       {update.cover_path && <figure className="mt-8 overflow-hidden rounded-xl border border-line bg-surface-solid"><a href={`/api/updates/image/${update.id}`} target="_blank" rel="noopener noreferrer" aria-label="View full notice image"><img src={`/api/updates/image/${update.id}`} alt={`Full image for ${update.title}`} className="h-auto w-full object-contain" /></a><figcaption className="p-3 text-center text-xs text-muted">Click the image to see its original resolution</figcaption></figure>}
       <div className="mt-8 space-y-5 whitespace-pre-wrap break-words text-base leading-8">{update.body}</div>
-      <section className="mt-10 rounded-xl border border-line bg-surface-solid p-5">
+      {applicationHref && <div className="mt-10">
+        <a href={applicationHref} target="_blank" rel="noopener noreferrer nofollow"
+          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent-fill px-6 py-3 text-base font-semibold text-white hover:opacity-90">
+          Apply Now ↗
+        </a>
+      </div>}
+      {(sourceHref || update.source_label) && <section className="mt-10 rounded-xl border border-line bg-surface-solid p-5">
         <h2 className="font-semibold">Where this update came from</h2>
-        <p className="mt-2 text-sm text-muted">Reported by: {update.source_label} · {sourceLabels[update.source_type]}</p>
-        {href ? <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex min-h-11 items-center break-all text-sm font-medium text-accent underline">Open original source ↗</a>
-          : <p className="mt-2 text-sm text-muted">No public online source attached. Confirm time-sensitive instructions with SMIU directly.</p>}
+        {update.source_label && <p className="mt-2 text-sm text-muted">Reported by: {update.source_label} · {sourceLabels[update.source_type]}</p>}
+        {sourceHref && <a href={sourceHref} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex min-h-11 items-center break-all text-sm font-medium text-accent underline">Open original source ↗</a>}
         {update.source_type==="community_report" && <p className="mt-2 text-xs text-amber-500">Community-submitted information. Not an official university statement.</p>}
-      </section>
+      </section>}
       {isUpdateExpired(update.deadline_date) && <p className="mt-6 rounded-xl border border-amber-500/40 p-4 text-sm text-amber-500">This notice is expired and remains available for reference. Do not assume any application, event or deadline is still open.</p>}
       <p className="mt-8 text-xs text-muted">This is an independent student-maintained archive, not an official SMIU communication channel. When details change, the university&apos;s primary notice takes precedence.</p>
     </article>

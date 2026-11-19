@@ -40,8 +40,13 @@ function UpdateForm({ update }: {update?:UniversityUpdate}) {
       <label className="block text-sm font-medium">Source name
         <input name="source_label" required minLength={3} maxLength={160} defaultValue={update?.source_label} className={input} placeholder="SMIU website, Registrar Office, student group…"/>
       </label>
-      <label className="block text-sm font-medium sm:col-span-2">Original source URL (optional, https:// only)
-        <input name="source_url" type="url" maxLength={1500} defaultValue={update?.source_url ?? ""} className={input} placeholder="https://www.smiu.edu.pk/..."/>
+      <label className="block text-sm font-medium sm:col-span-2">Original source link (optional)
+        <input name="source_url" type="url" maxLength={1500} defaultValue={update?.source_url ?? ""} className={input} placeholder="https://instagram.com/p/... or official announcement URL"/>
+        <span className="mt-1 block text-xs font-normal text-muted">Link to the original announcement (Instagram post, university notice, or other source). HTTPS only.</span>
+      </label>
+      <label className="block text-sm font-medium sm:col-span-2">Direct application link (optional)
+        <input name="application_url" type="url" maxLength={1500} defaultValue={update?.application_url ?? ""} className={input} placeholder="https://forms.gle/... or official application page"/>
+        <span className="mt-1 block text-xs font-normal text-muted">Students see an Apply Now button only when you provide this link. HTTPS only.</span>
       </label>
       <label className="block text-sm font-medium">Event / announcement date
         <input name="event_date" type="date" defaultValue={update?.event_date ?? ""} className={input}/>
@@ -50,7 +55,7 @@ function UpdateForm({ update }: {update?:UniversityUpdate}) {
         <input name="deadline_date" type="date" defaultValue={update?.deadline_date ?? ""} className={input}/>
       </label>
     </div>
-    <p className="text-xs leading-5 text-muted">All published updates are visible to everyone. Mention relevant departments in the headline/body if useful. Copy the facts, not someone else&apos;s article. Do not publish personal information or screenshots of private student chats. Original source links help students verify announcements. An administrator reviews publication.</p>
+    <p className="text-xs leading-5 text-muted">All published updates are visible to everyone. Mention relevant departments in the headline/body if useful. Copy the facts, not someone else&apos;s article. Do not publish personal information or screenshots of private student chats. Original source and direct application links are separate and optional; leave either blank to hide its link. An administrator reviews publication.</p>
   </ActionForm>;
 }
 async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,page?:string}>}) {
