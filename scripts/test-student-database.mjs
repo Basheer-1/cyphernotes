@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 const db = new PGlite();
 await db.exec(`create role anon nologin;create role authenticated nologin;create role service_role nologin bypassrls;
-create schema auth;create table auth.users(id uuid primary key,email text,banned_until timestamptz);create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id),not_after timestamptz);
+create schema auth;create table auth.users(id uuid primary key,email text,banned_until timestamptz,encrypted_password text);create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id),not_after timestamptz);
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
 grant usage on schema auth to anon,authenticated;grant execute on function auth.uid(),auth.jwt() to anon,authenticated;
@@ -36,6 +36,9 @@ try {
   for (const name of (await readdir("supabase/migrations"))
     .filter((x) => x.endsWith(".sql"))
     .sort()) {
+    // The security gate is activated after the legacy OTP regression fixtures,
+    // matching the real no-interruption rollout (install primitives, deploy, gate).
+    if (name.endsWith("_enforce_student_password_access.sql")) continue;
     if (name.endsWith("_student_self_registration.sql")) {
       await db.exec(await readFile("supabase/tests/students.sql", "utf8"));
       console.log("PASS historical registered-email policy");
@@ -92,6 +95,29 @@ try {
   console.log(
     "PASS simultaneous claim requests: exactly one winner (serialized PGlite engine)",
   );
+  // Activate the enrollment gate only after all historical OTP fixture checks.
+  // Prove an existing verified student's reader access is blocked until Supabase
+  // Auth actually changes their credential and the database trigger records it.
+  await db.exec(await readFile("supabase/migrations/20261119104000_enforce_student_password_access.sql", "utf8"));
+  await db.exec(`do $test$
+  declare uid uuid; sid uuid;
+  begin
+    select d.auth_user_id into uid from private.approved_students d
+      where d.student_id='RACE-ONE';
+    if uid is null then raise exception 'No race student to test'; end if;
+    select s.session_id into sid from private.student_sessions s where s.user_id=uid limit 1;
+    if sid is null then raise exception 'No session for password test'; end if;
+    update private.approved_students set verification_status='verified',email_verified_at=now(),student_card_verified_at=now()
+      where student_id='RACE-ONE';
+    perform set_config('request.jwt.claim.sub',uid::text,true);
+    perform set_config('request.jwt.claims',jsonb_build_object('session_id',sid)::text,true);
+    if private.is_student() then raise exception 'Passwordless student bypassed reader gate';end if;
+    update auth.users set encrypted_password='fixture-only-hashed-password'
+      where id=uid;
+    if not private.is_student() then raise exception 'Credential-change enrollment did not restore access';end if;
+    if public.student_password_setup_required() then raise exception 'Setup remains required after password change';end if;
+  end $test$;`);
+  console.log("PASS password enrollment blocks direct reader access until a real Auth credential-change event");
   console.log(
     "PASS student access, OTP budgets, revocation, RLS and private storage",
   );

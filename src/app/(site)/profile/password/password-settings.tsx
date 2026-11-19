@@ -33,7 +33,7 @@ export function PasswordSettings() {
         </p>
       </form>
       <p className="text-sm text-muted">
-        Forgot your password or have not set one? Sign out, then choose <strong>Email OTP</strong>
+        Forgot your password or have not set one? Sign out, then choose <strong>Forgot password / First-time setup</strong>
         on the sign-in screen. After entering your emailed code, expand
         <strong> Set or reset password</strong> to create a new one.{" "}
         <Link href="/recover" className="text-accent underline">Email inaccessible? Request recovery.</Link>

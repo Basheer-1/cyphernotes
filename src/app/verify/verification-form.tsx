@@ -1,203 +1,137 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
 import {
-  sendStudentOtp,
-  signInStudentPassword,
-  verifyStudentOtp,
+  sendStudentOtp, signInStudentPassword, verifyStudentOtp,
   type VerificationState,
 } from "./actions";
+
 const initial: VerificationState = {};
-const input =
-  "mt-2 min-h-12 w-full rounded-xl border border-line bg-background px-4 py-3";
-export function VerificationForm({
-  enabled,
-  hasChallenge,
-}: {
-  enabled: boolean;
-  hasChallenge: boolean;
+const input = "mt-2 min-h-12 w-full rounded-xl border border-line bg-background px-4 py-3";
+type Mode = "signin" | "register" | "recover";
+
+export function VerificationForm({ enabled, hasChallenge }: {
+  enabled: boolean; hasChallenge: boolean;
 }) {
   const [sending, send, pendingSend] = useActionState(sendStudentOtp, initial);
   const [signedIn, signIn, pendingSignIn] = useActionState(signInStudentPassword, initial);
-  const [mode, setMode] = useState<"password" | "otp" | "register">("password");
-  const [verification, verify, pendingVerify] = useActionState(
-    verifyStudentOtp,
-    initial,
-  );
-  // Keep these fields available for resend; successful Server Actions reset
-  // uncontrolled form inputs in React. Never persist them in browser storage.
+  const [verification, verify, pendingVerify] = useActionState(verifyStudentOtp, initial);
+  const [mode, setMode] = useState<Mode>("signin");
   const [id, setId] = useState("");
   const [email, setEmail] = useState("");
-  const [registrationOpen, setRegistrationOpen] = useState(false);
+  // Passwords live in component memory for the verification step, never localStorage.
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [remaining, setRemaining] = useState(0);
   useEffect(() => {
     if (!sending.retryAt) return;
-    const tick = () =>
-      setRemaining(
-        Math.max(0, Math.ceil((sending.retryAt! - Date.now()) / 1000)),
-      );
+    const tick = () => setRemaining(Math.max(0, Math.ceil((sending.retryAt! - Date.now()) / 1000)));
     tick();
-    const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
   }, [sending.retryAt]);
-  return (
-    <div className="space-y-6">
-      {!enabled && (
-        <p
-          role="status"
-          className="rounded-xl border border-line p-4 text-muted"
-        >
-          Student registration is awaiting release approval and email setup.
-          Please contact the team for support.
-        </p>
-      )}
-      <div className="grid grid-cols-3 gap-2 rounded-xl border border-line p-1 text-sm font-semibold" role="group" aria-label="Choose sign-in method">
-        {([
-          ["password", "Sign in"],
-          ["otp", "Email OTP"],
-          ["register", "Register"],
-        ] as const).map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={mode === value}
-            className={`min-h-11 rounded-lg px-2 py-2 ${mode === value ? "bg-accent-fill text-white" : "text-muted hover:text-foreground"}`}
-            onClick={() => { setMode(value); setRegistrationOpen(value === "register"); }}>
-            {label}
-          </button>
-        ))}
-      </div>
-      {mode === "password" && (
-        <form action={signIn} className="space-y-4">
-          <label className="block font-medium">Student ID
-            <input name="student_id" required maxLength={32} autoComplete="username" autoCapitalize="characters" className={input} />
-          </label>
-          <label className="block font-medium">Password
-            <input name="password" type="password" required autoComplete="current-password" className={input} />
-          </label>
-          <button disabled={!enabled || pendingSignIn} className="w-full min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50">
-            {pendingSignIn ? "Signing in…" : "Sign in"}
-          </button>
-          <p role="status" aria-live="polite" className="text-sm text-muted">{signedIn.error}</p>
-          <p className="text-sm text-muted">No password yet, or forgot yours? Choose <button type="button" className="font-semibold text-accent underline" onClick={() => {setMode("otp");setRegistrationOpen(false);}}>Email OTP</button> to sign in and set a new password.</p>
-        </form>
-      )}
-      {mode !== "password" && (<>
-      <form action={send} className="space-y-4">
-        <label className="block font-medium">
-          Student ID
-          <input
-            name="student_id"
-            value={id}
-            onChange={(event) => setId(event.target.value)}
-            required
-            maxLength={32}
-            pattern="[A-Za-z0-9][A-Za-z0-9-]{0,31}"
-            autoComplete="username"
-            autoCapitalize="characters"
-            className={input}
-            aria-describedby="student-help"
-          />
-        </label>
-        <p id="student-help" className="text-sm text-muted">
-          Already registered? Enter your Student ID and select Send verification code.
-          The code goes only to your previously linked email. No email address is required here.
-        </p>
-        <button
-          type="button"
-          aria-expanded={registrationOpen}
-          aria-controls="registration-email"
-          onClick={() => setRegistrationOpen((v) => !v)}
-          className="flex min-h-12 w-full items-center justify-between rounded-xl border border-accent/20 bg-accent/5 px-4 py-3 text-left text-sm font-medium text-accent"
-        >
-          {registrationOpen ? "First-time email registration" : "New student? Register your email"}{" "}
-          <span aria-hidden="true">{registrationOpen ? "−" : "+"}</span>
+  const switchMode = (next: Mode) => {
+    setMode(next);
+    if (next !== "register") { setPassword(""); setConfirm(""); setEmail(""); }
+  };
+  const otpMode = mode === "register" || mode === "recover";
+  const canSubmit = enabled && !pendingSend && !pendingVerify && remaining <= 0;
+  return <div className="space-y-5">
+    {!enabled && <p role="status" className="rounded-xl border border-line p-4 text-muted">
+      Student registration is temporarily unavailable. Contact the team for support.
+    </p>}
+    <div role="group" aria-label="Account options"
+      className="grid grid-cols-2 gap-2 rounded-xl border border-line p-1 text-sm font-semibold">
+      {([["signin", "Sign in"], ["register", "Register"]] as const).map(([value, label]) =>
+        <button key={value} type="button" aria-pressed={mode === value}
+          onClick={() => switchMode(value)}
+          className={`min-h-11 rounded-lg px-3 py-2 ${mode === value ? "bg-accent-fill text-white" : "text-muted hover:text-foreground"}`}>
+          {label}
         </button>
-        {registrationOpen && (
-          <div
-            id="registration-email"
-            className="space-y-2 rounded-xl border border-line p-4"
-          >
-            <label className="block text-sm font-medium">
-              Your email
-              <input
-                name="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                type="email"
-                required
-                maxLength={254}
-                autoComplete="email"
-                className={input}
-                aria-describedby="registration-help"
-              />
-            </label>
-            <p id="registration-help" className="text-sm text-muted">
-              Only use this option to register a Student ID for the first time. If your Student ID is already registered, close this section and sign in with the existing linked email. If the account belongs to you but the linked email is inaccessible, request account recovery. Never register using another student’s ID. OTP only confirms email access; Student Card approval is separate.
-            </p>
-            <a href="/recover" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline">Already registered but cannot access your email? Request recovery</a>
-          </div>
-        )}
-        {registrationOpen && <button type="button"
-          onClick={() => {setRegistrationOpen(false);setEmail("");}}
-          className="text-sm font-medium text-accent underline">
-          Already registered? Return to Student ID sign-in
-        </button>}
-        <button
-          disabled={!enabled || pendingSend || pendingVerify || remaining > 0}
-          className="w-full min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50"
-        >
-          {pendingSend
-            ? "Requesting…"
-            : remaining > 0
-              ? `Resend available in ${remaining}s`
-              : sending.sent || hasChallenge
-                ? "Resend code"
-                : "Send verification code"}
-        </button>
-        <p className="text-sm text-muted">Didn’t receive the email OTP? Check your Spam/Junk and Promotions folders, then request a new code if needed.</p>
-        <p role="status" aria-live="polite" className="text-sm text-muted">
-          {sending.error || sending.message}
-        </p>
-      </form>
-      {(sending.sent || hasChallenge) && (
-        <form action={verify} className="space-y-4">
-          <label className="block font-medium">
-            Email verification code
-            <input
-              name="code"
-              required
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6}"
-              minLength={6}
-              maxLength={6}
-              className={input}
-              aria-describedby="otp-help"
-            />
-          </label>
-          <p id="otp-help" className="text-sm text-muted">
-            Enter the six-digit code within 5 minutes. Each code can be used
-            once. Request a fresh code if verification fails.
-          </p>
-          <details className="rounded-xl border border-line p-4">
-            <summary className="cursor-pointer font-medium">Set or reset password (optional)</summary>
-            <p className="mt-2 text-xs text-muted">Only after email verification. Existing accounts, bookmarks and verification status stay unchanged.</p>
-            <label className="mt-3 block text-sm font-medium">New password
-              <input type="password" name="new_password" minLength={12} maxLength={128} autoComplete="new-password" className={input} />
-            </label>
-            <label className="mt-3 block text-sm font-medium">Confirm new password
-              <input type="password" name="confirm_password" maxLength={128} autoComplete="new-password" className={input} />
-            </label>
-          </details>
-          <button
-            disabled={pendingVerify || pendingSend}
-            className="w-full min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50"
-          >
-            {pendingVerify ? "Verifying…" : "Verify and continue"}
-          </button>
-          <p role="status" aria-live="polite" className="text-sm text-muted">
-            {verification.error}
-          </p>
-        </form>
       )}
-      </>)}
     </div>
-  );
+    {mode === "signin" && <form action={signIn} className="space-y-4">
+      <label className="block font-medium">Student ID
+        <input name="student_id" maxLength={32} autoComplete="username" autoCapitalize="characters" required className={input} />
+      </label>
+      <label className="block font-medium">Password
+        <input name="password" type="password" required autoComplete="current-password" className={input} />
+      </label>
+      <button disabled={!enabled || pendingSignIn}
+        className="min-h-12 w-full rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50">
+        {pendingSignIn ? "Signing in…" : "Sign in"}
+      </button>
+      <p role="alert" className="text-sm text-muted">{signedIn.error}</p>
+      <div className="flex flex-wrap justify-between gap-3 text-sm">
+        <button type="button" className="font-semibold text-accent underline"
+          onClick={() => switchMode("recover")}>Forgot password / First-time setup?</button>
+        <a href="/recover" className="text-accent underline">Email inaccessible?</a>
+      </div>
+    </form>}
+    {otpMode && <>
+      <p className="text-sm text-muted">
+        {mode === "register"
+          ? "Register once with your SMIU Student ID, email and a secure password. Your email will be verified before activation."
+          : "Enter your existing Student ID. We will send a code only to your linked email so you can securely create or reset your password."}
+      </p>
+      <form action={send} className="space-y-4">
+        <label className="block font-medium">Student ID
+          <input name="student_id" value={id} onChange={e => setId(e.target.value)}
+            required maxLength={32} pattern="[A-Za-z0-9][A-Za-z0-9-]{0,31}"
+            autoCapitalize="characters" autoComplete="username" className={input} />
+        </label>
+        {mode === "register" && <>
+          <label className="block font-medium">Email address
+            <input name="email" type="email" required autoComplete="email" maxLength={254}
+              value={email} onChange={e => setEmail(e.target.value)} className={input} />
+          </label>
+          <label className="block font-medium">Create password
+            <input type="password" required minLength={12} maxLength={128} autoComplete="new-password"
+              value={password} onChange={e => setPassword(e.target.value)} className={input} />
+          </label>
+          <label className="block font-medium">Confirm password
+            <input type="password" required minLength={12} maxLength={128} autoComplete="new-password"
+              value={confirm} onChange={e => setConfirm(e.target.value)} className={input} />
+          </label>
+          <p className="text-xs text-muted">Use 12–128 characters and a unique password. Email verification does not replace Student Card verification.</p>
+          {password && confirm && password !== confirm &&
+            <p role="alert" className="text-sm text-red-500">Passwords do not match.</p>}
+        </>}
+        <button disabled={!canSubmit || (mode === "register" && (password.length < 12 || password !== confirm))}
+          className="min-h-12 w-full rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50">
+          {pendingSend ? "Sending code…" : remaining > 0 ? `Resend in ${remaining}s` :
+            sending.sent || hasChallenge ? "Resend verification code" : "Send verification code"}
+        </button>
+        <p role="status" aria-live="polite" className="text-sm text-muted">{sending.error || sending.message}</p>
+      </form>
+      {(sending.sent || hasChallenge) && <form action={verify} className="space-y-4 border-t border-line pt-5">
+        <h2 className="font-semibold">Verify email and finish {mode === "register" ? "registration" : "password reset"}</h2>
+        <label className="block font-medium">Six-digit email code
+          <input name="code" required inputMode="numeric" autoComplete="one-time-code"
+            pattern="[0-9]{6}" minLength={6} maxLength={6} className={input} />
+        </label>
+        {mode === "register" ? <>
+          <input type="hidden" name="new_password" value={password} />
+          <input type="hidden" name="confirm_password" value={confirm} />
+        </> : <>
+          <label className="block font-medium">New password
+            <input name="new_password" required type="password" minLength={12} maxLength={128}
+              autoComplete="new-password" className={input} />
+          </label>
+          <label className="block font-medium">Confirm new password
+            <input name="confirm_password" required type="password" minLength={12} maxLength={128}
+              autoComplete="new-password" className={input} />
+          </label>
+        </>}
+        <button disabled={pendingVerify || pendingSend ||
+          (mode === "register" && (password.length < 12 || password !== confirm))}
+          className="min-h-12 w-full rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50">
+          {pendingVerify ? "Verifying…" : mode === "register" ? "Verify & create account" : "Verify & reset password"}
+        </button>
+        <p role="alert" aria-live="polite" className="text-sm text-muted">{verification.error}</p>
+        <p className="text-xs text-muted">The code expires in 5 minutes. Check Spam/Junk if you cannot find it.</p>
+      </form>}
+      <button type="button" className="text-sm font-semibold text-accent underline"
+        onClick={() => switchMode("signin")}>Back to sign in</button>
+    </>}
+  </div>;
 }

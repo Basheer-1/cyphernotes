@@ -32,7 +32,7 @@ export default function VerifyPage() {
             Welcome to your study space.
           </h1>
           <p className="text-muted">
-            Sign in using your Student ID and password. New here or forgot your password? Use Email OTP.
+            Sign in using your Student ID and password, or register with your email. Forgot your password? Use secure email verification.
           </p>
           <Suspense
             fallback={<p role="status">Loading secure verification…</p>}

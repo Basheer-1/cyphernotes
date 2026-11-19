@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { VerificationForm } from "@/app/verify/verification-form";
 
-/** A guest action opens the existing Student ID + email OTP form in a modal. */
+/** A guest action opens the existing Student ID + password registration and recovery form in a modal. */
 export function AuthDialog({
   label,
   enabled,
