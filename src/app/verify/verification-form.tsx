@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useState } from "react";
 import {
   sendStudentOtp,
+  signInStudentPassword,
   verifyStudentOtp,
   type VerificationState,
 } from "./actions";
@@ -16,6 +17,8 @@ export function VerificationForm({
   hasChallenge: boolean;
 }) {
   const [sending, send, pendingSend] = useActionState(sendStudentOtp, initial);
+  const [signedIn, signIn, pendingSignIn] = useActionState(signInStudentPassword, initial);
+  const [mode, setMode] = useState<"password" | "otp" | "register">("password");
   const [verification, verify, pendingVerify] = useActionState(
     verifyStudentOtp,
     initial,
@@ -47,6 +50,35 @@ export function VerificationForm({
           Please contact the team for support.
         </p>
       )}
+      <div className="grid grid-cols-3 gap-2 rounded-xl border border-line p-1 text-sm font-semibold" role="group" aria-label="Choose sign-in method">
+        {([
+          ["password", "Sign in"],
+          ["otp", "Email OTP"],
+          ["register", "Register"],
+        ] as const).map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={mode === value}
+            className={`min-h-11 rounded-lg px-2 py-2 ${mode === value ? "bg-accent-fill text-white" : "text-muted hover:text-foreground"}`}
+            onClick={() => { setMode(value); setRegistrationOpen(value === "register"); }}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {mode === "password" && (
+        <form action={signIn} className="space-y-4">
+          <label className="block font-medium">Student ID
+            <input name="student_id" required maxLength={32} autoComplete="username" autoCapitalize="characters" className={input} />
+          </label>
+          <label className="block font-medium">Password
+            <input name="password" type="password" required autoComplete="current-password" className={input} />
+          </label>
+          <button disabled={!enabled || pendingSignIn} className="w-full min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50">
+            {pendingSignIn ? "Signing in…" : "Sign in"}
+          </button>
+          <p role="status" aria-live="polite" className="text-sm text-muted">{signedIn.error}</p>
+          <p className="text-sm text-muted">No password yet, or forgot yours? Choose <button type="button" className="font-semibold text-accent underline" onClick={() => {setMode("otp");setRegistrationOpen(false);}}>Email OTP</button> to sign in and set a new password.</p>
+        </form>
+      )}
+      {mode !== "password" && (<>
       <form action={send} className="space-y-4">
         <label className="block font-medium">
           Student ID
@@ -144,6 +176,16 @@ export function VerificationForm({
             Enter the six-digit code within 5 minutes. Each code can be used
             once. Request a fresh code if verification fails.
           </p>
+          <details className="rounded-xl border border-line p-4">
+            <summary className="cursor-pointer font-medium">Set or reset password (optional)</summary>
+            <p className="mt-2 text-xs text-muted">Only after email verification. Existing accounts, bookmarks and verification status stay unchanged.</p>
+            <label className="mt-3 block text-sm font-medium">New password
+              <input type="password" name="new_password" minLength={12} maxLength={128} autoComplete="new-password" className={input} />
+            </label>
+            <label className="mt-3 block text-sm font-medium">Confirm new password
+              <input type="password" name="confirm_password" maxLength={128} autoComplete="new-password" className={input} />
+            </label>
+          </details>
           <button
             disabled={pendingVerify || pendingSend}
             className="w-full min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white disabled:opacity-50"
@@ -155,6 +197,7 @@ export function VerificationForm({
           </p>
         </form>
       )}
+      </>)}
     </div>
   );
 }

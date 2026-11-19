@@ -41,6 +41,40 @@ async function broker(body: object) {
   });
   return r.ok ? await r.json() : null;
 }
+const passwordError = (value: FormDataEntryValue | null) =>
+  typeof value !== "string" || value.length < 12 || value.length > 128
+    ? "Use a password of 12–128 characters."
+    : null;
+
+export async function signInStudentPassword(
+  _state: VerificationState,
+  form: FormData,
+): Promise<VerificationState> {
+  const id = studentId(form.get("student_id"));
+  const password = form.get("password");
+  if (!id || typeof password !== "string" || password.length > 1024 || !password)
+    return { error: "Invalid Student ID or password." };
+  try {
+    const result = await broker({ op: "password", studentId: id, password });
+    if (!result?.session) return { error: "Invalid Student ID or password. You can use Email OTP instead." };
+    const db = await createClient();
+    const { data: session, error: sessionError } = await db.auth.setSession(result.session);
+    if (sessionError || !session.user) return { error: "Unable to sign in. Try Email OTP." };
+    const { data: granted, error: grantError } = await db.rpc("register_student_password_session");
+    if (grantError || granted !== true) {
+      await db.auth.signOut({ scope: "local" });
+      return { error: "Access not available. Contact support if your student account needs verification." };
+    }
+    const { data: verification } = await db.rpc("student_verification_status");
+    revalidatePath("/", "layout");
+    redirect(verification?.status === "verified" ? "/" : "/profile/verification");
+  } catch (e) {
+    // Next.js redirects are thrown by design; never turn successful login into an error.
+    if (e && typeof e === "object" && "digest" in e && String(e.digest).startsWith("NEXT_REDIRECT")) throw e;
+    return { error: "Sign-in temporarily unavailable. Please use Email OTP." };
+  }
+}
+
 export async function sendStudentOtp(
   _state: VerificationState,
   form: FormData,
@@ -82,6 +116,13 @@ export async function verifyStudentOtp(
   const code = otpCode(form.get("code"));
   const challenge = (await cookies()).get(cookieName)?.value;
   if (!code || !challenge) return { error: FAILURE };
+  const requestedPassword = form.get("new_password");
+  if (typeof requestedPassword === "string" && requestedPassword.length > 0) {
+    const invalid = passwordError(requestedPassword);
+    if (invalid) return { error: invalid };
+    if (requestedPassword !== form.get("confirm_password"))
+      return { error: "Passwords do not match." };
+  }
   let nextPath = "/profile/verification";
   try {
     const result = await broker({ op: "verify", challenge, code });
@@ -89,6 +130,15 @@ export async function verifyStudentOtp(
     const db = await createClient();
     const { error } = await db.auth.setSession(result.session);
     if (error) return { error: FAILURE };
+    const newPassword = form.get("new_password");
+    if (typeof newPassword === "string" && newPassword.length > 0) {
+      const invalid = passwordError(newPassword);
+      if (invalid) return { error: invalid };
+      if (newPassword !== form.get("confirm_password"))
+        return { error: "Passwords do not match." };
+      const { error: changeError } = await db.auth.updateUser({ password: newPassword });
+      if (changeError) return { error: "Unable to set the password. Try again, or continue with Email OTP." };
+    }
     (await cookies()).delete(cookieName);
     const { data: verification } = await db.rpc("student_verification_status");
     if (verification?.status === "verified") nextPath = "/";
