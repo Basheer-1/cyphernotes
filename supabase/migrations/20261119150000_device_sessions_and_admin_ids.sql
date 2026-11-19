@@ -31,6 +31,14 @@ end $fn$;
 revoke all on function public.resolve_council_admin_login(text,text) from public,authenticated;
 grant execute on function public.resolve_council_admin_login(text,text) to anon;
 
+-- A logged-in, active administrator can request one-time provisioning.
+create or replace function public.can_provision_council_admin()
+returns boolean language sql stable security definer set search_path='' as $fn$
+ select private.is_admin();
+$fn$;
+revoke all on function public.can_provision_council_admin() from public,anon;
+grant execute on function public.can_provision_council_admin() to authenticated;
+
 -- Only trusted service-role account provisioning may assign the Council role.
 create or replace function public.provision_council_admin(p_login_id text,p_user_id uuid)
 returns boolean language plpgsql security definer set search_path='' as $fn$
