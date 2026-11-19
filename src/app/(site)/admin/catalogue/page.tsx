@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth/staff";
+import { requireContentAdmin } from "@/lib/auth/staff";
 import {
   getCatalogue,
   type Department,
@@ -149,7 +149,7 @@ function DeleteItem({
   );
 }
 async function Catalogue({ searchParams }: {searchParams: Promise<{ department?: string; semester?: string }>}) {
-  await requireAdmin();
+  await requireContentAdmin();
   const { departments, subjects, courses } = await getCatalogue();
   const query = await searchParams;
   const selectedDepartment = departments.find(d=>d.id===query.department)?.id;
