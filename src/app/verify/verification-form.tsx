@@ -65,7 +65,6 @@ export function VerificationForm({ enabled, hasChallenge }: {
         <button type="button" className="font-semibold text-accent underline"
           onClick={() => switchMode("recover")}>Forgot password / First-time setup?</button>
         <a href="/recover" className="text-accent underline">Email inaccessible?</a>
-        <a href="/council-login" className="text-accent underline">Council administrator</a>
       </div>
     </form>}
     {otpMode && <>
