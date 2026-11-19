@@ -71,7 +71,7 @@ export async function mediaOperation(
   const { db, staff } = await getOwnedNote(id);
   if (!["finalize", "reset", "publish", "unpublish"].includes(op))
     return { error: "Invalid operation." };
-  if (["publish", "unpublish"].includes(op) && staff.role !== "admin")
+  if (["publish", "unpublish"].includes(op) && staff.role !== "admin" && staff.role !== "university_admin")
     return { error: "Administrator access required." };
   const { data, error } = await db.functions.invoke("note-media", {
     body: { op, id, renderId },
