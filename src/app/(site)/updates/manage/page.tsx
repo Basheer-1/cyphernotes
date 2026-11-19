@@ -74,7 +74,7 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
       <p className="mt-5 text-xs font-semibold uppercase tracking-widest text-accent">{actor.admin?"Admin editorial desk":"Updates Editor"}</p>
       <h1 className="mt-2 font-heading text-3xl font-bold">University Updates newsroom</h1>
       <p className="mt-3 text-muted">Prepare accurate, useful announcements. Published news is public; unpublished drafts stay private to their editor and administrators.</p>
-      {actor.admin && <Link href="/admin/updates" className="mt-4 inline-flex min-h-11 items-center font-semibold text-accent">Manage Updates Editors →</Link>}
+      {actor.fullAdmin && <Link href="/admin/updates" className="mt-4 inline-flex min-h-11 items-center font-semibold text-accent">Manage Updates Editors →</Link>}
     </section>
     <section className="glass-panel p-6 sm:p-8">
       <h2 className="font-heading text-xl font-semibold">Create an update</h2>
@@ -86,7 +86,7 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
       <nav className="my-5 flex flex-wrap gap-2" aria-label="Filter submission status">
         {(["all","draft","published","archived"] as const).map(value=><Link key={value} href={`/updates/manage?status=${value}`} className={`rounded-full border px-4 py-2 text-sm capitalize ${status===value?"border-accent bg-accent-fill text-white":"border-line"}`}>{value}</Link>)}
       </nav>
-      {actor.admin && status==="archived" && <ArchiveBulkDelete initialCount={count??0}/>}
+      {actor.fullAdmin && status==="archived" && <ArchiveBulkDelete initialCount={count??0}/>}
       <div className="space-y-4">
         {updates.map(u=><details key={u.id} className="rounded-xl border border-line bg-surface-solid p-4">
           <summary className="cursor-pointer break-words font-semibold">{u.title}
@@ -106,7 +106,7 @@ async function Newsroom({searchParams}: {searchParams:Promise<{status?:string,pa
                 <UpdateForm update={u}/>
                 <div className="mt-5"><UpdateCoverUpload id={u.id} hasCover={Boolean(u.cover_path)} status={u.status}/></div>
               </div>}
-            {actor.admin && u.status==="archived" && <ActionForm action={deleteArchivedUpdate} label="Permanently delete archived post" confirm="PERMANENTLY delete this archived update and its R2 image? This cannot be undone."><input type="hidden" name="id" value={u.id}/></ActionForm>}
+            {actor.fullAdmin && u.status==="archived" && <ActionForm action={deleteArchivedUpdate} label="Permanently delete archived post" confirm="PERMANENTLY delete this archived update and its R2 image? This cannot be undone."><input type="hidden" name="id" value={u.id}/></ActionForm>}
             {actor.admin && <div className="rounded-xl border border-line p-4">
               <h3 className="mb-3 font-semibold">Publication controls</h3>
               <p className="mb-4 text-sm text-muted">Change the publication status or mark an existing published update Important without republishing it. Pin only genuinely urgent notices.</p>
