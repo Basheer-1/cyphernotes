@@ -6,7 +6,7 @@ const urlText = process.env.MOBILE_QA_ORIGIN ?? "";
 const origin = new URL(urlText || "https://invalid.local");
 if (!urlText || origin.protocol !== "https:" || origin.username || origin.password ||
   origin.search || origin.hash || origin.pathname !== "/" ||
-  /(^|\\.)smiunotes\\.com$/i.test(origin.hostname)) {
+  (origin.hostname === "smiunotes.com" || origin.hostname.endsWith(".smiunotes.com"))) {
   console.error("BLOCKED: specify an isolated HTTPS non-production MOBILE_QA_ORIGIN.");
   process.exit(2);
 }
