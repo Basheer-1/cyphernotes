@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { parseFilters } from "@/lib/browse/filters";
 import { getPublishedNotes, getNoteFilterFacets, getPublicCatalogue } from "@/lib/browse/data";
 import { UPDATE_SELECT } from "@/lib/updates/types";
+import { forumCategories, type Thread } from "@/lib/forum/types";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -16,7 +17,7 @@ const headers = {
  */
 export async function GET(request: NextRequest) {
   const kind = request.nextUrl.searchParams.get("kind");
-  if (kind !== "notes" && kind !== "updates" && kind !== "filters") {
+  if (kind !== "notes" && kind !== "updates" && kind !== "filters" && kind !== "community") {
     return NextResponse.json({ error: "Invalid resource." }, { status: 400, headers });
   }
   try {
@@ -64,6 +65,39 @@ export async function GET(request: NextRequest) {
             is_sensitive, lecturer_names, contributor_name,
             url: "/notes/" + encodeURIComponent(id),
           })),
+      }, { headers });
+    }
+    if (kind === "community") {
+      const p = request.nextUrl.searchParams;
+      const pageText = p.get("page") ?? "1";
+      if (!/^[1-9]\\d{0,2}$/.test(pageText)) {
+        return NextResponse.json({ error: "Invalid page." }, { status: 400, headers });
+      }
+      const page = Number(pageText);
+      const q = (p.get("q") ?? "").trim();
+      if (q.length > 100 || /[\\x00-\\x1f\\x7f]/.test(q)) {
+        return NextResponse.json({ error: "Invalid search." }, { status: 400, headers });
+      }
+      const category = p.get("category") ?? "";
+      if (category && !forumCategories.some(([value]) => value === category)) {
+        return NextResponse.json({ error: "Invalid category." }, { status: 400, headers });
+      }
+      const db = await createClient();
+      const { data, error } = await db.rpc("forum_list", {
+        p_query: q, p_category: category, p_page: page, p_archive: false,
+      });
+      if (error) throw error;
+      const threads = (data ?? []) as Thread[];
+      return NextResponse.json({
+        page,
+        has_more: threads.length > 24,
+        items: threads.slice(0, 24).filter((t) => !t.hidden).map((t) => ({
+          id: t.id, title: t.title, preview: t.preview ?? "",
+          author_name: t.author_name, category: t.category,
+          created_at: t.created_at, replies: t.replies ?? 0,
+          pinned: t.pinned, locked: t.locked,
+          url: "/forum/" + encodeURIComponent(t.id),
+        })),
       }, { headers });
     }
     const p = request.nextUrl.searchParams;
