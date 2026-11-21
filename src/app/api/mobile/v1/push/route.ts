@@ -1,7 +1,7 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
-import { mobileAuthReady } from "@/lib/mobile-auth/ready";
+import { mobilePushReady } from "@/lib/mobile-auth/push-ready";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -11,10 +11,6 @@ const headers = {
 };
 function fail(status: number, error: string) {
   return NextResponse.json({ error }, { status, headers });
-}
-function isPushReady() {
-  return mobileAuthReady() && process.env.MOBILE_PUSH_ENABLED === "true" &&
-    process.env.MOBILE_PUSH_DEVICE_GRANTS_VERIFIED === "true";
 }
 const bearer = /^Bearer ([A-Za-z0-9._-]{30,4096})$/;
 const deviceIdPattern = /^[A-Za-z0-9_-]{16,128}$/;
@@ -81,7 +77,7 @@ async function smallJson(request: Request): Promise<Record<string, unknown> | nu
  * Never use a service-role client or disclose FCM token values in responses.
  */
 export async function POST(request: Request) {
-  if (!isPushReady()) return fail(503, "Android push is not enabled.");
+  if (!mobilePushReady()) return fail(503, "Android push is not enabled.");
   const input = await smallJson(request);
   if (!input || (input.op !== "register" && input.op !== "unregister") ||
       input.platform !== "android" ||
