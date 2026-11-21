@@ -11,7 +11,9 @@ const objects = [...new Set(git(["rev-list","--objects","--all"])
 const meta = git(["cat-file","--batch-check=%(objectname) %(objecttype) %(objectsize)"],objects.join("\n")+"\n");
 const blobs = meta.trim().split("\n").map(s=>s.split(" ")).filter(a=>a[1]==="blob" && Number(a[2]) <= 1024*1024);
 const tests = [
-  ["private_key", /-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/],
+  // Detect PEM contents, not merely a quoted PEM label in source/test fixtures.
+  // Full keys include a matching END marker and base64 payload.
+  ["private_key", /-----BEGIN ((?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY)-----\\s+[A-Za-z0-9+/=\\r\\n]{80,}-----END \\1-----/],
   ["github_token", /\b(?:ghp_|gho_|ghu_|ghs_|github_pat_)[A-Za-z0-9_]{20,}/],
   ["supabase_secret", /\bsb_secret_[A-Za-z0-9_-]{20,}/],
   ["aws_access_key", /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/],
