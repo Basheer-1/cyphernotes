@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { parseFilters } from "@/lib/browse/filters";
 import { getPublishedNotes, getNoteFilterFacets, getPublicCatalogue } from "@/lib/browse/data";
-import { forumCategories, type Thread } from "@/lib/forum/types";
+import { forumCategories, type Thread, type Reply } from "@/lib/forum/types";
 import { publicMedia } from "@/lib/media/access";
 import { UUID } from "@/lib/notes/validation";
 
@@ -18,7 +18,7 @@ const headers = {
  */
 export async function GET(request: NextRequest) {
   const kind = request.nextUrl.searchParams.get("kind");
-  if (kind !== "notes" && kind !== "updates" && kind !== "filters" && kind !== "community" && kind !== "manifest") {
+  if (kind !== "notes" && kind !== "updates" && kind !== "filters" && kind !== "community" && kind !== "thread" && kind !== "manifest") {
     return NextResponse.json({ error: "Invalid resource." }, { status: 400, headers });
   }
   try {
@@ -86,6 +86,39 @@ export async function GET(request: NextRequest) {
             is_sensitive, lecturer_names, contributor_name,
             url: "/notes/" + encodeURIComponent(id),
           })),
+      }, { headers });
+    }
+    if (kind === "thread") {
+      const p = request.nextUrl.searchParams;
+      const ids = p.getAll("id");
+      const pages = p.getAll("page");
+      if (ids.length !== 1 || !UUID.test(ids[0]) || pages.length > 1 ||
+          (pages.length === 1 && !/^[1-9]\d{0,2}$/.test(pages[0]))) {
+        return NextResponse.json({ error: "Invalid discussion." }, { status: 400, headers });
+      }
+      const page = pages.length ? Number(pages[0]) : 1;
+      const db = await createClient();
+      const { data, error } = await db.rpc("forum_thread", {
+        p_id: ids[0], p_page: page,
+      });
+      if (error) throw error;
+      if (!data?.thread || data.thread.hidden) {
+        return NextResponse.json({ error: "Discussion not found." }, { status: 404, headers });
+      }
+      const t = data.thread as Thread;
+      const replies = (data.replies ?? []) as Reply[];
+      return NextResponse.json({
+        thread: {
+          id: t.id, title: t.title, body: t.body ?? "",
+          author_name: t.author_name, category: t.category,
+          created_at: t.created_at, pinned: t.pinned,
+          locked: t.locked, replies: t.replies ?? 0,
+        },
+        page, has_more: replies.length > 25,
+        replies: replies.slice(0, 25).filter((r) => !r.hidden).map((r) => ({
+          id: r.id, body: r.body, author_name: r.author_name,
+          created_at: r.created_at,
+        })),
       }, { headers });
     }
     if (kind === "community") {
