@@ -72,7 +72,12 @@ export async function POST(request: Request) {
       return json({ error: "Invalid request." }, 400);
     const raw = await request.text();
     if (raw.length > 512) return json({ error: "Invalid request." }, 400);
-    const payload: unknown = JSON.parse(raw);
+    let payload: unknown;
+    try {
+      payload = JSON.parse(raw);
+    } catch {
+      return json({ error: "Invalid JSON." }, 400);
+    }
     if (!payload || typeof payload !== "object" || Array.isArray(payload))
       return json({ error: "Invalid request." }, 400);
     const value = payload as Record<string, unknown>;
