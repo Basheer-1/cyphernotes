@@ -1,7 +1,9 @@
--- M4 Android FCM device registry — REVIEW-ONLY SQL.
--- NOT an applied migration. Review with Supabase advisors and stage under a
--- proper migration name before enabling MOBILE_PUSH_DEVICE_GRANTS_VERIFIED.
--- No access to these FCM tokens is granted to public/anon/authenticated tables.
+-- M4 Android FCM device registry.
+-- Applied and verified ONLY in isolated staging Supabase project crnyufertisulscgvfle,
+-- migration name m4_android_push_device_registry (2026-11-21).
+-- NOT applied to production; do not enable MOBILE_PUSH_ENABLED until actual FCM,
+-- verified-student device/session QA, token rotation and dispatch all pass.
+-- No direct FCM-token table access for public/anon/authenticated roles.
 begin;
 
 create table if not exists private.mobile_push_devices (
