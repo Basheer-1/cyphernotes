@@ -47,8 +47,11 @@ try {
   console.log("PASS guest mutation denied:", unauthMutation.status);
   const tokenA = process.env.MOBILE_QA_TOKEN_A;
   const tokenB = process.env.MOBILE_QA_TOKEN_B;
-  if (!validToken(tokenA) || !validToken(tokenB)) {
-    console.log("NOT TESTED: authenticated cross-user acceptance requires two isolated staging user tokens in environment.");
+  if (!validToken(tokenA) || !validToken(tokenB) || tokenA === tokenB) {
+    if (process.env.MOBILE_QA_REQUIRE_AUTH === "true") {
+      throw new Error("Two distinct valid staging tokens required for full authenticated QA.");
+    }
+    console.log("NOT TESTED: authenticated cross-user acceptance requires two distinct isolated staging tokens.");
     process.exit(0);
   }
   const [a, b] = await Promise.all([call("GET", tokenA), call("GET", tokenB)]);
@@ -60,9 +63,13 @@ try {
   const idsB = new Set(b.json.items.map(n => n.id));
   assert([...idsA].every(id => !idsB.has(id)), "Cross-account inbox ID overlap!");
   console.log("PASS distinct own-inbox lists for two verified staging accounts");
-  const otherId = [...idsB][0];
+  const foreignUnread = b.json.items.find(n => idsB.has(n.id) && n.read_at === null);
+  const otherId = foreignUnread?.id;
   if (!otherId) {
-    console.log("NOT TESTED: foreign-notification mutation (account B has no notification fixture).");
+    if (process.env.MOBILE_QA_REQUIRE_AUTH === "true") {
+      throw new Error("Account B must have an unread notification fixture for cross-account write test.");
+    }
+    console.log("NOT TESTED: foreign-notification mutation (account B has no unread notification fixture).");
     process.exit(0);
   }
   const crossWrite = await call("POST", tokenA, { op: "read", id: otherId });
@@ -71,7 +78,8 @@ try {
   const afterB = await call("GET", tokenB);
   const original = b.json.items.find(n => n.id === otherId);
   const after = afterB.json.items.find(n => n.id === otherId);
-  assert(after && after.read_at === original.read_at, "Cross-user mutation modified account B data!");
+  assert(after && original.read_at === null && after.read_at === null,
+    "Cross-user mutation modified account B unread notification!");
   console.log("PASS account A cannot mutate B's notification");
 } catch (error) {
   console.error("FAIL staging QA:", error instanceof Error ? error.message : String(error));
