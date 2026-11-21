@@ -1,3 +1,4 @@
+import { mobileAuthReady } from "@/lib/mobile-auth/ready";
 import { NextResponse } from "next/server";
 
 /**
@@ -9,7 +10,7 @@ export async function GET() {
   const key = process.env.MOBILE_TURNSTILE_SITE_KEY ?? "";
   const hostname = process.env.MOBILE_AUTH_TURNSTILE_HOSTNAME ?? "";
   if (!/^[a-zA-Z0-9_-]{10,150}$/.test(key) ||
-      process.env.MOBILE_AUTH_ENABLED !== "true" ||
+      !mobileAuthReady() ||
       !hostname) {
     return NextResponse.json(
       { error: "Mobile challenge is unavailable." },
