@@ -1,3 +1,4 @@
+import { mobileAuthReady } from "@/lib/mobile-auth/ready";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -54,7 +55,7 @@ async function parseBody(request: Request) {
  * mobile login feature gate is enabled. All privileges depend on live RPC.
  */
 export async function POST(request: Request) {
-  if (process.env.MOBILE_AUTH_ENABLED !== "true")
+  if (!mobileAuthReady())
     return reply(503, { error: "Mobile sessions are not enabled." });
 
   const body = await parseBody(request);
