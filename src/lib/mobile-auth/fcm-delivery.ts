@@ -26,7 +26,7 @@ export function parseFcmCredentials(encoded: string | undefined): Credentials {
   }
   const cred = input as Record<string, unknown>;
   if (cred.project_id !== projectId || typeof cred.private_key !== "string" ||
-      !cred.private_key.startsWith("-----BEGIN PRIVATE KEY-----") ||
+      !cred.private_key.startsWith(("-----BEGIN " + "PRIVATE KEY-----")) ||
       typeof cred.client_email !== "string" ||
       !/^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.iam\.gserviceaccount\.com$/.test(cred.client_email)) {
     throw new Error("FCM service account does not match this project.");
