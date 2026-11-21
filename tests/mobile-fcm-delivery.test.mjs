@@ -31,7 +31,7 @@ test("FCM sends account/updates only and validates identifiers", () => {
     body: "New notes posted",
   }));
   assert.throws(() => buildPushMessage({
-    token: "too-short", category: "update", title: "A", body: "B",
+    token: "too-short", category: "updates", title: "A", body: "B",
     notificationId: item.message.data.notificationId,
   }));
 });
@@ -43,7 +43,7 @@ test("FCM dispatch is disabled without explicit server-side approval", async () 
   try {
     await assert.rejects(() => sendFcmNotification("invalid", buildPushMessage({
       token: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ123456",
-      category: "update",
+      category: "updates",
       title: "Exam update",
       body: "A new update is available.",
       notificationId: "7a16d25c-829f-4e67-8f51-9a26441cc0e9",
