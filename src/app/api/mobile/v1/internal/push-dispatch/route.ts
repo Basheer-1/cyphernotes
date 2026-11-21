@@ -3,8 +3,6 @@ import { NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { buildPushMessage, sendFcmNotification, type PushCategory } from "@/lib/mobile-auth/fcm-delivery";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 const responseHeaders = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
