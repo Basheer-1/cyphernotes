@@ -38,10 +38,11 @@ export async function GET(request: Request) {
     const session = await authorize(request);
     if (!session) return json({ error: "Verified sign-in required." }, 401);
     const { data, error } = await session.db
-      .from("note_bookmarks")
-      .select("note_id,created_at")
+      .from("note_library")
+      .select("note_id,updated_at")
+      .eq("saved", true)
       .eq("user_id", session.userId)
-      .order("created_at", { ascending: false })
+      .order("updated_at", { ascending: false })
       .limit(200);
     if (error) return json({ error: "Bookmarks unavailable." }, 503);
     const ids = (data ?? []).map((entry) => entry.note_id);
@@ -55,7 +56,7 @@ export async function GET(request: Request) {
       .map((entry) => ({
         note_id: entry.note_id,
         title: byId.get(entry.note_id),
-        created_at: entry.created_at,
+        created_at: entry.updated_at,
       })) });
   } catch {
     return json({ error: "Bookmarks unavailable." }, 503);
@@ -80,23 +81,15 @@ export async function POST(request: Request) {
       Object.keys(value).some((key) => key !== "op" && key !== "note_id"))
       return json({ error: "Invalid bookmark." }, 400);
 
-    if (value.op === "remove") {
-      const { error } = await session.db.from("note_bookmarks").delete()
-        .eq("user_id", session.userId).eq("note_id", value.note_id);
-      return error ? json({ error: "Bookmarks unavailable." }, 503)
-        : json({ ok: true, bookmarked: false });
-    }
-    // Refuse saving a draft even if the table's RLS is misconfigured.
-    const { data: note, error: noteError } = await session.db.from("notes")
-      .select("id").eq("id", value.note_id).eq("status", "published")
-      .maybeSingle();
-    if (noteError) return json({ error: "Bookmarks unavailable." }, 503);
-    if (!note) return json({ error: "Note not found." }, 404);
-    const { error } = await session.db.from("note_bookmarks")
-      .upsert({ user_id: session.userId, note_id: value.note_id },
-        { onConflict: "user_id,note_id", ignoreDuplicates: true });
-    return error ? json({ error: "Bookmarks unavailable." }, 503)
-      : json({ ok: true, bookmarked: true });
+    // Reuse the website's own bookmark RPC, preserving "completed" state.
+    // It already enforces owner identity, published-note status and reader rights.
+    const { error } = await session.db.rpc("set_note_library_flag", {
+      p_note_id: value.note_id,
+      p_flag: "saved",
+      p_value: value.op === "save",
+    });
+    if (error) return json({ error: "Bookmark unavailable or restricted." }, 403);
+    return json({ ok: true, bookmarked: value.op === "save" });
   } catch {
     return json({ error: "Bookmarks unavailable." }, 503);
   }
