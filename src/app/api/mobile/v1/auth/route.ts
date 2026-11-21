@@ -122,15 +122,34 @@ export async function POST(request: Request) {
   const input = await smallJson(request);
   if (!input) return answer({ error: "Invalid request." }, 400);
   const op = input.op;
-  if (op !== "password" && op !== "send" && op !== "verify")
+  if (op !== "password" && op !== "send" && op !== "verify" && op !== "recover")
     return answer({ error: "Invalid request." }, 400);
 
-  if ((op === "password" || op === "send") &&
+  if ((op === "password" || op === "send" || op === "recover") &&
       !await captchaValid(input.turnstileToken)) {
     return answer({ error: "Security verification required." }, 403);
   }
 
   try {
+    if (op === "recover") {
+      const id = studentId(input.studentId);
+      const email = candidateEmail(input.email);
+      const details = typeof input.details === "string"
+        ? input.details.trim() : "";
+      if (!id || !email || details.length < 10 ||
+          details.length > 2000 || /[\\x00-\\x1f\\x7f]/.test(details))
+        return answer({ error: "Invalid recovery request." }, 400);
+      // The existing broker handles its own durable abuse controls.
+      // This deliberately never changes account ownership or email.
+      const result = await broker({
+        op: "recover", studentId: id, email, details,
+      });
+      if (!result?.message)
+        return answer({ error: "Recovery is temporarily unavailable." }, 503);
+      return answer({
+        message: "If eligible, the team will review your request.",
+      });
+    }
     if (op === "send") {
       const id = studentId(input.studentId);
       const email = input.email === undefined || input.email === null ||
