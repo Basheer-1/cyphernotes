@@ -59,12 +59,32 @@ export async function POST(request: Request) {
   if (!Number.isFinite(length) || length > 2048 || length < 0)
     return fail(413, "Request too large.");
   let input: unknown;
+  const reader = request.body?.getReader();
+  if (!reader) return fail(400, "Invalid request.");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
   try {
-    const raw = await request.text();
-    if (raw.length > 2048) return fail(413, "Request too large.");
-    input = JSON.parse(raw);
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 2048) {
+        await reader.cancel();
+        return fail(413, "Request too large.");
+      }
+      chunks.push(value);
+    }
+    const buffer = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      buffer.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer));
   } catch {
     return fail(400, "Invalid request.");
+  } finally {
+    reader.releaseLock();
   }
   if (!input || typeof input !== "object" || Array.isArray(input))
     return fail(400, "Invalid request.");
