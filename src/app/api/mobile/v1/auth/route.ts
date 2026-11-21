@@ -216,3 +216,13 @@ export async function POST(request: Request) {
     return answer({ error: "Sign-in temporarily unavailable." }, 503);
   }
 }
+
+/** Public feature discovery without returning keys, student data or tokens. */
+export function GET() {
+  const enabled = process.env.MOBILE_AUTH_ENABLED === "true" &&
+    Boolean(process.env.TURNSTILE_SECRET_KEY) &&
+    Boolean(process.env.MOBILE_AUTH_TURNSTILE_HOSTNAME) &&
+    Boolean(process.env.STUDENT_BROKER_KEY) &&
+    process.env.STUDENT_OTP_ENABLED === "true";
+  return answer({ enabled });
+}
