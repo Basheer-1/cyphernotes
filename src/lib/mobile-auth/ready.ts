@@ -15,6 +15,8 @@ export function mobileAuthReady(
     env.STUDENT_BROKER_KEY.length >= 32 &&
     typeof env.TURNSTILE_SECRET_KEY === "string" &&
     env.TURNSTILE_SECRET_KEY.length >= 16 &&
+    typeof env.MOBILE_TURNSTILE_SITE_KEY === "string" &&
+    /^[A-Za-z0-9_-]{10,150}$/.test(env.MOBILE_TURNSTILE_SITE_KEY) &&
     typeof env.MOBILE_AUTH_TURNSTILE_HOSTNAME === "string" &&
     env.MOBILE_AUTH_TURNSTILE_HOSTNAME.trim().length > 3
   );
