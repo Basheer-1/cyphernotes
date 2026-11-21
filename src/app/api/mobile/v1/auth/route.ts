@@ -49,7 +49,9 @@ async function smallJson(request: Request): Promise<Record<string, unknown> | nu
 }
 
 async function captchaValid(token: unknown) {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
+  const secret = process.env.MOBILE_AUTH_TURNSTILE_HOSTNAME === "smiunotes.com"
+    ? process.env.MOBILE_TURNSTILE_SECRET_KEY
+    : (process.env.MOBILE_TURNSTILE_SECRET_KEY ?? process.env.TURNSTILE_SECRET_KEY);
   const hostname = process.env.MOBILE_AUTH_TURNSTILE_HOSTNAME;
   if (!secret || !hostname || typeof token !== "string" ||
       token.length < 10 || token.length > 2048) return false;
