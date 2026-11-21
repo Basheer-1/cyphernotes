@@ -16,11 +16,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run audit:secrets
+      # Validate FCM contract independently even when historical blobs require review.
+      - run: node --import tsx --test tests/mobile-fcm-delivery.test.mjs
+      - run: node --import tsx --test tests/mobile-fcm-worker.test.mjs
       - run: npm run audit:history
       - run: npm audit --audit-level=moderate
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run typecheck:edge
+      - run: node --import tsx --test tests/mobile-auth-ready.test.mjs
+      - run: node --import tsx --test tests/mobile-push-ready.test.mjs
+      - run: node --import tsx --test tests/mobile-fcm-delivery.test.mjs
+      - run: node --check scripts/mobile-notification-qa.mjs && node --test tests/mobile-notification-qa.test.mjs
       - run: npm run test:students:db
       - run: npm run test:contributors
       - run: npm run test:security
