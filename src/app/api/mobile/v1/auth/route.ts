@@ -1,4 +1,5 @@
 import { mobileAuthReady } from "@/lib/mobile-auth/ready";
+import { validMobileSession } from "@/lib/mobile-auth/session-shape";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -104,16 +105,6 @@ function scopedClient() {
   });
 }
 
-function validSession(value: unknown): value is {
-  access_token: string; refresh_token: string;
-} {
-  if (!value || typeof value !== "object") return false;
-  const input = value as Record<string, unknown>;
-  return typeof input.access_token === "string" &&
-    typeof input.refresh_token === "string" &&
-    input.access_token.length > 30 &&
-    input.refresh_token.length > 20;
-}
 
 /**
  * Opt-in mobile session broker. Disabled by default in every environment.
@@ -206,12 +197,12 @@ export async function POST(request: Request) {
       });
     }
 
-    if (op === "password") diagnose("broker", result?.error === "DEVICE_LIMIT" ? "device_limit" : result?.error === "BROKER_UNAVAILABLE" ? "unavailable" : validSession(result?.session) ? "session_received" : "no_session");
+    if (op === "password") diagnose("broker", result?.error === "DEVICE_LIMIT" ? "device_limit" : result?.error === "BROKER_UNAVAILABLE" ? "unavailable" : validMobileSession(result?.session) ? "session_received" : "no_session");
     if (result?.error === "DEVICE_LIMIT")
       return answer({ error: "Maximum device limit reached." }, 409);
     if (result?.error === "BROKER_UNAVAILABLE" || !result)
       return answer({ error: "Sign-in temporarily unavailable." }, 503);
-    if (!validSession(result?.session))
+    if (!validMobileSession(result?.session))
       return answer({ error: "Invalid credentials or verification." }, 401);
 
     const db = scopedClient();
