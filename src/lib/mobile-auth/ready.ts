@@ -9,6 +9,8 @@ export function mobileAuthReady(
   return (
     env.MOBILE_AUTH_ENABLED === "true" &&
     env.STUDENT_OTP_ENABLED === "true" &&
+    // Explicitly attest staging/production device-grant RPC parity first.
+    env.MOBILE_AUTH_GRANTS_VERIFIED === "true" &&
     typeof env.STUDENT_BROKER_KEY === "string" &&
     env.STUDENT_BROKER_KEY.length >= 32 &&
     typeof env.TURNSTILE_SECRET_KEY === "string" &&
