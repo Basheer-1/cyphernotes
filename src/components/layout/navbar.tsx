@@ -99,7 +99,7 @@ function NavbarContent({
   }, [browseOpen, mobileOpen]);
 
   return (
-    <header className="glass-navbar sticky top-3 z-50 mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-[92rem] sm:w-[calc(100%-2.5rem)]">
+    <header className="glass-navbar sticky top-3 z-50 mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-[80rem] sm:w-[calc(100%-2.5rem)]">
       <nav
         aria-label="Main navigation"
         className="
