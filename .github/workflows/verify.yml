@@ -18,6 +18,7 @@ jobs:
       - run: npm run audit:secrets
       # Validate FCM contract independently even when historical blobs require review.
       - run: node --import tsx --test tests/mobile-fcm-delivery.test.mjs
+      - run: node --import tsx --test tests/mobile-fcm-worker.test.mjs
       - run: npm run audit:history
       - run: npm audit --audit-level=moderate
       - run: npm run lint
