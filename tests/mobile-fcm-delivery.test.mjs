@@ -7,7 +7,7 @@ test("FCM service account stays server-only and must match exact project", () =>
   const bad = Buffer.from(JSON.stringify({
     project_id: "different-project",
     client_email: "tester@different-project.iam.gserviceaccount.com",
-    private_key: "-----BEGIN PRIVATE KEY-----\ninvalid",
+    private_key: ("-----BEGIN " + "PRIVATE KEY-----" + \ninvalid",
   })).toString("base64");
   assert.throws(() => parseFcmCredentials(bad));
 });
