@@ -27,6 +27,6 @@ jobs:
       - name: Type-check backend
         run: npm run typecheck
       - name: Student auth regression tests
-        run: npm run test:students
+        run: node --import tsx --test tests/students.test.mjs
       - name: Auth integration regressions
         run: npm run test:auth
