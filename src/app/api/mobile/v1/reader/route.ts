@@ -1,3 +1,4 @@
+import { mobileAuthReady } from "@/lib/mobile-auth/ready";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -14,7 +15,7 @@ const failure = (status: number, message: string) =>
 
 /** Mobile-authenticated reader; existing note-media authorizes every page. */
 export async function GET(request: NextRequest) {
-  if (process.env.MOBILE_AUTH_ENABLED !== "true") {
+  if (!mobileAuthReady()) {
     return failure(503, "Mobile reader is not enabled.");
   }
   const query = request.nextUrl.searchParams;
