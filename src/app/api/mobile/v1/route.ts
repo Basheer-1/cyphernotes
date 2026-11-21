@@ -70,12 +70,12 @@ export async function GET(request: NextRequest) {
     if (kind === "community") {
       const p = request.nextUrl.searchParams;
       const pageText = p.get("page") ?? "1";
-      if (!/^[1-9]\\d{0,2}$/.test(pageText)) {
+      if (!/^[1-9]\d{0,2}$/.test(pageText)) {
         return NextResponse.json({ error: "Invalid page." }, { status: 400, headers });
       }
       const page = Number(pageText);
       const q = (p.get("q") ?? "").trim();
-      if (q.length > 100 || /[\\x00-\\x1f\\x7f]/.test(q)) {
+      if (q.length > 100 || /[\x00-\x1f\x7f]/.test(q)) {
         return NextResponse.json({ error: "Invalid search." }, { status: 400, headers });
       }
       const category = p.get("category") ?? "";
