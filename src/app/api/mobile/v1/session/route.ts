@@ -18,16 +18,34 @@ function isToken(value: unknown): value is string {
 async function parseBody(request: Request) {
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return null;
-  const length = Number(request.headers.get("content-length") ?? "0");
-  if (length > 5000) return null;
-  const text = await request.text();
-  if (text.length > 5000) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let length = 0;
   try {
-    const data: unknown = JSON.parse(text);
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.length;
+      if (length > 5000) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(length);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.length;
+    }
+    const data: unknown = JSON.parse(new TextDecoder().decode(bytes));
     return data && typeof data === "object" && !Array.isArray(data)
       ? data as Record<string, unknown> : null;
   } catch {
     return null;
+  } finally {
+    reader.releaseLock();
   }
 }
 
