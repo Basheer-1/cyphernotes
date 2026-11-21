@@ -93,7 +93,8 @@ export function buildPushMessage(input: {
   body: string;
   notificationId: string;
 }) {
-  if (!/^[A-Za-z0-9:_-]{30,4096}$/.test(input.token) ||
+  if (!(["update", "account", "verification", "contributor"] as string[]).includes(input.category) ||
+      !/^[A-Za-z0-9:_-]{30,4096}$/.test(input.token) ||
       !/^[0-9a-f-]{36}$/i.test(input.notificationId) ||
       !input.title.trim() || input.title.length > 100 ||
       !input.body.trim() || input.body.length > 240 ||
