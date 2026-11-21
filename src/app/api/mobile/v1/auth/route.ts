@@ -87,7 +87,11 @@ async function broker(input: object) {
     cache: "no-store",
     signal: AbortSignal.timeout(20000),
   });
-  if (!response.ok && response.status !== 409) return null;
+  // Do not relabel broker outages (including GoTrue 500s) as a wrong password.
+  // Never relay raw provider messages or account-existence details.
+  if (response.status === 409) return { error: "DEVICE_LIMIT" };
+  if (response.status === 401) return { error: "INVALID_CREDENTIALS" };
+  if (!response.ok) return { error: "BROKER_UNAVAILABLE" };
   return await response.json();
 }
 
@@ -193,21 +197,35 @@ export async function POST(request: Request) {
 
     if (result?.error === "DEVICE_LIMIT")
       return answer({ error: "Maximum device limit reached." }, 409);
+    if (result?.error === "BROKER_UNAVAILABLE" || !result)
+      return answer({ error: "Sign-in temporarily unavailable." }, 503);
     if (!validSession(result?.session))
       return answer({ error: "Invalid credentials or verification." }, 401);
 
     const db = scopedClient();
     if (!db) return answer({ error: "Sign-in unavailable." }, 503);
+    // Bind the verified Supabase token to database calls explicitly.
+    // A server-only client must never depend on in-memory Auth persistence
+    // to forward its bearer token to RLS/RPC calls.
     const { data: session, error: sessionError } =
       await db.auth.setSession(result.session);
     if (sessionError || !session.user) {
       return answer({ error: "Sign-in unavailable." }, 503);
     }
+    const config = getSupabaseConfig();
+    if (!config) return answer({ error: "Sign-in unavailable." }, 503);
+    const sessionDb = createSupabaseClient(config.url, config.key, {
+      global: { headers: {
+        Authorization: "Bearer " + result.session.access_token,
+      } },
+      auth: { persistSession: false, autoRefreshToken: false,
+        detectSessionInUrl: false },
+    });
 
     if (op === "password") {
       // The same durable four-device/read grant as the Next.js website.
       const { data: granted, error } =
-        await db.rpc("register_student_password_session");
+        await sessionDb.rpc("register_student_password_session");
       if (error || granted !== true) {
         await db.auth.signOut({ scope: "local" });
         return answer({ error: "Account access unavailable." }, 403);
@@ -224,7 +242,7 @@ export async function POST(request: Request) {
     }
 
     const { data: verification, error: verificationError } =
-      await db.rpc("student_verification_status");
+      await sessionDb.rpc("student_verification_status");
     if (verificationError) {
       await db.auth.signOut({ scope: "local" });
       return answer({ error: "Verification status unavailable." }, 503);
