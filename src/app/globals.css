@@ -23,6 +23,9 @@
   --accent: #9cc9dd;
   --accent-fill: #356b84;
   --highlight: #dab77e;
+  --ambient-blue: rgba(40, 129, 188, 0.23);
+  --ambient-teal: rgba(31, 147, 151, 0.16);
+  --ambient-sky: rgba(110, 143, 213, 0.13);
 
   --radius-card: 20px;
   --glass-surface: rgba(30, 46, 63, 0.57);
@@ -45,6 +48,9 @@ html.light {
   --accent: #264d66;
   --accent-fill: #264d66;
   --highlight: #a77c4d;
+  --ambient-blue: rgba(65, 146, 196, 0.12);
+  --ambient-teal: rgba(57, 160, 163, 0.095);
+  --ambient-sky: rgba(124, 151, 211, 0.085);
   --glass-surface: rgba(255, 255, 255, 0.69);
   --glass-elevated: rgba(255, 255, 255, 0.87);
   --glass-header: rgba(247, 252, 255, 0.77);
@@ -106,32 +112,69 @@ h6 {
 }
 
 /*
- * Subtle static background glows.
- * No animation and no backdrop blur.
+ * Site-wide ambient gradient sits behind the document, not inside the
+ * content layer. CSS transforms animate pre-rendered layers rather than
+ * repainting every card; no JS, timers, remote assets or interaction traps.
+ * Works on public, authenticated, newsroom and standalone access pages.
  */
-.site-background {
-  background:
-    radial-gradient(
-      ellipse at 15% 10%,
-      rgba(66, 142, 188, 0.17),
-      transparent 45%
-    ),
-    radial-gradient(
-      ellipse at 85% 75%,
-      rgba(114, 156, 198, 0.09),
-      transparent 40%
-    ),
-    var(--background);
+body {
+  isolation: isolate;
 }
-
-html.light .site-background {
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: -28vh -30vw;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+  background-repeat: no-repeat;
+}
+body::before {
   background:
-    radial-gradient(
-      ellipse at 15% 10%,
-      rgba(38, 110, 155, 0.09),
-      transparent 45%
-    ),
-    var(--background);
+    radial-gradient(ellipse 44% 48% at 20% 25%, var(--ambient-blue), transparent 77%),
+    radial-gradient(ellipse 42% 46% at 79% 74%, var(--ambient-teal), transparent 79%);
+  animation: smiu-ambient-drift 32s ease-in-out infinite alternate;
+}
+body::after {
+  background:
+    radial-gradient(ellipse 37% 42% at 76% 15%, var(--ambient-sky), transparent 78%),
+    radial-gradient(ellipse 32% 37% at 24% 81%, var(--ambient-teal), transparent 80%);
+  animation: smiu-ambient-drift-reverse 39s ease-in-out infinite alternate;
+}
+body > div {
+  position: relative;
+  z-index: 1;
+}
+.site-background {
+  background: transparent;
+}
+@keyframes smiu-ambient-drift {
+  0% { transform: translate3d(-2.5%, -1.5%, 0) scale(1); }
+  50% { transform: translate3d(3%, 2%, 0) scale(1.04); }
+  100% { transform: translate3d(-1%, 4%, 0) scale(1.07); }
+}
+@keyframes smiu-ambient-drift-reverse {
+  0% { transform: translate3d(2%, 3%, 0) scale(1.04); }
+  50% { transform: translate3d(-3%, -2%, 0) scale(1); }
+  100% { transform: translate3d(3%, -3%, 0) scale(1.06); }
+}
+/* Keep animation inexpensive on mobile and user-preference safe. */
+@media (max-width: 640px), (update: slow) {
+  body::after { display: none; }
+  body::before { animation-duration: 45s; will-change: auto; }
+}
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+  body::before,
+  body::after {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+}
+@media print {
+  body::before,
+  body::after { display: none; }
 }
 
 /* A restrained glass system: opaque-enough navigation for legibility,
