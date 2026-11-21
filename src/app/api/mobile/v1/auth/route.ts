@@ -87,7 +87,11 @@ async function broker(input: object) {
     cache: "no-store",
     signal: AbortSignal.timeout(20000),
   });
-  if (!response.ok && response.status !== 409) return null;
+  // Distinguish a rejected password from a broker outage or configuration
+  // failure. Never expose broker responses, account existence or credentials.
+  if (response.status === 401) return { error: "INVALID_CREDENTIALS" };
+  if (response.status === 409) return { error: "DEVICE_LIMIT" };
+  if (!response.ok) return { error: "BROKER_UNAVAILABLE" };
   return await response.json();
 }
 
@@ -193,6 +197,8 @@ export async function POST(request: Request) {
 
     if (result?.error === "DEVICE_LIMIT")
       return answer({ error: "Maximum device limit reached." }, 409);
+    if (result?.error === "BROKER_UNAVAILABLE" || !result)
+      return answer({ error: "Sign-in temporarily unavailable." }, 503);
     if (!validSession(result?.session))
       return answer({ error: "Invalid credentials or verification." }, 401);
 
