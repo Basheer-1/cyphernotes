@@ -1,3 +1,4 @@
+import { mobileAuthReady } from "@/lib/mobile-auth/ready";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -114,7 +115,7 @@ function validSession(value: unknown): value is {
  * No broker key or service role is ever exposed to Flutter.
  */
 export async function POST(request: Request) {
-  if (process.env.MOBILE_AUTH_ENABLED !== "true") {
+  if (!mobileAuthReady()) {
     return answer({ error: "Mobile sign-in is not enabled." }, 503);
   }
 
@@ -217,12 +218,7 @@ export async function POST(request: Request) {
   }
 }
 
-/** Public feature discovery without returning keys, student data or tokens. */
+/** Public feature discovery without returning keys or tokens. */
 export function GET() {
-  const enabled = process.env.MOBILE_AUTH_ENABLED === "true" &&
-    Boolean(process.env.TURNSTILE_SECRET_KEY) &&
-    Boolean(process.env.MOBILE_AUTH_TURNSTILE_HOSTNAME) &&
-    Boolean(process.env.STUDENT_BROKER_KEY) &&
-    process.env.STUDENT_OTP_ENABLED === "true";
-  return answer({ enabled });
+  return answer({ enabled: mobileAuthReady() });
 }
