@@ -1,0 +1,32 @@
+name: Mobile Session Grant Validation
+
+on:
+  push:
+    branches: [fix/mobile-session-grant-context]
+    paths:
+      - 'src/app/api/mobile/v1/auth/route.ts'
+      - 'supabase/functions/student-auth/**'
+      - 'tests/students.test.mjs'
+      - '.github/workflows/mobile-session-grant-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auth-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Type-check backend
+        run: npm run typecheck
+      - name: Student auth regression tests
+        run: npm run test:students
+      - name: Auth integration regressions
+        run: npm run test:auth
