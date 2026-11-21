@@ -112,17 +112,14 @@ $$;
 revoke all on function private.mobile_push_worker_complete(text,bigint,text,text) from public,anon,authenticated;
 
 create or replace function public.mobile_push_worker_claim(p_secret text,p_limit integer default 10)
-returns jsonb language sql security invoker set search_path=''
+returns jsonb language sql security definer set search_path=''
 as $$ select private.mobile_push_worker_claim(p_secret,p_limit); $$;
 create or replace function public.mobile_push_worker_complete(
  p_secret text,p_delivery bigint,p_status text,p_token text default null
-) returns boolean language sql security invoker set search_path=''
+) returns boolean language sql security definer set search_path=''
 as $$ select private.mobile_push_worker_complete(p_secret,p_delivery,p_status,p_token); $$;
 revoke all on function public.mobile_push_worker_claim(text,integer) from public,authenticated;
 revoke all on function public.mobile_push_worker_complete(text,bigint,text,text) from public,authenticated;
 grant execute on function public.mobile_push_worker_claim(text,integer) to anon;
 grant execute on function public.mobile_push_worker_complete(text,bigint,text,text) to anon;
-grant execute on function private.mobile_push_worker_claim(text,integer) to anon;
-grant execute on function private.mobile_push_worker_complete(text,bigint,text,text) to anon;
-grant execute on function private.mobile_push_worker_authorized(text) to anon;
 commit;
