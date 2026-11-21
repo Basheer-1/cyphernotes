@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { parseFilters } from "@/lib/browse/filters";
 import { getPublishedNotes, getNoteFilterFacets, getPublicCatalogue } from "@/lib/browse/data";
-import { UPDATE_SELECT } from "@/lib/updates/types";
 import { forumCategories, type Thread } from "@/lib/forum/types";
 import { publicMedia } from "@/lib/media/access";
 import { UUID } from "@/lib/notes/validation";
@@ -137,7 +136,10 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Invalid search." }, { status: 400, headers });
     }
     const db = await createClient();
-    let query = db.from("university_updates").select(UPDATE_SELECT, { count: "exact" })
+    let query = db.from("university_updates").select(
+      "id,slug,title,summary,body,category,stream,cover_path,event_date,deadline_date,is_pinned,published_at",
+      { count: "exact" },
+    )
       .eq("status", "published");
     if (stream) query = query.eq("stream", stream);
     if (q) query = query.textSearch("search_vector", q, { type: "plain", config: "english" });
