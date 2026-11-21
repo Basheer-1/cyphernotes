@@ -110,7 +110,10 @@ export function buildPushMessage(input: {
         category: input.category,
         notificationId: input.notificationId,
       },
-      android: { priority: "normal" as const },
+      android: {
+        priority: "normal" as const,
+        notification: { channel_id: "smiunotes_alerts" },
+      },
     },
   };
 }

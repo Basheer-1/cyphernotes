@@ -22,6 +22,7 @@ test("FCM sends account/updates only and validates identifiers", () => {
   });
   assert.equal(item.message.data.category, "verification");
   assert.equal(item.message.android.priority, "normal");
+  assert.equal(item.message.android.notification.channel_id, "smiunotes_alerts");
   assert.throws(() => buildPushMessage({
     ...item.message.notification,
     category: "notes",
