@@ -33,3 +33,11 @@ test("malformed or weak configuration cannot enable privileged endpoints", () =>
   assert.equal(mobileAuthReady({ ...complete, STUDENT_OTP_ENABLED: "false" }), false);
   assert.equal(mobileAuthReady({ ...complete, MOBILE_AUTH_TURNSTILE_HOSTNAME: "" }), false);
 });
+
+
+test("production hostname requires its own mobile-only Turnstile secret", () => {
+  const prod = { ...complete, MOBILE_AUTH_TURNSTILE_HOSTNAME: "smiunotes.com" };
+  assert.equal(mobileAuthReady(prod), false);
+  assert.equal(mobileAuthReady({ ...prod, MOBILE_TURNSTILE_SECRET_KEY: "m".repeat(30) }), true);
+  assert.equal(mobileAuthReady({ ...prod, MOBILE_TURNSTILE_SECRET_KEY: "short" }), false);
+});
