@@ -207,9 +207,9 @@ export async function POST(request: Request) {
     // Bind the verified Supabase token to database calls explicitly.
     // A server-only client must never depend on in-memory Auth persistence
     // to forward its bearer token to RLS/RPC calls.
-    const { data: { user }, error: sessionError } =
-      await db.auth.getUser(result.session.access_token);
-    if (sessionError || !user) {
+    const { data: session, error: sessionError } =
+      await db.auth.setSession(result.session);
+    if (sessionError || !session.user) {
       return answer({ error: "Sign-in unavailable." }, 503);
     }
     const config = getSupabaseConfig();
@@ -227,12 +227,12 @@ export async function POST(request: Request) {
       const { data: granted, error } =
         await sessionDb.rpc("register_student_password_session");
       if (error || granted !== true) {
-        await sessionDb.auth.signOut({ scope: "local" });
+        await db.auth.signOut({ scope: "local" });
         return answer({ error: "Account access unavailable." }, 403);
       }
     } else {
       // Mirrors web OTP enrollment after the broker's atomic claim completion.
-      const { error } = await sessionDb.auth.updateUser({
+      const { error } = await db.auth.updateUser({
         password: input.newPassword as string,
       });
       if (error) {
