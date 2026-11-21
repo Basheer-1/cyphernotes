@@ -22,6 +22,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run typecheck:edge
       - run: node --import tsx --test tests/mobile-auth-ready.test.mjs
+      - run: node --check scripts/mobile-notification-qa.mjs && node --test tests/mobile-notification-qa.test.mjs
       - run: npm run test:students:db
       - run: npm run test:contributors
       - run: npm run test:security
