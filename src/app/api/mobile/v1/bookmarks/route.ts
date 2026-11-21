@@ -44,7 +44,19 @@ export async function GET(request: Request) {
       .order("created_at", { ascending: false })
       .limit(200);
     if (error) return json({ error: "Bookmarks unavailable." }, 503);
-    return json({ items: data ?? [] });
+    const ids = (data ?? []).map((entry) => entry.note_id);
+    if (!ids.length) return json({ items: [] });
+    // Fetch only titles the caller is already allowed to read.
+    const { data: titles, error: titlesError } = await session.db.from("notes")
+      .select("id,title").in("id", ids).eq("status", "published");
+    if (titlesError) return json({ error: "Bookmarks unavailable." }, 503);
+    const byId = new Map((titles ?? []).map((note) => [note.id, note.title]));
+    return json({ items: (data ?? []).filter((entry) => byId.has(entry.note_id))
+      .map((entry) => ({
+        note_id: entry.note_id,
+        title: byId.get(entry.note_id),
+        created_at: entry.created_at,
+      })) });
   } catch {
     return json({ error: "Bookmarks unavailable." }, 503);
   }
