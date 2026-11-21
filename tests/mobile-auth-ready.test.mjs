@@ -8,6 +8,7 @@ const complete = {
   STUDENT_OTP_ENABLED: "true",
   STUDENT_BROKER_KEY: "b".repeat(40),
   TURNSTILE_SECRET_KEY: "c".repeat(30),
+  MOBILE_TURNSTILE_SITE_KEY: "0x4AAAA-TEST-SITE-KEY",
   MOBILE_AUTH_TURNSTILE_HOSTNAME: "staging.example.org",
 };
 
