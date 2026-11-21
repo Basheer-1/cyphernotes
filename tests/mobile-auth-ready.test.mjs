@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { mobileAuthReady } from "../src/lib/mobile-auth/ready.ts";
+
+const complete = {
+  MOBILE_AUTH_ENABLED: "true",
+  STUDENT_OTP_ENABLED: "true",
+  STUDENT_BROKER_KEY: "b".repeat(40),
+  TURNSTILE_SECRET_KEY: "c".repeat(30),
+  MOBILE_AUTH_TURNSTILE_HOSTNAME: "staging.example.org",
+};
+
+test("mobile authentication is disabled without explicit complete setup", () => {
+  assert.equal(mobileAuthReady({}), false);
+  assert.equal(mobileAuthReady({ ...complete, MOBILE_AUTH_ENABLED: "false" }), false);
+  assert.equal(mobileAuthReady(complete), true);
+});
+
+test("missing verification or broker configuration always fails closed", () => {
+  for (const key of Object.keys(complete)) {
+    const variant = { ...complete };
+    delete variant[key];
+    assert.equal(mobileAuthReady(variant), false, key);
+  }
+});
+
+test("malformed or weak configuration cannot enable privileged endpoints", () => {
+  assert.equal(mobileAuthReady({ ...complete, STUDENT_BROKER_KEY: "short" }), false);
+  assert.equal(mobileAuthReady({ ...complete, TURNSTILE_SECRET_KEY: "short" }), false);
+  assert.equal(mobileAuthReady({ ...complete, STUDENT_OTP_ENABLED: "false" }), false);
+  assert.equal(mobileAuthReady({ ...complete, MOBILE_AUTH_TURNSTILE_HOSTNAME: "" }), false);
+});
