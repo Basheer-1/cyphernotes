@@ -161,8 +161,19 @@ export async function GET(request: NextRequest) {
     }
     const page = Number(rawPage);
     const stream = p.get("stream") ?? "";
+    if (p.getAll("stream").length > 1 || p.getAll("category").length > 1) {
+      return NextResponse.json({ error: "Duplicate filter." }, { status: 400, headers });
+    }
     if (stream && stream !== "campus" && stream !== "opportunities") {
       return NextResponse.json({ error: "Invalid stream." }, { status: 400, headers });
+    }
+    const category = p.get("category") ?? "";
+    const allowedCategories = [
+      "academics", "exams", "admissions", "fees", "events",
+      "scholarships", "campus", "opportunities", "other",
+    ];
+    if (category && !allowedCategories.includes(category)) {
+      return NextResponse.json({ error: "Invalid category." }, { status: 400, headers });
     }
     const q = (p.get("q") ?? "").trim();
     if (q.length > 100 || /[\x00-\x1f\x7f]/.test(q)) {
@@ -175,6 +186,7 @@ export async function GET(request: NextRequest) {
     )
       .eq("status", "published");
     if (stream) query = query.eq("stream", stream);
+    if (category) query = query.eq("category", category);
     if (q) query = query.textSearch("search_vector", q, { type: "plain", config: "english" });
     const { data, error, count } = await query.order("is_pinned", { ascending: false })
       .order("published_at", { ascending: false })
