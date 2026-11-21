@@ -137,7 +137,7 @@ export async function POST(request: Request) {
       const details = typeof input.details === "string"
         ? input.details.trim() : "";
       if (!id || !email || details.length < 10 ||
-          details.length > 2000 || /[\\x00-\\x1f\\x7f]/.test(details))
+          details.length > 2000 || /[\x00-\x1f\x7f]/.test(details))
         return answer({ error: "Invalid recovery request." }, 400);
       // The existing broker handles its own durable abuse controls.
       // This deliberately never changes account ownership or email.
