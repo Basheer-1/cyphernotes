@@ -3,7 +3,7 @@ import { createSign } from "node:crypto";
 const oauthScope = "https://www.googleapis.com/auth/firebase.messaging";
 const tokenUri = "https://oauth2.googleapis.com/token";
 const projectId = "smiunotes";
-export type PushCategory = "update" | "account" | "verification" | "contributor";
+export type PushCategory = "updates" | "account" | "verification" | "contributor" | "admin" | "community" | "support";
 
 type Credentials = {
   project_id: string;
@@ -93,7 +93,7 @@ export function buildPushMessage(input: {
   body: string;
   notificationId: string;
 }) {
-  if (!(["update", "account", "verification", "contributor"] as string[]).includes(input.category) ||
+  if (!(["updates", "account", "verification", "contributor", "admin", "community", "support"] as string[]).includes(input.category) ||
       !/^[A-Za-z0-9:_-]{30,4096}$/.test(input.token) ||
       !/^[0-9a-f-]{36}$/i.test(input.notificationId) ||
       !input.title.trim() || input.title.length > 100 ||
