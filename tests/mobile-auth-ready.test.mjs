@@ -4,6 +4,7 @@ import { mobileAuthReady } from "../src/lib/mobile-auth/ready.ts";
 
 const complete = {
   MOBILE_AUTH_ENABLED: "true",
+  MOBILE_AUTH_GRANTS_VERIFIED: "true",
   STUDENT_OTP_ENABLED: "true",
   STUDENT_BROKER_KEY: "b".repeat(40),
   TURNSTILE_SECRET_KEY: "c".repeat(30),
@@ -13,6 +14,7 @@ const complete = {
 test("mobile authentication is disabled without explicit complete setup", () => {
   assert.equal(mobileAuthReady({}), false);
   assert.equal(mobileAuthReady({ ...complete, MOBILE_AUTH_ENABLED: "false" }), false);
+  assert.equal(mobileAuthReady({ ...complete, MOBILE_AUTH_GRANTS_VERIFIED: "false" }), false);
   assert.equal(mobileAuthReady(complete), true);
 });
 
