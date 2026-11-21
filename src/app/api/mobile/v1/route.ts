@@ -92,7 +92,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       page, total: count ?? 0,
       items: (data ?? []).map((u) => ({
-        id: u.id, slug: u.slug, title: u.title, summary: u.summary,
+        id: u.id, slug: u.slug, title: u.title, summary: u.summary, body: u.body,
         stream: u.stream, category: u.category,
         event_date: u.event_date, deadline_date: u.deadline_date,
         published_at: u.published_at, is_pinned: u.is_pinned,
