@@ -4,6 +4,8 @@ import { parseFilters } from "@/lib/browse/filters";
 import { getPublishedNotes, getNoteFilterFacets, getPublicCatalogue } from "@/lib/browse/data";
 import { UPDATE_SELECT } from "@/lib/updates/types";
 import { forumCategories, type Thread } from "@/lib/forum/types";
+import { publicMedia } from "@/lib/media/access";
+import { UUID } from "@/lib/notes/validation";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -17,10 +19,30 @@ const headers = {
  */
 export async function GET(request: NextRequest) {
   const kind = request.nextUrl.searchParams.get("kind");
-  if (kind !== "notes" && kind !== "updates" && kind !== "filters" && kind !== "community") {
+  if (kind !== "notes" && kind !== "updates" && kind !== "filters" && kind !== "community" && kind !== "manifest") {
     return NextResponse.json({ error: "Invalid resource." }, { status: 400, headers });
   }
   try {
+    if (kind === "manifest") {
+      const values = request.nextUrl.searchParams.getAll("id");
+      if (values.length !== 1 || !UUID.test(values[0])) {
+        return NextResponse.json({ error: "Invalid note." }, { status: 400, headers });
+      }
+      // The existing note-media function authorizes public published pages.
+      // Drafts and sensitive notes are rejected for unauthenticated readers.
+      const result = await publicMedia({ op: "manifest", id: values[0] });
+      if (!result) {
+        return NextResponse.json({ error: "Reader not available." }, {
+          status: 404, headers,
+        });
+      }
+      return NextResponse.json({
+        title: result.title,
+        description: result.description,
+        pageCount: result.pageCount,
+        pages: result.pages,
+      }, { headers });
+    }
     if (kind === "filters") {
       const [catalogue, facets] = await Promise.all([
         getPublicCatalogue(), getNoteFilterFacets(),
