@@ -121,6 +121,17 @@ function validSession(value: unknown): value is {
  * No broker key or service role is ever exposed to Flutter.
  */
 export async function POST(request: Request) {
+  // Per-request random correlation ID: no account, credential, or token data.
+  const trace = crypto.randomUUID();
+  const diagnose = (stage: string, result: string, code?: string) => {
+    console.info(JSON.stringify({
+      event: "mobile_auth_diagnostic",
+      trace,
+      stage,
+      result,
+      ...(code && /^[A-Z0-9_]{1,12}$/i.test(code) ? { code } : {}),
+    }));
+  };
   if (!mobileAuthReady()) {
     return answer({ error: "Mobile sign-in is not enabled." }, 503);
   }
@@ -195,6 +206,7 @@ export async function POST(request: Request) {
       });
     }
 
+    if (op === "password") diagnose("broker", result?.error === "DEVICE_LIMIT" ? "device_limit" : result?.error === "BROKER_UNAVAILABLE" ? "unavailable" : validSession(result?.session) ? "session_received" : "no_session");
     if (result?.error === "DEVICE_LIMIT")
       return answer({ error: "Maximum device limit reached." }, 409);
     if (result?.error === "BROKER_UNAVAILABLE" || !result)
@@ -209,6 +221,7 @@ export async function POST(request: Request) {
     // to forward its bearer token to RLS/RPC calls.
     const { data: session, error: sessionError } =
       await db.auth.setSession(result.session);
+    if (op === "password") diagnose("session_validation", sessionError ? "error" : session.user ? "accepted" : "no_user", sessionError?.code);
     if (sessionError || !session.user) {
       return answer({ error: "Sign-in unavailable." }, 503);
     }
@@ -226,6 +239,7 @@ export async function POST(request: Request) {
       // The same durable four-device/read grant as the Next.js website.
       const { data: granted, error } =
         await sessionDb.rpc("register_student_password_session");
+      diagnose("reader_grant", error ? "rpc_error" : granted === true ? "accepted" : "denied", error?.code);
       if (error || granted !== true) {
         await db.auth.signOut({ scope: "local" });
         return answer({ error: "Account access unavailable." }, 403);
@@ -243,16 +257,19 @@ export async function POST(request: Request) {
 
     const { data: verification, error: verificationError } =
       await sessionDb.rpc("student_verification_status");
+    if (op === "password") diagnose("verification_status", verificationError ? "rpc_error" : "accepted", verificationError?.code);
     if (verificationError) {
       await db.auth.signOut({ scope: "local" });
       return answer({ error: "Verification status unavailable." }, 503);
     }
 
+    if (op === "password") diagnose("login", "complete");
     return answer({
       session: result.session,
       verification_status: verification?.status ?? "unknown",
     });
   } catch {
+    diagnose("handler", "exception");
     return answer({ error: "Sign-in temporarily unavailable." }, 503);
   }
 }
