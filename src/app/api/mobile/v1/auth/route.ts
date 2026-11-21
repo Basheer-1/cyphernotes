@@ -1,0 +1,218 @@
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+import {
+  studentId, candidateEmail, otpCode,
+} from "../../../../../../supabase/functions/student-auth/policy";
+
+const headers = {
+  "Cache-Control": "private, no-store, max-age=0",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+};
+const answer = (body: object, status = 200) =>
+  NextResponse.json(body, { status, headers });
+
+async function smallJson(request: Request): Promise<Record<string, unknown> | null> {
+  if (!request.headers.get("content-type")?.startsWith("application/json"))
+    return null;
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > 4096) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+    const buffer = new Uint8Array(size);
+    let position = 0;
+    for (const part of chunks) {
+      buffer.set(part, position);
+      position += part.length;
+    }
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(buffer));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? parsed as Record<string, unknown> : null;
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+async function captchaValid(token: unknown) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  const hostname = process.env.MOBILE_AUTH_TURNSTILE_HOSTNAME;
+  if (!secret || !hostname || typeof token !== "string" ||
+      token.length < 10 || token.length > 2048) return false;
+  try {
+    const form = new URLSearchParams({ secret, response: token });
+    const response = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      { method: "POST", body: form, cache: "no-store",
+        signal: AbortSignal.timeout(8000) },
+    );
+    if (!response.ok) return false;
+    const data = await response.json();
+    return data.success === true &&
+      data.hostname === hostname && data.action === "mobile_login";
+  } catch {
+    return false;
+  }
+}
+
+async function broker(input: object) {
+  const config = getSupabaseConfig();
+  const key = process.env.STUDENT_BROKER_KEY;
+  if (!config || !key || key.length < 32 ||
+      process.env.STUDENT_OTP_ENABLED !== "true") return null;
+  const response = await fetch(config.url + "/functions/v1/student-auth", {
+    method: "POST",
+    headers: {
+      "apikey": config.key,
+      "Content-Type": "application/json",
+      "x-student-broker-key": key,
+    },
+    body: JSON.stringify(input),
+    cache: "no-store",
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok && response.status !== 409) return null;
+  return await response.json();
+}
+
+function scopedClient() {
+  const config = getSupabaseConfig();
+  if (!config) return null;
+  return createSupabaseClient(config.url, config.key, {
+    auth: { persistSession: false, autoRefreshToken: false,
+      detectSessionInUrl: false },
+  });
+}
+
+function validSession(value: unknown): value is {
+  access_token: string; refresh_token: string;
+} {
+  if (!value || typeof value !== "object") return false;
+  const input = value as Record<string, unknown>;
+  return typeof input.access_token === "string" &&
+    typeof input.refresh_token === "string" &&
+    input.access_token.length > 30 &&
+    input.refresh_token.length > 20;
+}
+
+/**
+ * Opt-in mobile session broker. Disabled by default in every environment.
+ * A CAPTCHA token is required for anonymous password/send operations.
+ * No broker key or service role is ever exposed to Flutter.
+ */
+export async function POST(request: Request) {
+  if (process.env.MOBILE_AUTH_ENABLED !== "true") {
+    return answer({ error: "Mobile sign-in is not enabled." }, 503);
+  }
+
+  const input = await smallJson(request);
+  if (!input) return answer({ error: "Invalid request." }, 400);
+  const op = input.op;
+  if (op !== "password" && op !== "send" && op !== "verify")
+    return answer({ error: "Invalid request." }, 400);
+
+  if ((op === "password" || op === "send") &&
+      !await captchaValid(input.turnstileToken)) {
+    return answer({ error: "Security verification required." }, 403);
+  }
+
+  try {
+    if (op === "send") {
+      const id = studentId(input.studentId);
+      const email = input.email === undefined || input.email === null ||
+        input.email === "" ? null : candidateEmail(input.email);
+      if (!id || (input.email && !email))
+        return answer({ error: "Invalid registration request." }, 400);
+      const result = await broker({ op: "send", studentId: id, email });
+      if (typeof result?.challenge !== "string" ||
+          !/^[0-9a-f-]{36}$/i.test(result.challenge))
+        return answer({ error: "Verification unavailable." }, 503);
+      return answer({
+        challenge: result.challenge,
+        message: "If eligible, check the email used for your account.",
+      });
+    }
+
+    let result: {
+      session?: unknown; error?: string;
+    } | null = null;
+    if (op === "password") {
+      const id = studentId(input.studentId);
+      const password = input.password;
+      if (!id || typeof password !== "string" ||
+          password.length < 1 || password.length > 1024)
+        return answer({ error: "Invalid credentials." }, 400);
+      result = await broker({ op, studentId: id, password });
+    } else {
+      if (typeof input.challenge !== "string" ||
+          !/^[0-9a-f-]{36}$/i.test(input.challenge) ||
+          !otpCode(input.code) ||
+          typeof input.newPassword !== "string" ||
+          input.newPassword.length < 12 || input.newPassword.length > 128) {
+        return answer({ error: "Invalid verification request." }, 400);
+      }
+      result = await broker({
+        op: "verify", challenge: input.challenge, code: input.code,
+      });
+    }
+
+    if (result?.error === "DEVICE_LIMIT")
+      return answer({ error: "Maximum device limit reached." }, 409);
+    if (!validSession(result?.session))
+      return answer({ error: "Invalid credentials or verification." }, 401);
+
+    const db = scopedClient();
+    if (!db) return answer({ error: "Sign-in unavailable." }, 503);
+    const { data: session, error: sessionError } =
+      await db.auth.setSession(result.session);
+    if (sessionError || !session.user) {
+      return answer({ error: "Sign-in unavailable." }, 503);
+    }
+
+    if (op === "password") {
+      // The same durable four-device/read grant as the Next.js website.
+      const { data: granted, error } =
+        await db.rpc("register_student_password_session");
+      if (error || granted !== true) {
+        await db.auth.signOut({ scope: "local" });
+        return answer({ error: "Account access unavailable." }, 403);
+      }
+    } else {
+      // Mirrors web OTP enrollment after the broker's atomic claim completion.
+      const { error } = await db.auth.updateUser({
+        password: input.newPassword as string,
+      });
+      if (error) {
+        await db.auth.signOut({ scope: "local" });
+        return answer({ error: "Unable to set account password." }, 503);
+      }
+    }
+
+    const { data: verification, error: verificationError } =
+      await db.rpc("student_verification_status");
+    if (verificationError) {
+      await db.auth.signOut({ scope: "local" });
+      return answer({ error: "Verification status unavailable." }, 503);
+    }
+
+    return answer({
+      session: result.session,
+      verification_status: verification?.status ?? "unknown",
+    });
+  } catch {
+    return answer({ error: "Sign-in temporarily unavailable." }, 503);
+  }
+}
