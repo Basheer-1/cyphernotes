@@ -66,6 +66,12 @@ export async function POST(request: Request) {
     const { form } = image;
     if (form.get("consent") !== "yes")
       return mobileJson({ error: "Voluntary contribution consent is required." }, 400);
+    // Mirror the website's basic anti-automation timing / honeypot guard.
+    if (form.get("website")) return mobileJson({ error: "Invalid submission." }, 400);
+    const startedAt = Number(form.get("started_at"));
+    if (!Number.isSafeInteger(startedAt) || Date.now() - startedAt < 3000 ||
+        Date.now() - startedAt > 86400000)
+      return mobileJson({ error: "Form expired or submitted too quickly." }, 400);
     const amountText = String(form.get("amount") ?? "");
     const amount = Number(amountText);
     const phoneInput = String(form.get("phone") ?? "").replace(/[\s()-]/g,"");
