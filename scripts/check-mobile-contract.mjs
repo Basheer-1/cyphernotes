@@ -50,8 +50,8 @@ function allRoutes(directory) {
     if (statSync(new URL(entry, directory)).isDirectory()) {
       found.push(...allRoutes(path));
     } else if (entry === "route.ts") {
-      const relative = directory.pathname.slice(apiDir.pathname.length)
-        .replace(/\\/$/, "");
+      const raw = directory.pathname.slice(apiDir.pathname.length);
+      const relative = raw.endsWith("/") ? raw.slice(0, -1) : raw;
       found.push(relative ? "/api/mobile/v1/" + relative : "/api/mobile/v1");
     }
   }
