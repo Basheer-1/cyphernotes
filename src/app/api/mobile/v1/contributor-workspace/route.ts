@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { mobileAuthReady } from "@/lib/mobile-auth/ready";
+import { boundedJson } from "@/lib/mobile-auth/bounded-json";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -91,18 +92,8 @@ export async function GET(request: Request) {
 /** Create an own private draft using existing constrained DB RPC and RLS. */
 export async function POST(request: Request) {
   try {
-    if (!request.headers.get("content-type")?.startsWith("application/json")) {
-      return reply({ error: "JSON required." }, 415);
-    }
-    const length = Number(request.headers.get("content-length") ?? "0");
-    if (!Number.isSafeInteger(length) || length < 0 || length > 4096)
-      return reply({ error: "Invalid draft request." }, 400);
-    const raw = await request.text();
-    if (raw.length > 4096) return reply({ error: "Invalid draft request." }, 400);
-    const input: unknown = JSON.parse(raw);
-    if (!input || typeof input !== "object" || Array.isArray(input))
-      return reply({ error: "Invalid draft request." }, 400);
-    const data = input as Record<string, unknown>;
+    const data = await boundedJson(request, 4096);
+    if (!data) return reply({ error: "Invalid draft request." }, 400);
     const title = typeof data.title === "string" ? data.title.trim() : "";
     const description = typeof data.description === "string" ? data.description.trim() : "";
     const subjectId = typeof data.subject_id === "string" ? data.subject_id : "";
