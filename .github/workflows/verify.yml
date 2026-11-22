@@ -22,6 +22,7 @@ jobs:
       - run: node --import tsx --test tests/mobile-fcm-worker.test.mjs
       - run: npm run audit:history
       - run: npm audit --audit-level=moderate
+      - run: node --import tsx --test tests/update-apply-action.test.mjs
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run typecheck:edge
