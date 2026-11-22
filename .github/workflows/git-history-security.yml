@@ -23,4 +23,18 @@ jobs:
         with:
           node-version: "24"
       - name: Scan historical credentials without printing values
-        run: npm run audit:history
+        shell: bash
+        run: |
+          npm run audit:history > history-scan-report.txt || {
+            status=$?
+            cat history-scan-report.txt
+            exit "$status"
+          }
+      - name: Preserve sanitized scan output for maintainer investigation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: history-scan-sanitized
+          path: history-scan-report.txt
+          if-no-files-found: ignore
+          retention-days: 3
