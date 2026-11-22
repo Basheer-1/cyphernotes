@@ -98,13 +98,22 @@ export async function POST(request: Request) {
       if (result.error || result.data.user?.id !== reader.user.id)
         return mobileJson({ error: "Current password not accepted." }, 403);
       await verify.auth.signOut({ scope: "local" });
-      // Bind the caller's proven token rather than replacing their session.
-      const { error: updated } = await reader.db.auth.updateUser({
-        password: next, current_password: current,
+      // GoTrue Auth update needs a session; pass the already verified
+      // caller bearer directly rather than storing a server-side session.
+      const changed = await fetch(config.url + "/auth/v1/user", {
+        method: "PUT",
+        headers: {
+          apikey: config.key,
+          Authorization: "Bearer " + reader.token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ password: next, current_password: current }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000),
       });
-      return updated
-        ? mobileJson({ error: "Password update not accepted." }, 503)
-        : mobileJson({ ok: true });
+      return changed.ok
+        ? mobileJson({ ok: true })
+        : mobileJson({ error: "Password update not accepted." }, 503);
     }
     return mobileJson({ error: "Unsupported settings action." }, 400);
   } catch { return mobileJson({ error: "Settings request unavailable." }, 503); }
