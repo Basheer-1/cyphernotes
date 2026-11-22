@@ -61,3 +61,8 @@ No app code, database policies, production credentials, Supabase data, R2 object
 - GitHub integration does not provide repository visibility/ruleset mutation. No source repository was made public by the auditor.
 
 **Release hold remains in force.** Do not assert that all security items were fixed on the basis of non-mutating inspection.
+
+## Vendor plan clarification (verified 22 November 2026)
+
+- Supabase documentation states **leaked-password protection is on Pro and above**; on the Free plan that particular advisor warning cannot simply be cleared in Auth settings. Do not upgrade or incur cost without owner approval. Alternative free controls include strong minimum password requirements, rate limiting, email verification, short-lived sessions and MFA where supported; these mitigate risks but do not constitute Have I Been Pwned leaked-password screening. See https://supabase.com/docs/guides/auth/password-security .
+- GitHub rulesets are available for **public** repositories on GitHub Free, and for private repositories on paid qualifying plans. A private repository GitHub Free ruleset 403 is a plan limitation, not evidence of weak application code. Set protection promptly after public conversion if approved, and do not require a plan upgrade solely for public-source release. See https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets .
