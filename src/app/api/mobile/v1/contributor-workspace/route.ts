@@ -26,7 +26,9 @@ async function contributor(request: Request) {
   if (authError || !identity.user) return null;
   const { data: member, error: memberError } = await db.from("staff_members")
     .select("role").eq("user_id", identity.user.id).maybeSingle();
-  if (memberError || member?.role !== "contributor") return null;
+  // Contributors and site administrators can use the contributor workspace.
+  // Every note query remains restricted to the authenticated user's own notes.
+  if (memberError || !["contributor", "admin"].includes(member?.role ?? "")) return null;
   const { data: grant, error: grantError } = await db.rpc("student_reader_profile");
   if (grantError || typeof grant !== "string" || !grant) return null;
   const { data: profile, error: profileError } = await db.rpc("account_profile");
@@ -49,10 +51,12 @@ export async function GET(request: Request) {
     ]);
     if (scope.error || notes.error || subjects.error)
       return reply({ error: "Workspace temporarily unavailable." }, 503);
-    const eligible = scope.data?.eligible === true && scope.data?.admin === false;
-    const available = eligible ? (subjects.data ?? []).filter(s =>
-      s.department_id === scope.data.department_id &&
-      s.semester === scope.data.semester) : [];
+    const eligible = scope.data?.eligible === true;
+    const available = !eligible ? [] : scope.data.admin === true
+      ? (subjects.data ?? [])
+      : (subjects.data ?? []).filter(s =>
+          s.department_id === scope.data.department_id &&
+          s.semester === scope.data.semester);
     const own = notes.data ?? [];
     return reply({
       profile: {
@@ -63,6 +67,7 @@ export async function GET(request: Request) {
       },
       upload_scope: {
         eligible,
+        role: (await db.from("staff_members").select("role").eq("user_id", user.id).single()).data?.role ?? "contributor",
         department: typeof scope.data?.department === "string" ? scope.data.department : "",
         semester: Number.isInteger(scope.data?.semester) ? scope.data.semester : null,
       },
@@ -102,12 +107,12 @@ export async function POST(request: Request) {
       return reply({ error: "Check draft title, subject and description." }, 400);
     const { db } = session;
     const { data: scope, error: scopeError } = await db.rpc("contributor_upload_scope");
-    if (scopeError || scope?.eligible !== true || scope.admin !== false)
+    if (scopeError || scope?.eligible !== true)
       return reply({ error: "Contributor upload permissions unavailable." }, 403);
-    const { data: subject, error: subjectError } = await db.from("subjects")
-      .select("id").eq("id", subjectId)
-      .eq("department_id", scope.department_id).eq("semester", scope.semester)
-      .maybeSingle();
+    let subjectQuery = db.from("subjects").select("id").eq("id", subjectId);
+    if (scope.admin !== true) subjectQuery = subjectQuery
+      .eq("department_id", scope.department_id).eq("semester", scope.semester);
+    const { data: subject, error: subjectError } = await subjectQuery.maybeSingle();
     if (subjectError || !subject)
       return reply({ error: "Choose a subject in your assigned semester." }, 403);
     const { data: noteId, error } = await db.rpc("create_note_draft", {
