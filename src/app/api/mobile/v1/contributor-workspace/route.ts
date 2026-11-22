@@ -87,3 +87,57 @@ export async function GET(request: Request) {
   }
 }
 
+
+/** Create an own private draft using existing constrained DB RPC and RLS. */
+export async function POST(request: Request) {
+  try {
+    if (!request.headers.get("content-type")?.startsWith("application/json")) {
+      return reply({ error: "JSON required." }, 415);
+    }
+    const length = Number(request.headers.get("content-length") ?? "0");
+    if (!Number.isSafeInteger(length) || length < 0 || length > 4096)
+      return reply({ error: "Invalid draft request." }, 400);
+    const raw = await request.text();
+    if (raw.length > 4096) return reply({ error: "Invalid draft request." }, 400);
+    const input: unknown = JSON.parse(raw);
+    if (!input || typeof input !== "object" || Array.isArray(input))
+      return reply({ error: "Invalid draft request." }, 400);
+    const data = input as Record<string, unknown>;
+    const title = typeof data.title === "string" ? data.title.trim() : "";
+    const description = typeof data.description === "string" ? data.description.trim() : "";
+    const subjectId = typeof data.subject_id === "string" ? data.subject_id : "";
+    if (!UUID.test(subjectId) || title.length < 3 || title.length > 150 ||
+        description.length < 3 || description.length > 2000)
+      return reply({ error: "Check title, description and subject." }, 400);
+
+    const auth = await contributor(request);
+    if (!auth) return reply({ error: "Contributor access required." }, 403);
+    const { db } = auth;
+    const { data: scope, error: scopeError } = await db.rpc("contributor_upload_scope");
+    if (scopeError || scope?.eligible !== true)
+      return reply({ error: "Contributor scope unavailable." }, 403);
+    let subjects = db.from("subjects").select("id").eq("id", subjectId);
+    if (scope.admin !== true) {
+      subjects = subjects.eq("department_id", scope.department_id)
+        .eq("semester", scope.semester);
+    }
+    const { data: subject, error: subjectError } = await subjects.maybeSingle();
+    if (subjectError || !subject)
+      return reply({ error: "Subject outside approved scope." }, 403);
+
+    // This RPC enforces note ownership and the contributor's assigned scope.
+    const { data: noteId, error } = await db.rpc("create_note_draft", {
+      p_subject_id: subjectId,
+      p_title: title,
+      p_description: description,
+      p_tags: [],
+      p_contributor_name: "",
+      p_lecturer_names: [],
+    });
+    if (error || typeof noteId !== "string" || !UUID.test(noteId))
+      return reply({ error: "Could not create private draft." }, 503);
+    return reply({ ok: true, id: noteId }, 201);
+  } catch {
+    return reply({ error: "Draft creation unavailable." }, 503);
+  }
+}
