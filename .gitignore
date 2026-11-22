@@ -66,3 +66,22 @@ roles.sql
 schema.sql
 data.sql
 manifest.json
+
+# Private developer/operator files (do not commit)
+
+# Open-source release hardening: do not track signing keys, service credentials or private exports
+*.jks
+*.keystore
+*.p12
+*.p8
+*.key
+key.properties
+**/key.properties
+**/service-account*.json
+**/*service_account*.json
+**/*firebase-admin*.json
+**/secrets.properties
+*.mobileprovision
+*.cer
+*.der
+/private/
