@@ -15,6 +15,7 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
+      - run: node scripts/check-mobile-contract.mjs
       - run: npm run audit:secrets
       # Validate FCM contract independently even when historical blobs require review.
       - run: node --import tsx --test tests/mobile-fcm-delivery.test.mjs
