@@ -50,13 +50,27 @@ export async function POST(request: Request) {
       return respond({ error: "Invalid request." }, 400);
     const { op, id, bytes } = input as Record<string, unknown>;
     if (typeof id !== "string" || !UUID.test(id) ||
-        (op !== "prepare" && op !== "verify"))
+        !["prepare", "verify", "info", "remove"].includes(String(op)))
       return respond({ error: "Invalid media request." }, 400);
     const { data: note, error: noteError } = await db.from("notes")
       .select("id,status").eq("id", id).eq("contributor_id", identity.user.id)
       .maybeSingle();
     if (noteError || note?.status !== "draft")
       return respond({ error: "Only your private drafts may be uploaded." }, 403);
+
+    if (op === "info") {
+      const result = await invokeNoteMedia(db, { op: "original-info", id });
+      return respond({ exists: result?.exists === true });
+    }
+
+    if (op === "remove") {
+      // The existing note-media function rejects replacing an original when
+      // conversion exists. Reset generated pages first in the native UI.
+      const result = await invokeNoteMedia(db, { op: "remove-original", id });
+      if (result?.ok !== true)
+        return respond({ error: "Could not remove original PDF." }, 409);
+      return respond({ ok: true });
+    }
 
     if (op === "prepare") {
       if (typeof bytes !== "number" || !Number.isSafeInteger(bytes) ||
