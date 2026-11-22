@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { mobileAuthReady } from "@/lib/mobile-auth/ready";
+import { boundedJson } from "@/lib/mobile-auth/bounded-json";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -11,7 +12,9 @@ const headers = {
 const reply = (data: object, status = 200) => NextResponse.json(data, { status, headers });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Strict native app gate. An administrator/editor cannot impersonate a contributor. */
+/** Native contributor-facing read scope: approved contributors and site admins.
+ * All returned notes are restricted by contributor_id = authenticated user id.
+ */
 async function contributor(request: Request) {
   if (!mobileAuthReady()) return null;
   const token = /^Bearer ([A-Za-z0-9._-]{30,4096})$/.exec(
@@ -28,12 +31,13 @@ async function contributor(request: Request) {
     .select("role").eq("user_id", identity.user.id).maybeSingle();
   // Contributors and site administrators can use the contributor workspace.
   // Every note query remains restricted to the authenticated user's own notes.
-  if (memberError || !["contributor", "admin"].includes(member?.role ?? "")) return null;
+  const role = member?.role;
+  if (memberError || (role !== "contributor" && role !== "admin")) return null;
   const { data: grant, error: grantError } = await db.rpc("student_reader_profile");
   if (grantError || typeof grant !== "string" || !grant) return null;
   const { data: profile, error: profileError } = await db.rpc("account_profile");
   if (profileError || !profile || profile.account_status !== "active") return null;
-  return { db, user: identity.user, profile };
+  return { db, user: identity.user, profile, role };
 }
 
 /** Contributor-only native dashboard, own notes, and scoped subject picker. */
@@ -41,7 +45,7 @@ export async function GET(request: Request) {
   try {
     const session = await contributor(request);
     if (!session) return reply({ error: "Approved contributor access required." }, 403);
-    const { db, user, profile } = session;
+    const { db, user, profile, role } = session;
     const [scope, notes, subjects] = await Promise.all([
       db.rpc("contributor_upload_scope"),
       db.from("notes").select("id,title,description,status,subject_id,updated_at,tags")
@@ -67,7 +71,7 @@ export async function GET(request: Request) {
       },
       upload_scope: {
         eligible,
-        role: (await db.from("staff_members").select("role").eq("user_id", user.id).single()).data?.role ?? "contributor",
+        role,
         department: typeof scope.data?.department === "string" ? scope.data.department : "",
         semester: Number.isInteger(scope.data?.semester) ? scope.data.semester : null,
       },
@@ -84,37 +88,35 @@ export async function GET(request: Request) {
   }
 }
 
-/** Creates a private draft only; existing database RPC enforces ownership/RLS. */
+
+/** Create an own private draft using existing constrained DB RPC and RLS. */
 export async function POST(request: Request) {
   try {
-    const session = await contributor(request);
-    if (!session) return reply({ error: "Approved contributor access required." }, 403);
-    const size = Number(request.headers.get("content-length") ?? 0);
-    if (!request.headers.get("content-type")?.startsWith("application/json") ||
-        size > 4096 || size < 0)
-      return reply({ error: "Invalid draft request." }, 400);
-    const raw = await request.text();
-    if (raw.length > 4096) return reply({ error: "Invalid draft request." }, 400);
-    const input: unknown = JSON.parse(raw);
-    if (!input || typeof input !== "object" || Array.isArray(input))
-      return reply({ error: "Invalid draft request." }, 400);
-    const body = input as Record<string, unknown>;
-    const title = typeof body.title === "string" ? body.title.trim() : "";
-    const subjectId = typeof body.subject_id === "string" ? body.subject_id : "";
-    const description = typeof body.description === "string" ? body.description.trim() : "";
+    const data = await boundedJson(request, 4096);
+    if (!data) return reply({ error: "Invalid draft request." }, 400);
+    const title = typeof data.title === "string" ? data.title.trim() : "";
+    const description = typeof data.description === "string" ? data.description.trim() : "";
+    const subjectId = typeof data.subject_id === "string" ? data.subject_id : "";
     if (!UUID.test(subjectId) || title.length < 3 || title.length > 150 ||
         description.length < 3 || description.length > 2000)
-      return reply({ error: "Check draft title, subject and description." }, 400);
-    const { db } = session;
+      return reply({ error: "Check title, description and subject." }, 400);
+
+    const auth = await contributor(request);
+    if (!auth) return reply({ error: "Contributor access required." }, 403);
+    const { db } = auth;
     const { data: scope, error: scopeError } = await db.rpc("contributor_upload_scope");
     if (scopeError || scope?.eligible !== true)
-      return reply({ error: "Contributor upload permissions unavailable." }, 403);
-    let subjectQuery = db.from("subjects").select("id").eq("id", subjectId);
-    if (scope.admin !== true) subjectQuery = subjectQuery
-      .eq("department_id", scope.department_id).eq("semester", scope.semester);
-    const { data: subject, error: subjectError } = await subjectQuery.maybeSingle();
+      return reply({ error: "Contributor scope unavailable." }, 403);
+    let subjects = db.from("subjects").select("id").eq("id", subjectId);
+    if (scope.admin !== true) {
+      subjects = subjects.eq("department_id", scope.department_id)
+        .eq("semester", scope.semester);
+    }
+    const { data: subject, error: subjectError } = await subjects.maybeSingle();
     if (subjectError || !subject)
-      return reply({ error: "Choose a subject in your assigned semester." }, 403);
+      return reply({ error: "Subject outside approved scope." }, 403);
+
+    // This RPC enforces note ownership and the contributor's assigned scope.
     const { data: noteId, error } = await db.rpc("create_note_draft", {
       p_subject_id: subjectId,
       p_title: title,
@@ -124,9 +126,9 @@ export async function POST(request: Request) {
       p_lecturer_names: [],
     });
     if (error || typeof noteId !== "string" || !UUID.test(noteId))
-      return reply({ error: "Could not create a private draft." }, 503);
+      return reply({ error: "Could not create private draft." }, 503);
     return reply({ ok: true, id: noteId }, 201);
   } catch {
-    return reply({ error: "Could not create draft." }, 503);
+    return reply({ error: "Draft creation unavailable." }, 503);
   }
 }
