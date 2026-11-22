@@ -3,6 +3,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { mobileAuthReady } from "@/lib/mobile-auth/ready";
 import { invokeNoteMedia } from "@/lib/media/staff-storage";
+import { boundedJson } from "@/lib/mobile-auth/bounded-json";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -35,29 +36,18 @@ async function authorize(request: Request, id: string) {
     db.from("notes").select("id,status")
       .eq("id", id).eq("contributor_id", identity.user.id).maybeSingle(),
   ]);
-  if (member.error || member.data?.role !== "contributor" ||
+  if (member.error || !["contributor", "admin"].includes(member.data?.role ?? "") ||
       grant.error || typeof grant.data !== "string" || !grant.data ||
       profile.error || profile.data?.account_status !== "active" ||
       note.error || note.data?.status !== "draft") return null;
   return db;
 }
 
-async function parseSmallJson(request: Request) {
-  if (!request.headers.get("content-type")?.startsWith("application/json")) return null;
-  const size = Number(request.headers.get("content-length") ?? "0");
-  if (!Number.isSafeInteger(size) || size < 0 || size > 2048) return null;
-  const raw = await request.text();
-  if (raw.length > 2048) return null;
-  const data: unknown = JSON.parse(raw);
-  return data && typeof data === "object" && !Array.isArray(data)
-    ? data as Record<string, unknown> : null;
-}
-
 /** Dedicated contributor render broker; only the existing Edge function
  * may verify the actual objects and finalize the draft conversion. */
 export async function POST(request: Request) {
   try {
-    const input = await parseSmallJson(request);
+    const input = await boundedJson(request, 2048);
     if (!input) return reply({ error: "Invalid render request." }, 400);
     const { op, id, renderId, page, bytes, sha, count } = input;
     if (typeof id !== "string" || !UUID.test(id) ||
