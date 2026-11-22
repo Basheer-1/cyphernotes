@@ -6,8 +6,12 @@ import { NextResponse } from "next/server";
  * and passes it through a JS channel; /auth validates via Siteverify.
  * No secret or student identity is ever embedded in this page.
  */
-export async function GET() {
-  const key = process.env.MOBILE_TURNSTILE_SITE_KEY ?? "";
+export async function GET(request: Request) {
+  const purpose = new URL(request.url).searchParams.get("purpose");
+  const action = purpose === "contact" ? "contact" : "mobile_login";
+  const key = purpose === "contact"
+    ? (process.env.TURNSTILE_SITE_KEY ?? "")
+    : (process.env.MOBILE_TURNSTILE_SITE_KEY ?? "");
   const hostname = process.env.MOBILE_AUTH_TURNSTILE_HOSTNAME ?? "";
   if (!/^[a-zA-Z0-9_-]{10,150}$/.test(key) ||
       !mobileAuthReady() ||
@@ -41,7 +45,7 @@ function startWidget(){
  if(!window.turnstile){setTimeout(startWidget,250);return;}
  window.turnstile.render("#widget",{
    sitekey:${JSON.stringify(key)},
-   action:"mobile_login",
+   action:${JSON.stringify(action)},
    callback:solved,
    "error-callback":function(){},
    "expired-callback":function(){}
