@@ -44,8 +44,8 @@ export function imageMime(bytes: Uint8Array) {
 }
 
 export async function smallImage(request: Request, field: string) {
-  const length = Number(request.headers.get("content-length") || "0");
-  if (length > 3_300_000) return null;
+  const declaredSize = Number(request.headers.get("content-length") || "0");
+  if (declaredSize > 3_300_000) return null;
   const type = request.headers.get("content-type") ?? "";
   if (!type.startsWith("multipart/form-data;")) return null;
   // Content-Length can be absent or false; enforce the limit as we stream.
