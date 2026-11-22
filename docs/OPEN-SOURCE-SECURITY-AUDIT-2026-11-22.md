@@ -51,3 +51,13 @@ Advisor references:
 ## Verified nonchanges
 
 No app code, database policies, production credentials, Supabase data, R2 objects or hosting settings were modified by this review. Both repositories remain in their previously verified visibility states until independently confirmed otherwise.
+
+## Follow-up connected-provider verification (22 November 2026)
+
+- Vercel API: production project `cyphernotes`, Node 24, most recent inspected production deployment READY; custom domains include `smiunotes.com` and `www.smiunotes.com`. Preview authentication setting is `all_except_custom_domains` — this configuration must remain protected. This proves a deployment state, **not** a comprehensive live security test.
+- GitHub API: website Actions history-audit and verification workflows continue failing; the owner-provided GitHub annotation shows account payment/spending-limit preventing runner startup. Mobile app's latest inspected history-audit and Flutter-check workflows passed.
+- No Cloudflare R2 management connection is available in this audit session; private ACL/CORS/TTL/lifecycle and key-rotation certification remains open. Do not equate private Supabase Storage buckets with R2 isolation.
+- Supabase authentication's leaked-password protection is a dashboard/provider setting; no authorized Auth-settings write action is available here. No change was made to that setting.
+- GitHub integration does not provide repository visibility/ruleset mutation. No source repository was made public by the auditor.
+
+**Release hold remains in force.** Do not assert that all security items were fixed on the basis of non-mutating inspection.
