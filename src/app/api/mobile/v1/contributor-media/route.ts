@@ -59,8 +59,8 @@ export async function POST(request: Request) {
       return respond({ error: "Only your private drafts may be uploaded." }, 403);
 
     if (op === "prepare") {
-      if (!Number.isSafeInteger(bytes) || (bytes as number) < 20 ||
-          (bytes as number) > 20 * 1024 * 1024)
+      if (typeof bytes !== "number" || !Number.isSafeInteger(bytes) ||
+          bytes < 20 || bytes > 20 * 1024 * 1024)
         return respond({ error: "Choose a PDF smaller than 20 MiB." }, 400);
       const ticket = await invokeNoteMedia(db, {
         op: "upload-original", id, bytes,
