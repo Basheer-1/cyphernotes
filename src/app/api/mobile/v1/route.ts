@@ -5,6 +5,7 @@ import { getPublishedNotes, getNoteFilterFacets, getPublicCatalogue } from "@/li
 import { forumCategories, type Thread, type Reply } from "@/lib/forum/types";
 import { publicMedia } from "@/lib/media/access";
 import { UUID } from "@/lib/notes/validation";
+import { trustedSourceUrl } from "@/lib/updates/types";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -181,7 +182,7 @@ export async function GET(request: NextRequest) {
     }
     const db = await createClient();
     let query = db.from("university_updates").select(
-      "id,slug,title,summary,body,category,stream,cover_path,event_date,deadline_date,is_pinned,published_at",
+      "id,slug,title,summary,body,category,stream,cover_path,event_date,deadline_date,is_pinned,published_at,application_url,source_url,source_label",
       { count: "exact" },
     )
       .eq("status", "published");
@@ -199,6 +200,9 @@ export async function GET(request: NextRequest) {
         stream: u.stream, category: u.category,
         event_date: u.event_date, deadline_date: u.deadline_date,
         published_at: u.published_at, is_pinned: u.is_pinned,
+        application_url: trustedSourceUrl(u.application_url),
+        source_url: trustedSourceUrl(u.source_url),
+        source_label: u.source_label,
         url: "/updates/" + encodeURIComponent(u.slug),
         image_url: u.cover_path ? "/api/updates/image/" + encodeURIComponent(u.id) : null,
       })),

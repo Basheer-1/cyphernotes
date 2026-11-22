@@ -55,6 +55,8 @@ export async function GET(request: Request) {
       role: profile.role,
       account_status: profile.account_status,
       verified_email: profile.verified_email,
+      profile_id: profile.profile_id,
+      avatar_version: profile.avatar_version,
       verification_status: verification?.status ?? "unknown",
     }, { headers });
   } catch {
