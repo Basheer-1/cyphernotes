@@ -9,7 +9,9 @@ import { NextResponse } from "next/server";
 export async function GET(request: Request) {
   const purpose = new URL(request.url).searchParams.get("purpose");
   const action = purpose === "contact" ? "contact" : "mobile_login";
-  const key = process.env.MOBILE_TURNSTILE_SITE_KEY ?? "";
+  const key = purpose === "contact"
+    ? (process.env.TURNSTILE_SITE_KEY ?? "")
+    : (process.env.MOBILE_TURNSTILE_SITE_KEY ?? "");
   const hostname = process.env.MOBILE_AUTH_TURNSTILE_HOSTNAME ?? "";
   if (!/^[a-zA-Z0-9_-]{10,150}$/.test(key) ||
       !mobileAuthReady() ||
