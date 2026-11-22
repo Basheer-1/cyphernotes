@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     if (!input) return reply({ error: "Invalid render request." }, 400);
     const { op, id, renderId, page, bytes, sha, count } = input;
     if (typeof id !== "string" || !UUID.test(id) ||
-        !["begin", "ticket", "finalize", "reset", "status"].includes(String(op)))
+        !["begin", "ticket", "finalize", "reset", "status", "preview"].includes(String(op)))
       return reply({ error: "Invalid render request." }, 400);
 
     const db = await authorize(request, id);
@@ -75,6 +75,21 @@ export async function POST(request: Request) {
         render: render ? { id: render.id, state: render.state,
           page_count: render.page_count } : null,
       });
+    }
+
+    if (op === "preview") {
+      if (!Number.isInteger(page) || (page as number) < 1 ||
+          (page as number) > 60)
+        return reply({ error: "Invalid preview page." }, 400);
+      const manifest = await invokeNoteMedia(db, { op: "manifest", id });
+      if (!Number.isInteger(manifest?.pageCount) ||
+          (page as number) > manifest.pageCount)
+        return reply({ error: "Preview is not ready." }, 409);
+      const signed = await invokeNoteMedia(db, { op: "page", id, page });
+      if (typeof signed?.url !== "string" ||
+          !signed.url.startsWith("https://"))
+        return reply({ error: "Page is not available." }, 503);
+      return reply({ url: signed.url, expires_in: signed.expiresIn ?? 60 });
     }
 
     if (op === "begin") {
