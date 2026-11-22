@@ -52,3 +52,16 @@ Re-check this list and record the production release commit when the hold is lif
 Repository owner reports running `git clone`, `git fetch --all --tags`, then `node scripts/audit-git-history.mjs` locally. Captured output: **PASS**, `scannedBlobs: 1389`, `skippedOversizedBlobs: 0`, `findings: []`. This is owner-provided local evidence, **not a successful GitHub Actions run**, and applies only to refs available to that local clone and the scanner's credential patterns.
 
 Next gate: manual privacy/content/third-party-license review and production security verification; GitHub Actions website billing still blocks runner provisioning. Do not mark broader audit and public-release checkboxes complete based solely on this result.
+
+## Live security review outcome — 22 November 2026
+
+See [scoped security audit](docs/OPEN-SOURCE-SECURITY-AUDIT-2026-11-22.md).
+
+- [x] Read-only Supabase metadata audit completed: all 13 public tables have RLS; all 5 Supabase Storage buckets are configured private.
+- [x] Selected sensitive docs, operational reports, source paths and public assets reviewed; no actual roster export or privileged credential found in **sampled** files.
+- [ ] Security Advisor findings disposition: 3 anonymous and 23 authenticated executable SECURITY DEFINER functions need permission/authorization review; leaked-password protection is flagged. Do not revoke grants blindly.
+- [ ] Cloudflare R2 ACL/signed URL validation, backups and third-party media rights still require direct authorized review.
+- [ ] Complete all-file/all-history privacy assessment beyond the credential-pattern scanner and confirm owner/collaborator licensing rights.
+- [ ] Main branch protection/rulesets and full CI build/test gate must be verified before website publication.
+
+**Decision: website remains private pending the above blockers.** The GitHub connector cannot switch repository visibility.
