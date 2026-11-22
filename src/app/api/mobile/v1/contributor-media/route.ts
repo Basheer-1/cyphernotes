@@ -3,6 +3,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { mobileAuthReady } from "@/lib/mobile-auth/ready";
 import { invokeNoteMedia } from "@/lib/media/staff-storage";
+import { boundedJson } from "@/lib/mobile-auth/bounded-json";
 
 const headers = { "Cache-Control": "private, no-store, max-age=0",
   "Vary": "Authorization", "X-Content-Type-Options": "nosniff" };
@@ -39,15 +40,8 @@ export async function POST(request: Request) {
     if (profileError || profile?.account_status !== "active")
       return respond({ error: "Account access unavailable." }, 403);
 
-    if (!request.headers.get("content-type")?.startsWith("application/json"))
-      return respond({ error: "JSON required." }, 415);
-    const size = Number(request.headers.get("content-length") ?? 0);
-    if (size < 0 || size > 2048) return respond({ error: "Invalid request." }, 400);
-    const raw = await request.text();
-    if (raw.length > 2048) return respond({ error: "Invalid request." }, 400);
-    const input: unknown = JSON.parse(raw);
-    if (!input || typeof input !== "object" || Array.isArray(input))
-      return respond({ error: "Invalid request." }, 400);
+    const input = await boundedJson(request, 2048);
+    if (!input) return respond({ error: "Invalid media request." }, 400);
     const { op, id, bytes } = input as Record<string, unknown>;
     if (typeof id !== "string" || !UUID.test(id) ||
         !["prepare", "verify", "info", "remove"].includes(String(op)))
