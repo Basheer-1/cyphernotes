@@ -3,6 +3,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { mobileAuthReady } from "@/lib/mobile-auth/ready";
 import { invokeNoteMedia } from "@/lib/media/staff-storage";
+import { boundedJson } from "@/lib/mobile-auth/bounded-json";
 
 const headers = { "Cache-Control": "private, no-store, max-age=0",
   "Vary": "Authorization", "X-Content-Type-Options": "nosniff" };
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
       return respond({ error: "Sign-in required." }, 401);
     const { data: staff, error: staffError } = await db.from("staff_members")
       .select("role").eq("user_id", identity.user.id).maybeSingle();
-    if (staffError || staff?.role !== "contributor")
+    if (staffError || !["contributor", "admin"].includes(staff?.role ?? ""))
       return respond({ error: "Contributor access required." }, 403);
     const { data: grant, error: grantError } = await db.rpc("student_reader_profile");
     if (grantError || typeof grant !== "string" || !grant)
@@ -39,24 +40,31 @@ export async function POST(request: Request) {
     if (profileError || profile?.account_status !== "active")
       return respond({ error: "Account access unavailable." }, 403);
 
-    if (!request.headers.get("content-type")?.startsWith("application/json"))
-      return respond({ error: "JSON required." }, 415);
-    const size = Number(request.headers.get("content-length") ?? 0);
-    if (size < 0 || size > 2048) return respond({ error: "Invalid request." }, 400);
-    const raw = await request.text();
-    if (raw.length > 2048) return respond({ error: "Invalid request." }, 400);
-    const input: unknown = JSON.parse(raw);
-    if (!input || typeof input !== "object" || Array.isArray(input))
-      return respond({ error: "Invalid request." }, 400);
+    const input = await boundedJson(request, 2048);
+    if (!input) return respond({ error: "Invalid media request." }, 400);
     const { op, id, bytes } = input as Record<string, unknown>;
     if (typeof id !== "string" || !UUID.test(id) ||
-        (op !== "prepare" && op !== "verify"))
+        !["prepare", "verify", "info", "remove"].includes(String(op)))
       return respond({ error: "Invalid media request." }, 400);
     const { data: note, error: noteError } = await db.from("notes")
       .select("id,status").eq("id", id).eq("contributor_id", identity.user.id)
       .maybeSingle();
     if (noteError || note?.status !== "draft")
       return respond({ error: "Only your private drafts may be uploaded." }, 403);
+
+    if (op === "info") {
+      const result = await invokeNoteMedia(db, { op: "original-info", id });
+      return respond({ exists: result?.exists === true });
+    }
+
+    if (op === "remove") {
+      // The existing note-media function rejects replacing an original when
+      // conversion exists. Reset generated pages first in the native UI.
+      const result = await invokeNoteMedia(db, { op: "remove-original", id });
+      if (result?.ok !== true)
+        return respond({ error: "Could not remove original PDF." }, 409);
+      return respond({ ok: true });
+    }
 
     if (op === "prepare") {
       if (typeof bytes !== "number" || !Number.isSafeInteger(bytes) ||
