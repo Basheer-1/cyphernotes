@@ -4,6 +4,7 @@ import Link from "next/link";
 import { publicPageMetadata } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import { getUpdatesActor } from "@/lib/updates/auth";
+import { UpdateApplyAction } from "@/components/updates/update-apply-action";
 import { UPDATE_SELECT, UPDATE_CATEGORIES, categoryLabels, streamLabels, dateDisplay, pakistanToday, getUpdateDeadlineState, deadlineBadgeLabels, deadlineBadgeClasses, type UpdateCategory, type UniversityUpdate, type UpdateStream } from "@/lib/updates/types";
 
 export const metadata = publicPageMetadata("/updates",
@@ -133,7 +134,11 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
           <h3 className="mt-5 break-words text-xl font-bold leading-snug"><Link href={`/updates/${u.slug}`} className="hover:text-accent">{u.title}</Link></h3>
           <p className="mt-3 flex-1 text-sm leading-6 text-muted">{u.summary}</p>
           <p className="mt-4 text-xs text-muted">{dateDisplay(u.published_at)}</p>
-          <Link href={`/updates/${u.slug}`} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-accent">Read full update →</Link>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Link href={`/updates/${u.slug}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent">Read full update →</Link>
+            <UpdateApplyAction applicationUrl={u.application_url}
+              deadlineDate={u.deadline_date} today={today} compact />
+          </div>
           </div>
         </article>)}
       </div> : <div className="glass-panel p-10 text-center">

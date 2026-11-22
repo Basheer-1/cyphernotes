@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { publicPageMetadata } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
-import { UPDATE_SELECT, categoryLabels, streamLabels, sourceLabels, dateDisplay, trustedSourceUrl, isUpdateExpired, getUpdateDeadlineState, deadlineBadgeClasses, deadlineBadgeLabels, type UniversityUpdate } from "@/lib/updates/types";
+import { UpdateApplyAction } from "@/components/updates/update-apply-action";
+import { UPDATE_SELECT, categoryLabels, streamLabels, sourceLabels, dateDisplay, trustedSourceUrl, pakistanToday, isUpdateExpired, getUpdateDeadlineState, deadlineBadgeClasses, deadlineBadgeLabels, type UniversityUpdate } from "@/lib/updates/types";
 type Props = { params: Promise<{slug:string}> };
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params;
@@ -25,7 +26,7 @@ async function Article({params}: Props) {
   if(!data) notFound();
   const update=data as UniversityUpdate;
   const sourceHref=trustedSourceUrl(update.source_url);
-  const applicationHref=trustedSourceUrl(update.application_url);
+  const today = pakistanToday();
   return <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
     <Link href="/updates" className="text-sm font-semibold text-accent">← All university updates</Link>
     <article className="glass-panel mt-6 p-6 sm:p-12">
@@ -45,11 +46,9 @@ async function Article({params}: Props) {
       </dl>
       {update.cover_path && <figure className="mt-8 overflow-hidden rounded-xl border border-line bg-surface-solid"><a href={`/api/updates/image/${update.id}`} target="_blank" rel="noopener noreferrer" aria-label="View full notice image"><img src={`/api/updates/image/${update.id}`} alt={`Full image for ${update.title}`} className="h-auto w-full object-contain" /></a><figcaption className="p-3 text-center text-xs text-muted">Click the image to see its original resolution</figcaption></figure>}
       <div className="mt-8 space-y-5 whitespace-pre-wrap break-words text-base leading-8">{update.body}</div>
-      {applicationHref && <div className="mt-10">
-        <a href={applicationHref} target="_blank" rel="noopener noreferrer nofollow"
-          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent-fill px-6 py-3 text-base font-semibold text-white hover:opacity-90">
-          Apply Now ↗
-        </a>
+      {update.application_url && <div className="mt-10">
+        <UpdateApplyAction applicationUrl={update.application_url}
+          deadlineDate={update.deadline_date} today={today} />
       </div>}
       {(sourceHref || update.source_label) && <section className="mt-10 rounded-xl border border-line bg-surface-solid p-5">
         <h2 className="font-semibold">Where this update came from</h2>
