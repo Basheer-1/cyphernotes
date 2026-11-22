@@ -46,3 +46,9 @@ Re-check this list and record the production release commit when the hold is lif
 - GitHub API reports **403: Upgrade to GitHub Pro or make this repository public to enable this feature** for private website rulesets. Do not pay or make public merely to bypass the audit gate. After safe release, public repository rulesets may be configured by the owner.
 - The connected GitHub integration cannot update repository visibility or branch protection; GitHub repository owner must perform those settings changes once audit gates are satisfied.
 - Public mobile repository currently returns an empty rulesets list, so main branch protection remains an actionable owner-level task.
+
+## Local credential audit evidence — 22 November 2026
+
+Repository owner reports running `git clone`, `git fetch --all --tags`, then `node scripts/audit-git-history.mjs` locally. Captured output: **PASS**, `scannedBlobs: 1389`, `skippedOversizedBlobs: 0`, `findings: []`. This is owner-provided local evidence, **not a successful GitHub Actions run**, and applies only to refs available to that local clone and the scanner's credential patterns.
+
+Next gate: manual privacy/content/third-party-license review and production security verification; GitHub Actions website billing still blocks runner provisioning. Do not mark broader audit and public-release checkboxes complete based solely on this result.
