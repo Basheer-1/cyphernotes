@@ -48,7 +48,37 @@ export async function smallImage(request: Request, field: string) {
   if (length > 3_300_000) return null;
   const type = request.headers.get("content-type") ?? "";
   if (!type.startsWith("multipart/form-data;")) return null;
-  const form = await request.formData();
+  // Content-Length can be absent or false; enforce the limit as we stream.
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const parts: Uint8Array[] = [];
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > 3_300_000) {
+        await reader.cancel();
+        return null;
+      }
+      parts.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const buffer = new Uint8Array(length);
+  let offset = 0;
+  for (const part of parts) {
+    buffer.set(part, offset);
+    offset += part.byteLength;
+  }
+  const parsedRequest = new Request(request.url, {
+    method: "POST",
+    headers: { "content-type": type },
+    body: buffer,
+  });
+  const form = await parsedRequest.formData();
   const file = form.get(field);
   if (!(file instanceof File) || file.size < 2000 || file.size > 2_500_000)
     return null;
