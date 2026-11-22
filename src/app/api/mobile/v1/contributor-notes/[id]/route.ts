@@ -3,6 +3,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { mobileAuthReady } from "@/lib/mobile-auth/ready";
 import { invokeNoteMedia } from "@/lib/media/staff-storage";
+import { boundedJson } from "@/lib/mobile-auth/bounded-json";
 
 const headers = { "Cache-Control": "private, no-store, max-age=0",
   "Vary": "Authorization", "X-Content-Type-Options": "nosniff" };
@@ -34,16 +35,6 @@ async function authorize(request: Request, id: string) {
   return { db, note: note.data };
 }
 
-async function readJson(request: Request) {
-  if (!request.headers.get("content-type")?.startsWith("application/json")) return null;
-  if (Number(request.headers.get("content-length") ?? "0") > 4096) return null;
-  const body = await request.text();
-  if (body.length > 4096) return null;
-  const value: unknown = JSON.parse(body);
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? value as Record<string, unknown> : null;
-}
-
 /** Edit only own private draft metadata, within current verified subject scope. */
 export async function PATCH(request: Request,
   context: { params: Promise<{ id: string }> }) {
@@ -53,7 +44,7 @@ export async function PATCH(request: Request,
     if (!own) return reply({ error: "Contributor draft not available." }, 403);
     if (own.note.status !== "draft")
       return reply({ error: "Published notes are read only." }, 403);
-    const input = await readJson(request);
+    const input = await boundedJson(request, 4096);
     if (!input) return reply({ error: "Invalid request." }, 400);
     const title = typeof input.title === "string" ? input.title.trim() : "";
     const description = typeof input.description === "string" ? input.description.trim() : "";
