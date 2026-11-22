@@ -30,12 +30,13 @@ async function contributor(request: Request) {
     .select("role").eq("user_id", identity.user.id).maybeSingle();
   // Contributors and site administrators can use the contributor workspace.
   // Every note query remains restricted to the authenticated user's own notes.
-  if (memberError || !["contributor", "admin"].includes(member?.role ?? "")) return null;
+  const role = member?.role;
+  if (memberError || (role !== "contributor" && role !== "admin")) return null;
   const { data: grant, error: grantError } = await db.rpc("student_reader_profile");
   if (grantError || typeof grant !== "string" || !grant) return null;
   const { data: profile, error: profileError } = await db.rpc("account_profile");
   if (profileError || !profile || profile.account_status !== "active") return null;
-  return { db, user: identity.user, profile, role: member.role };
+  return { db, user: identity.user, profile, role };
 }
 
 /** Contributor-only native dashboard, own notes, and scoped subject picker. */
