@@ -37,10 +37,16 @@ export async function GET(request: Request) {
   try {
     const session = await authorize(request);
     if (!session) return json({ error: "Verified sign-in required." }, 401);
+    const url = new URL(request.url);
+    const views = url.searchParams.getAll("view");
+    const view = views[0] ?? "bookmarks";
+    if (views.length > 1 || !["bookmarks", "completed"].includes(view))
+      return json({ error: "Invalid study library view." }, 400);
+    const flag = view === "completed" ? "completed" : "saved";
     const { data, error } = await session.db
       .from("note_library")
-      .select("note_id,updated_at")
-      .eq("saved", true)
+      .select("note_id,updated_at,saved,completed")
+      .eq(flag, true)
       .eq("user_id", session.userId)
       .order("updated_at", { ascending: false })
       .limit(200);
@@ -57,6 +63,8 @@ export async function GET(request: Request) {
         note_id: entry.note_id,
         title: byId.get(entry.note_id),
         created_at: entry.updated_at,
+        saved: entry.saved,
+        completed: entry.completed,
       })) });
   } catch {
     return json({ error: "Bookmarks unavailable." }, 503);
@@ -81,20 +89,23 @@ export async function POST(request: Request) {
     if (!payload || typeof payload !== "object" || Array.isArray(payload))
       return json({ error: "Invalid request." }, 400);
     const value = payload as Record<string, unknown>;
-    if (!["save", "remove"].includes(value.op as string) ||
+    if (!["save", "remove", "complete", "uncomplete"].includes(value.op as string) ||
       typeof value.note_id !== "string" || !UUID.test(value.note_id) ||
       Object.keys(value).some((key) => key !== "op" && key !== "note_id"))
       return json({ error: "Invalid bookmark." }, 400);
 
-    // Reuse the website's own bookmark RPC, preserving "completed" state.
-    // It already enforces owner identity, published-note status and reader rights.
+    // Reuse the exact website RPC, preserving saved/completed independently.
+    const changingCompleted = value.op === "complete" || value.op === "uncomplete";
+    const enabled = value.op === "save" || value.op === "complete";
     const { error } = await session.db.rpc("set_note_library_flag", {
       p_note_id: value.note_id,
-      p_flag: "saved",
-      p_value: value.op === "save",
+      p_flag: changingCompleted ? "completed" : "saved",
+      p_value: enabled,
     });
-    if (error) return json({ error: "Bookmark unavailable or restricted." }, 403);
-    return json({ ok: true, bookmarked: value.op === "save" });
+    if (error) return json({ error: "Study library action unavailable." }, 403);
+    return json({ ok: true,
+      ...(changingCompleted ? { completed: enabled } : { bookmarked: enabled }),
+    });
   } catch {
     return json({ error: "Bookmarks unavailable." }, 503);
   }
