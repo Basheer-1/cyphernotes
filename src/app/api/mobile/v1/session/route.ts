@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     return reply(503, { error: "Mobile sessions are not enabled." });
 
   const body = await parseBody(request);
-  if (!body || (body.op !== "refresh" && body.op !== "logout"))
+  if (!body || (body.op !== "refresh" && body.op !== "logout" && body.op !== "logout_all"))
     return reply(400, { error: "Invalid session request." });
   const config = getSupabaseConfig();
   if (!config) return reply(503, { error: "Session service unavailable." });
@@ -114,11 +114,12 @@ export async function POST(request: Request) {
     // Same per-device grant revoke as the website; do not silently ignore
     // a failed revoke or claim the user has been signed out.
     const { error: revokeError } =
-      await db.rpc("revoke_student_sessions", { p_all: false });
+      await db.rpc("revoke_student_sessions", { p_all: body.op === "logout_all" });
     if (revokeError)
       return reply(503, { error: "Unable to revoke session." });
 
-    const response = await fetch(config.url + "/auth/v1/logout?scope=local", {
+    const scope = body.op === "logout_all" ? "global" : "local";
+    const response = await fetch(config.url + "/auth/v1/logout?scope=" + scope, {
       method: "POST",
       headers: {
         apikey: config.key,
