@@ -58,6 +58,8 @@ export async function GET(request: Request) {
       profile_id: profile.profile_id,
       avatar_version: profile.avatar_version,
       verification_status: verification?.status ?? "unknown",
+      verification_expires_at: typeof verification?.expires_at === "string"
+        ? verification.expires_at : null,
     }, { headers });
   } catch {
     return fail(503, "Profile temporarily unavailable.");
