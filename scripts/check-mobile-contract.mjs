@@ -5,7 +5,7 @@
  * This does not substitute for RLS, Android widget or real-device testing.
  */
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
 const manifest = JSON.parse(readFileSync(
@@ -38,6 +38,29 @@ for (const endpoint of manifest.endpoints) {
   const route = new URL("src/app/" + relative + "/route.ts", root);
   assert.ok(existsSync(route), "Manifest references non-existent mobile route: " + endpoint);
 }
+// Catch newly introduced public v1 mobile routes even if their developer
+// forgets to update the canonical manifest. Internal server-only workers
+// are deliberately excluded.
+const apiDir = new URL("src/app/api/mobile/v1/", root);
+function allRoutes(directory) {
+  const found = [];
+  for (const entry of readdirSync(directory)) {
+    if (entry === "internal") continue;
+    const path = new URL(entry + "/", directory);
+    if (statSync(new URL(entry, directory)).isDirectory()) {
+      found.push(...allRoutes(path));
+    } else if (entry === "route.ts") {
+      const relative = directory.pathname.slice(apiDir.pathname.length)
+        .replace(/\\/$/, "");
+      found.push(relative ? "/api/mobile/v1/" + relative : "/api/mobile/v1");
+    }
+  }
+  return found;
+}
+const implementedRoutes = new Set(allRoutes(apiDir));
+const declaredRoutes = new Set(manifest.endpoints.map(e => e.split("?")[0]));
+assert.deepEqual([...declaredRoutes].sort(), [...implementedRoutes].sort(),
+  "Website mobile API routes have changed; update canonical manifest and Android");
 assert.deepEqual(manifest.policies, {
   public_browsing: true,
   account_actions_require_login: true,
