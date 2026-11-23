@@ -53,7 +53,11 @@ export async function POST(request: Request) {
     if (typeof id !== "string")
       return reply({ error: "Note ID must be a string." }, 400);
     if (!UUID.test(id))
-      return reply({ error: "Invalid note UUID format." }, 400);
+      return reply({ error: "Invalid note UUID format.", details: {
+        length: id.length,
+        parts: id.split("-").map(part => part.length),
+        allAscii: [...id].every(ch => ch.charCodeAt(0) < 128),
+      } }, 400);
     if (!["begin", "ticket", "finalize", "reset", "status", "preview"].includes(String(op)))
       return reply({ error: "Unsupported render operation." }, 400);
 
