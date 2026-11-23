@@ -91,7 +91,8 @@ export async function DELETE(request: Request,
       return reply({ error: "Draft media could not be cleaned. Draft preserved." }, 503);
     await invokeNoteMedia(db, { op: "remove-original", id });
     const { data, error } = await db.from("notes").delete()
-      .eq("id", id).eq("status", "draft").select("id").maybeSingle();
+      .eq("id", id).eq("contributor_id", own.userId)
+      .eq("status", "draft").select("id").maybeSingle();
     if (error || !data)
       return reply({ error: "Draft could not be deleted; check its status." }, 503);
     return reply({ ok: true });
