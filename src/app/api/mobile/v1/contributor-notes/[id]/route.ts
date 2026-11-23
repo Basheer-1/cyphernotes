@@ -32,7 +32,7 @@ async function authorize(request: Request, id: string) {
       grant.error || typeof grant.data !== "string" || !grant.data ||
       profile.error || profile.data?.account_status !== "active" ||
       note.error || !note.data) return null;
-  return { db, note: note.data };
+  return { db, note: note.data, userId: identity.user.id };
 }
 
 /** Edit only own private draft metadata, within current verified subject scope. */
@@ -55,7 +55,7 @@ export async function PATCH(request: Request,
       return reply({ error: "Invalid note metadata." }, 400);
     const { db } = own;
     const { data: scope, error: scopeError } = await db.rpc("contributor_upload_scope");
-    if (scopeError || scope?.eligible !== true || scope.eligible !== true)
+    if (scopeError || scope?.eligible !== true)
       return reply({ error: "Upload scope unavailable." }, 403);
     let subjectQuery = db.from("subjects").select("id").eq("id", subjectId);
     if (scope.admin !== true) subjectQuery = subjectQuery
@@ -66,7 +66,8 @@ export async function PATCH(request: Request,
       return reply({ error: "Subject outside your assigned semester." }, 403);
     const { data, error } = await db.from("notes").update({
       title, description, subject_id: subjectId,
-    }).eq("id", id).eq("status", "draft").select("id").maybeSingle();
+    }).eq("id", id).eq("contributor_id", own.userId)
+      .eq("status", "draft").select("id").maybeSingle();
     if (error || !data) return reply({ error: "Draft could not be saved." }, 503);
     return reply({ ok: true });
   } catch {
