@@ -1,0 +1,47 @@
+name: Native Contributor API Validation
+on:
+  push:
+    branches: [feat/contributor-native-media-ready]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Native endpoint static checks
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const paths = [
+            'src/app/api/mobile/v1/contributor-workspace/route.ts',
+            'src/app/api/mobile/v1/contributor-media/route.ts',
+            'src/app/api/mobile/v1/contributor-render/route.ts',
+            'src/app/api/mobile/v1/contributor-notes/[id]/route.ts',
+          ];
+          for (const path of paths) {
+            const code = fs.readFileSync(path, 'utf8');
+            if (!code.includes('mobileAuthReady()') ||
+                !code.includes('getUser(') ||
+                !code.includes('"contributor"') ||
+                !code.includes('"admin"') ||
+                !code.includes('contributor_id')) {
+              throw Error('Missing scoped authorization in ' + path);
+            }
+          }
+          console.log('PASS contributor authorization guard presence');
+          NODE
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Production compilation
+        run: npm run build
