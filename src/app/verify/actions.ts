@@ -145,22 +145,34 @@ export async function verifyStudentOtp(
 export async function studentLogout(form: FormData) {
   const db = await createClient();
   const all = form.get("all") === "true";
-  // A stale SSR session can make the reader-grant RPC fail. Always attempt
-  // Supabase sign-out so users are not trapped on an error page.
-  const { error: revokeError } = await db.rpc("revoke_student_sessions", { p_all: all });
+  // This RPC now revokes grants AND deletes the caller's GoTrue auth.sessions
+  // rows, releasing device slots and cascading to refresh tokens. A second
+  // remote GoTrue /logout after this deletion would fail on a revoked session.
+  const { error: revokeError } =
+    await db.rpc("revoke_student_sessions", { p_all: all });
   if (revokeError) {
+    // Fall back to the native SDK's sign-out, but do not incorrectly report
+    // successful revocation if both the database and Auth sign-out failed.
     console.warn("student_session_revoke_failed", {
       code: revokeError.code ?? "unknown",
       all,
     });
+    const { error: signoutError } = await db.auth.signOut({
+      scope: all ? "global" : "local",
+    });
+    if (signoutError && signoutError.name !== "AuthSessionMissingError") {
+      throw new Error("Unable to sign out. Please retry.");
+    }
   }
-  const { error: signoutError } = await db.auth.signOut({
-    scope: all ? "global" : "local",
-  });
-  if (signoutError && signoutError.name !== "AuthSessionMissingError") {
-    throw new Error("Unable to sign out. Please retry.");
+  // Clear all Supabase SSR cookie chunks after verified server revocation,
+  // including stale sessions whose refresh token is no longer valid.
+  const store = await cookies();
+  for (const cookie of store.getAll()) {
+    if (/^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/.test(cookie.name)) {
+      store.delete(cookie.name);
+    }
   }
-  (await cookies()).delete(cookieName);
+  store.delete(cookieName);
   revalidatePath("/", "layout");
   redirect("/verify");
 }
