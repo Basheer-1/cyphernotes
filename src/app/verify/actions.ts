@@ -39,8 +39,13 @@ async function broker(body: object) {
     cache: "no-store",
     signal: AbortSignal.timeout(20000),
   });
-  return r.ok || (body && 'op' in body && body.op === 'password' && r.status === 409)
-    ? await r.json() : null;
+  // Keep public-facing errors distinct: a broker outage must never be
+  // mislabeled as an incorrect password, and DEVICE_LIMIT must be actionable.
+  if (r.ok || (body && "op" in body && body.op === "password" &&
+      (r.status === 409 || r.status === 503))) {
+    return await r.json();
+  }
+  return null;
 }
 const passwordError = (value: FormDataEntryValue | null) =>
   typeof value !== "string" || value.length < 12 || value.length > 128
@@ -58,7 +63,10 @@ export async function signInStudentPassword(
   try {
     const result = await broker({ op: "password", studentId: id, password });
     if (result?.error === "DEVICE_LIMIT")
-      return { error: "Maximum four devices reached. Sign out of another device in Profile Settings, then try again." };
+      return { error: "Maximum 4 devices reached. Sign out a previous device in Profile > Active devices, then retry. If no device remains signed in, contact support to revoke abandoned sessions." };
+    if (result?.error === "Login temporarily unavailable." ||
+        result?.error === "Sign-in temporarily unavailable.")
+      return { error: "Sign-in service is temporarily unavailable. Your password may be correct; retry shortly." };
     if (!result?.session) return { error: "Invalid Student ID or password. Use password recovery if needed." };
     const db = await createClient();
     const { data: session, error: sessionError } = await db.auth.setSession(result.session);
