@@ -12,7 +12,7 @@ const headers = {
 };
 const reply = (body: object, status = 200) =>
   NextResponse.json(body, { status, headers });
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHA = /^[0-9a-f]{64}$/;
 const MAX_PAGE_BYTES = 1048576;
 
@@ -53,11 +53,7 @@ export async function POST(request: Request) {
     if (typeof id !== "string")
       return reply({ error: "Note ID must be a string." }, 400);
     if (!UUID.test(id))
-      return reply({ error: "Invalid note UUID format.", details: {
-        length: id.length,
-        parts: id.split("-").map(part => part.length),
-        allAscii: [...id].every(ch => ch.charCodeAt(0) < 128),
-      } }, 400);
+      return reply({ error: "Invalid note UUID format." }, 400);
     if (!["begin", "ticket", "finalize", "reset", "status", "preview"].includes(String(op)))
       return reply({ error: "Unsupported render operation." }, 400);
 
