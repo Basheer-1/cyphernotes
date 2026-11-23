@@ -118,19 +118,10 @@ export async function POST(request: Request) {
     if (revokeError)
       return reply(503, { error: "Unable to revoke session." });
 
-    const scope = body.op === "logout_all" ? "global" : "local";
-    const response = await fetch(config.url + "/auth/v1/logout?scope=" + scope, {
-      method: "POST",
-      headers: {
-        apikey: config.key,
-        Authorization: "Bearer " + match[1],
-      },
-      cache: "no-store",
-      signal: AbortSignal.timeout(12000),
-    });
-    if (!response.ok) {
-      return reply(503, { error: "Session revoke confirmation unavailable." });
-    }
+    // revoke_student_sessions now atomically deletes the matching GoTrue
+    // auth.sessions rows and cascades to refresh tokens. Calling GoTrue's
+    // /logout after deleting the session would return a misleading 401.
+    // Only return success after the authenticated DB revocation has succeeded.
     return reply(200, { signed_out: true });
   } catch {
     return reply(503, { error: "Session service unavailable." });
