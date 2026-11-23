@@ -50,9 +50,10 @@ export async function POST(request: Request) {
     const input = await boundedJson(request, 2048);
     if (!input) return reply({ error: "Invalid render JSON body." }, 400);
     const { op, id, renderId, page, bytes, sha, count } = input;
-    if (typeof id !== "string" || !UUID.test(id) ||
-        !["begin", "ticket", "finalize", "reset", "status", "preview"].includes(String(op)))
-      return reply({ error: "Invalid render operation or note ID." }, 400);
+    if (typeof id !== "string" || !UUID.test(id))
+      return reply({ error: "Invalid note identifier." }, 400);
+    if (!["begin", "ticket", "finalize", "reset", "status", "preview"].includes(String(op)))
+      return reply({ error: "Unsupported render operation." }, 400);
 
     const db = await authorize(request, id);
     if (!db) return reply({ error: "Contributor draft access required." }, 403);
