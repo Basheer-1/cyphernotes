@@ -62,6 +62,20 @@ export function createStudentHandler(deps: BrokerDependencies) {
           .auth.signInWithPassword({ email: record.email, password });
         if (signInError?.message?.toLowerCase().includes("four devices"))
           return reply({ error: "DEVICE_LIMIT" }, 409);
+        // GoTrue can wrap a database trigger's four-device rejection in a
+        // generic HTTP 500 ("Database error granting user"), hiding the
+        // original SQL error. Only after a server-side Auth failure do we
+        // inspect the account's active-session count using a service-role-only
+        // RPC. Never reveal this count to anonymous clients.
+        if (signInError && (signInError.status ?? 0) >= 500) {
+          const { data: deviceLimit, error: deviceError } = await db.rpc(
+            "student_mobile_device_limit_reached",
+            { p_user_id: record.user_id },
+          );
+          if (!deviceError && deviceLimit === true)
+            return reply({ error: "DEVICE_LIMIT" }, 409);
+          return reply({ error: "Login temporarily unavailable." }, 503);
+        }
         if (signInError || !signedIn.session || signedIn.user?.id !== record.user_id)
           return reply({ error: "Invalid Student ID or password." }, 401);
         return reply({ session: {
