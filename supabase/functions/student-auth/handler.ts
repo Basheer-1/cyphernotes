@@ -67,7 +67,11 @@ export function createStudentHandler(deps: BrokerDependencies) {
         // original SQL error. Only after a server-side Auth failure do we
         // inspect the account's active-session count using a service-role-only
         // RPC. Never reveal this count to anonymous clients.
-        if (signInError && (signInError.status ?? 0) >= 500) {
+        if (signInError && (
+          (signInError.status ?? 0) >= 500 ||
+          signInError.code === "unexpected_failure" ||
+          /database error|session creation|failed to close prepared/i.test(signInError.message)
+        )) {
           const { data: deviceLimit, error: deviceError } = await db.rpc(
             "student_mobile_device_limit_reached",
             { p_user_id: record.user_id },
