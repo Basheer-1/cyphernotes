@@ -58,7 +58,7 @@ async function Workspace({ searchParams }: { searchParams: Promise<Filters> }) {
   // All filters are applied to the database before pagination, not just
   // to the 20 displayed items.
   let query = db.from("notes")
-    .select("id,title,status,subject_id,updated_at", { count: "exact" });
+    .select("id,title,status,subject_id,updated_at,contributor_name", { count: "exact" });
   if (staff.role !== "admin" && staff.role !== "university_admin") query = query.eq("contributor_id", staff.user.id);
   if (status) query = query.eq("status", status);
   if (search) query = query.ilike("title", `%${search.replace(/[\\%_]/g, "\\$&")}%`);
@@ -69,7 +69,7 @@ async function Workspace({ searchParams }: { searchParams: Promise<Filters> }) {
   );
   // Restrict by Subject even without department/semester.
   const filterByCatalogue = Boolean(department || semester || subject);
-  let notes: Array<{ id: string; title: string; status: string; subject_id: string; updated_at: string }> = [];
+  let notes: Array<{ id: string; title: string; status: string; subject_id: string; updated_at: string; contributor_name: string | null }> = [];
   let total = 0;
   if (!filterByCatalogue || matchingSubjects.length) {
     if (filterByCatalogue)
@@ -213,6 +213,11 @@ async function Workspace({ searchParams }: { searchParams: Promise<Filters> }) {
                       {note.status === "draft" ? "Draft" : "Published"}
                     </span>
                   </div>
+                  {note.status === "draft" && (
+                    <p className="mt-2 text-sm font-medium text-foreground">
+                      Submitted by: {note.contributor_name?.trim() || "Contributor name unavailable"}
+                    </p>
+                  )}
                   <p className="mt-2 text-sm text-muted">
                     {[departmentName, s?.code, s?.name, s ? `Semester ${s.semester}` : undefined]
                       .filter(Boolean).join(" · ") || "Subject not found"}
