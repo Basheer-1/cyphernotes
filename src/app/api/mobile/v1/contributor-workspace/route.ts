@@ -48,7 +48,7 @@ export async function GET(request: Request) {
     const { db, user, profile, role } = session;
     const [scope, notes, subjects] = await Promise.all([
       db.rpc("contributor_upload_scope"),
-      db.from("notes").select("id,title,description,status,subject_id,updated_at,tags")
+      db.from("notes").select("id,title,description,status,subject_id,updated_at,tags,is_sensitive")
         .eq("contributor_id", user.id).order("updated_at", { ascending: false }).limit(500),
       db.from("subjects").select("id,name,code,department_id,semester")
         .order("name").limit(1000),
@@ -96,9 +96,10 @@ export async function POST(request: Request) {
     if (!data) return reply({ error: "Invalid draft request." }, 400);
     const title = typeof data.title === "string" ? data.title.trim() : "";
     const description = typeof data.description === "string" ? data.description.trim() : "";
+    const sensitive = data.is_sensitive === true;
     const subjectId = typeof data.subject_id === "string" ? data.subject_id : "";
     if (!UUID.test(subjectId) || title.length < 3 || title.length > 150 ||
-        description.length < 3 || description.length > 2000)
+        description.length > 2000 || (description.length > 0 && description.length < 3))
       return reply({ error: "Check title, description and subject." }, 400);
 
     const auth = await contributor(request);
@@ -120,13 +121,22 @@ export async function POST(request: Request) {
     const { data: noteId, error } = await db.rpc("create_note_draft", {
       p_subject_id: subjectId,
       p_title: title,
-      p_description: description,
+      p_description: description || title,
       p_tags: [],
       p_contributor_name: "",
       p_lecturer_names: [],
     });
     if (error || typeof noteId !== "string" || !UUID.test(noteId))
       return reply({ error: "Could not create private draft." }, 503);
+    if (sensitive) {
+      const { data: saved, error: accessError } = await db.from("notes")
+        .update({ is_sensitive: true }).eq("id", noteId)
+        .eq("status", "draft").eq("contributor_id", auth.user.id)
+        .select("id").maybeSingle();
+      if (accessError || !saved)
+        return reply({ ok: true, id: noteId,
+          warning: "Draft created but verified-student access preference was not applied. Review access before publishing." }, 201);
+    }
     return reply({ ok: true, id: noteId }, 201);
   } catch {
     return reply({ error: "Draft creation unavailable." }, 503);
