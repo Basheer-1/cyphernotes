@@ -49,8 +49,9 @@ export async function PATCH(request: Request,
     const title = typeof input.title === "string" ? input.title.trim() : "";
     const description = typeof input.description === "string" ? input.description.trim() : "";
     const subjectId = input.subject_id;
+    const sensitive = input.is_sensitive === true;
     if (title.length < 3 || title.length > 150 ||
-        description.length < 3 || description.length > 2000 ||
+        description.length > 2000 || (description.length > 0 && description.length < 3) ||
         typeof subjectId !== "string" || !UUID.test(subjectId))
       return reply({ error: "Invalid note metadata." }, 400);
     const { db } = own;
@@ -65,7 +66,8 @@ export async function PATCH(request: Request,
     if (subjectError || !subject)
       return reply({ error: "Subject outside your assigned semester." }, 403);
     const { data, error } = await db.from("notes").update({
-      title, description, subject_id: subjectId,
+      title, description: description || title, subject_id: subjectId,
+      is_sensitive: sensitive,
     }).eq("id", id).eq("contributor_id", own.userId)
       .eq("status", "draft").select("id").maybeSingle();
     if (error || !data) return reply({ error: "Draft could not be saved." }, 503);
