@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     if (!input) return respond({ error: "Invalid media request." }, 400);
     const { op, id, bytes } = input as Record<string, unknown>;
     if (typeof id !== "string" || !UUID.test(id) ||
-        !["prepare", "verify", "info", "remove"].includes(String(op)))
+        !["prepare", "verify", "info", "remove", "original"].includes(String(op)))
       return respond({ error: "Invalid media request." }, 400);
     const { data: note, error: noteError } = await db.from("notes")
       .select("id,status").eq("id", id).eq("contributor_id", identity.user.id)
@@ -55,6 +55,19 @@ export async function POST(request: Request) {
     if (op === "info") {
       const result = await invokeNoteMedia(db, { op: "original-info", id });
       return respond({ exists: result?.exists === true });
+    }
+
+    // Owner-only ephemeral read for native page preparation. The Edge
+    // function independently authorizes and signs the private original;
+    // never disclose storage paths or credentials.
+    if (op === "original") {
+      const result = await invokeNoteMedia(db, { op: "original", id });
+      const url = typeof result?.url === "string" ? result.url : "";
+      const parsed = URL.canParse(url) ? new URL(url) : null;
+      if (!parsed || parsed.protocol !== "https:" ||
+          parsed.username || parsed.password)
+        return respond({ error: "Original PDF unavailable." }, 503);
+      return respond({ url, expires_in: 60 });
     }
 
     if (op === "remove") {
