@@ -19,6 +19,7 @@ export const siteConfig = {
     { label: "Updates", href: "/updates" },
     { label: "Contributors", href: "/contributors" },
     { label: "Community", href: "/forum" },
+    { label: "Mentorship", href: "/mentorship" },
     { label: "Support", href: "/support" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
