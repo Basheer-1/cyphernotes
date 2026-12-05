@@ -10,10 +10,10 @@ import { UPDATE_SELECT, categoryLabels, streamLabels, sourceLabels, dateDisplay,
 type Props = { params: Promise<{slug:string}> };
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params;
-  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return {title:"University updates"};
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return {title:"University announcements"};
   const db = await createClient();
   const {data} = await db.from("university_updates").select("title,summary").eq("slug",slug).eq("status","published").maybeSingle();
-  return data ? publicPageMetadata(`/updates/${slug}`, `${data.title} | SMIU Updates`, data.summary) : {title:"Update not found",robots:{index:false,follow:false}};
+  return data ? publicPageMetadata(`/updates/${slug}`, `${data.title} | SMIU Announcements`, data.summary) : {title:"Announcement not found",robots:{index:false,follow:false}};
 }
 async function Article({params}: Props) {
   await connection(); // Expired/active badge must use request-time date.
@@ -28,7 +28,7 @@ async function Article({params}: Props) {
   const sourceHref=trustedSourceUrl(update.source_url);
   const today = pakistanToday();
   return <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
-    <Link href="/updates" className="text-sm font-semibold text-accent">← All university updates</Link>
+    <Link href="/updates" className="text-sm font-semibold text-accent">← All university announcements</Link>
     <article className="glass-panel mt-6 p-6 sm:p-12">
       <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
         <span className="rounded-full border border-line px-3 py-1 text-accent">{streamLabels[update.stream]}</span>
@@ -59,7 +59,7 @@ async function Article({params}: Props) {
       {isUpdateExpired(update.deadline_date) && <p className="mt-6 rounded-xl border border-amber-500/40 p-4 text-sm text-amber-500">This notice is expired and remains available for reference. Do not assume any application, event or deadline is still open.</p>}
       <p className="mt-8 text-xs text-muted">This is an independent student-maintained archive, not an official SMIU communication channel. When details change, the university&apos;s primary notice takes precedence.</p>
     </article>
-    <div className="mt-7"><Link href="/updates" className="text-sm font-medium text-accent">← Back to all updates</Link></div>
+    <div className="mt-7"><Link href="/updates" className="text-sm font-medium text-accent">← Back to all announcements</Link></div>
   </main>;
 }
 export default function UpdateArticlePage(props:Props) {
