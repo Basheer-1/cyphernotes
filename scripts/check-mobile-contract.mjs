@@ -19,7 +19,7 @@ assert.equal(manifest.api_base, "/api/mobile/v1");
 const canonicalFeatures = [
   "public_notes", "public_updates", "public_community",
   "contributors_directory", "student_auth", "student_profile",
-  "student_verification", "study_library", "support", "contact",
+  "student_verification", "mentorship", "study_library", "support", "contact",
   "notifications", "notification_preferences", "profile_settings",
   "public_policies",
 ];
@@ -57,7 +57,14 @@ function allRoutes(directory) {
   }
   return found;
 }
-const implementedRoutes = new Set(allRoutes(apiDir));
+// These authenticated routes belong to the separate Contributor app.
+const contributorRoutes = new Set([
+  "/api/mobile/v1/contributor-media",
+  "/api/mobile/v1/contributor-notes/[id]",
+  "/api/mobile/v1/contributor-render",
+  "/api/mobile/v1/contributor-workspace",
+]);
+const implementedRoutes = new Set(allRoutes(apiDir).filter(route => !contributorRoutes.has(route)));
 const declaredRoutes = new Set(manifest.endpoints.map(e => e.split("?")[0]));
 assert.deepEqual([...declaredRoutes].sort(), [...implementedRoutes].sort(),
   "Website mobile API routes have changed; update canonical manifest and Android");

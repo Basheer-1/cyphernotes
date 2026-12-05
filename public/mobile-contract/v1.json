@@ -1,6 +1,6 @@
 {
   "schema": "smiunotes.mobile-contract.v1",
-  "revision": 1,
+  "revision": 2,
   "api_base": "/api/mobile/v1",
   "minimum_android_contract": 1,
   "features": [
@@ -11,6 +11,7 @@
     "student_auth",
     "student_profile",
     "student_verification",
+    "mentorship",
     "study_library",
     "support",
     "contact",
@@ -28,6 +29,7 @@
     "/api/mobile/v1/contact",
     "/api/mobile/v1/contributors",
     "/api/mobile/v1/me",
+    "/api/mobile/v1/mentorship",
     "/api/mobile/v1/notifications",
     "/api/mobile/v1/preferences",
     "/api/mobile/v1/profile-photo",
