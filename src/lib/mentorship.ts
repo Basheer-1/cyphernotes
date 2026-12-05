@@ -7,8 +7,8 @@ export type Dashboard = {
   slots: Slot[];
   sessions: (Slot & { status: "confirmed" | "completed" | "cancelled"; student?: string })[];
   mentors: { id: string; name: string }[];
+  topics?: string[];
 };
-export const topics = ["Programming", "Career guidance"];
 
 export async function mentorshipDashboard(db: SupabaseClient, view: View) {
   const { data, error } = await db.rpc("mentorship_dashboard", { p_view: view });

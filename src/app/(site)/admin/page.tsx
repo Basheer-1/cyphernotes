@@ -51,6 +51,7 @@ async function Dashboard() {
         <Link href="/updates/manage" className="text-accent">
           University Updates newsroom
         </Link>
+        <Link href="/admin/mentorship" className="text-accent">Manage mentorship</Link>
         <Link href="/admin/contributors" className="text-accent">
           Contributor applications
         </Link>
