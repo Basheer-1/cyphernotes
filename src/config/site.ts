@@ -16,7 +16,7 @@ export const siteConfig = {
 
   navigation: [
     { label: "Home", href: "/" },
-    { label: "Updates", href: "/updates" },
+    { label: "Announcements", href: "/updates" },
     { label: "Contributors", href: "/contributors" },
     { label: "Community", href: "/forum" },
     { label: "Mentorship", href: "/mentorship" },
@@ -42,7 +42,7 @@ export const siteConfig = {
   ],
 
   footerLinks: [
-    { label: "University Updates", href: "/updates" },
+    { label: "University Announcements", href: "/updates" },
     { label: "Support SMIU Notes", href: "/support" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },

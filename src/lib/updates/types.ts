@@ -4,7 +4,7 @@ export const UPDATE_CATEGORIES = [
 ] as const;
 export type UpdateCategory = (typeof UPDATE_CATEGORIES)[number];
 export type UpdateStream = "campus" | "opportunities";
-export const streamLabels: Record<UpdateStream,string> = { campus: "Campus Updates", opportunities: "Student Opportunities" };
+export const streamLabels: Record<UpdateStream,string> = { campus: "Campus Announcements", opportunities: "Student Opportunities" };
 export type UpdateStatus = "draft" | "published" | "archived";
 export type SourceType = "university_website" | "campus_notice" | "community_report";
 export const categoryLabels: Record<UpdateCategory, string> = {
