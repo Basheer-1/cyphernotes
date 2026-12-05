@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
-import { buildPushMessage, sendFcmNotification, type PushCategory } from "@/lib/mobile-auth/fcm-delivery";
+import { buildPublicAnnouncementMessage, buildPushMessage, sendFcmNotification, type PushCategory } from "@/lib/mobile-auth/fcm-delivery";
 
 const responseHeaders = {
   "Cache-Control": "private, no-store",
@@ -74,8 +74,27 @@ export async function POST(request: Request) {
     });
     if (ack.error || ack.data !== true) return errorResponse(503);
   }
+  const announcement = await db.rpc("mobile_public_announcement_claim", { p_secret: secret });
+  if (announcement.error) return errorResponse(503);
+  if (announcement.data) {
+    const { id, title, attempt } = announcement.data;
+    let accepted = false;
+    try {
+      await sendFcmNotification(process.env.FCM_SERVICE_ACCOUNT_BASE64,
+        buildPublicAnnouncementMessage(id, title));
+      accepted = true;
+      sent++;
+    } catch {
+      failed++;
+    }
+    const ack = await db.rpc("mobile_public_announcement_complete", {
+      p_secret: secret, p_id: id, p_attempt: attempt, p_sent: accepted,
+    });
+    if (ack.error || ack.data !== true) return errorResponse(503);
+  }
+
   return NextResponse.json(
-    { ok: true, processed: data.length, sent, failed },
+    { ok: true, processed: data.length + Number(Boolean(announcement.data)), sent, failed },
     { headers: responseHeaders },
   );
 }

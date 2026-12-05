@@ -118,10 +118,26 @@ export function buildPushMessage(input: {
   };
 }
 
+export function buildPublicAnnouncementMessage(id: string, title: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !title.trim() || title.length > 180 ||
+      /[\x00-\x1f\x7f]/.test(title)) {
+    throw new Error("Invalid public announcement payload.");
+  }
+  return {
+    message: {
+      topic: "smiunotes_guest_announcements_v1",
+      notification: { title: "New university announcement", body: title },
+      data: { category: "public_announcement", notificationId: id },
+      android: { priority: "normal" as const,
+        notification: { channel_id: "smiunotes_public_announcements", tag: id } },
+    },
+  };
+}
+
 /** Intended only for an authenticated, server-side dispatch worker. */
 export async function sendFcmNotification(
   encodedServiceAccount: string | undefined,
-  message: ReturnType<typeof buildPushMessage>,
+  message: ReturnType<typeof buildPushMessage> | ReturnType<typeof buildPublicAnnouncementMessage>,
   request: typeof fetch = fetch,
 ): Promise<void> {
   if (process.env.MOBILE_PUSH_DELIVERY_ENABLED !== "true") {
