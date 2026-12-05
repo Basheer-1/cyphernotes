@@ -130,10 +130,10 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
             <p className="font-semibold">{session.topic} · {session.mentor}{session.student && " · " + session.student}</p>
             <p>{dateFormat.format(start)} · {session.venue} · <span className="capitalize">{session.status}</span></p>
             {session.status === "confirmed" && <div className="flex flex-wrap gap-2">
-              {(view !== "student" || start > Date.now()) && <form action={change.bind(null, view, view === "student" ? "cancel" : "admin_cancel", session.id)}>
+              {(view !== "student" || start > dashboard.now) && <form action={change.bind(null, view, view === "student" ? "cancel" : "admin_cancel", session.id)}>
                 <button className={button}>Cancel session</button>
               </form>}
-              {view !== "student" && start + 30 * 60_000 <= Date.now() && <form action={change.bind(null, view, "complete", session.id)}>
+              {view !== "student" && start + 30 * 60_000 <= dashboard.now && <form action={change.bind(null, view, "complete", session.id)}>
                 <button className={button}>Mark completed</button>
               </form>}
             </div>}

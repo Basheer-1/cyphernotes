@@ -14,7 +14,7 @@ export async function mentorshipDashboard(db: SupabaseClient, view: View) {
   const { data, error } = await db.rpc("mentorship_dashboard", { p_view: view });
   if (error?.code === "42501") return null;
   if (error || !data) throw new Error("Could not load mentorship.");
-  return data as Dashboard;
+  return { ...(data as Dashboard), now: Date.now() };
 }
 
 export async function updateMentorship(db: SupabaseClient, input: Record<string, unknown>) {
