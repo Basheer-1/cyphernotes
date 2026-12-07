@@ -39,3 +39,25 @@ for(const [oid] of blobs){
 }
 console.log(JSON.stringify({status:hits.length?"REVIEW_REQUIRED":"PASS",scannedBlobs:blobs.length,skippedOversizedBlobs:meta.split("\n").filter(s=>/ blob /.test(s)&&Number(s.split(" ")[2])>1024*1024).length,findings:hits},null,2));
 if(hits.length) process.exitCode=1;
+
+const historyPaths = [...new Set(git(["log","--all","--full-history","--format=","--name-only","-z"]).split("\0").map(x=>x.trim()).filter(Boolean))];
+const classifiedPaths = {
+  environmentFiles: historyPaths.filter(p=>/(^|\/)\.env(?:\.|$)/i.test(p) && !/(^|\/)\.env\.(example|sample|template)$/i.test(p)).length,
+  keyOrBackupFiles: historyPaths.filter(p=>/\.(pem|key|p12|pfx|jks|keystore|sqlite3?|dump|bak|sql\.gz)$/i.test(p)).length,
+  rosterOrEvidence: historyPaths.filter(p=>/\.(csv|tsv|xlsx?|docx?|pdf|zip|png|jpe?g|webp)$/i.test(p) && /student[_ -]?(roster|names|ids|card)|approved[_ -]?students|support[_ -]?receipt|identity[_ -]?evidence|admission|private[/\\]/i.test(p) && !/template/i.test(p)).length,
+  nonTemplateData: historyPaths.filter(p=>/\.(csv|tsv|xlsx?|jsonl|sql\.gz|dump)$/i.test(p) && !/(template|fixture|example|sample)/i.test(p)).length,
+};
+const possibleLiteralCredentials = [];
+const literal = /(?:SUPABASE_SERVICE_ROLE_KEY|STUDENT_BROKER_KEY|MOBILE_PUSH_DISPATCH_TOKEN|TURNSTILE_SECRET_KEY|R2_SECRET_ACCESS_KEY|FCM_SERVICE_ACCOUNT_BASE64|SMTP_PASSWORD)[ \t]*[:=][ \t]*["']?([A-Za-z0-9_./+=-]{24,})/gi;
+for (const [oid] of blobs) {
+  const data = git(["cat-file","blob",oid]);
+  if (data.includes("\0")) continue;
+  for (const match of data.matchAll(literal)) {
+    const value = match[1];
+    if (/example|placeholder|dummy|test|changeme|replace|process\.env/i.test(value) || new Set(value).size < 8) continue;
+    possibleLiteralCredentials.push(oid.slice(0,12));
+    break;
+  }
+}
+console.log(JSON.stringify({publicVisibilityPreflight:{reachablePaths:historyPaths.length,...classifiedPaths,possibleLiteralCredentialBlobs:possibleLiteralCredentials}},null,2));
+if (Object.values(classifiedPaths).some(Boolean) || possibleLiteralCredentials.length) process.exitCode=1;
