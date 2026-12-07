@@ -125,8 +125,10 @@ def scan(item):
     return kind, ident, stats
 
 
-runs = list(paginate("/actions/runs", "workflow_runs"))
-artifacts = list(paginate("/actions/artifacts", "artifacts"))
+runs = [r for r in paginate("/actions/runs", "workflow_runs")
+        if r["updated_at"] >= "2026-12-07T15:24:00Z"]
+artifacts = [a for a in paginate("/actions/artifacts", "artifacts")
+             if a["created_at"] >= "2026-12-07T15:24:00Z"]
 queues = [
     ("logs", item["id"], f"/actions/runs/{item['id']}/logs")
     for item in runs if item["status"] == "completed"
@@ -138,6 +140,7 @@ queues += [
 print(json.dumps({"inventory": {
     "runs": len(runs),
     "incomplete_runs": sum(r["status"] != "completed" for r in runs),
+    "incomplete_ids": [r["id"] for r in runs if r["status"] != "completed"],
     "artifacts": len(artifacts),
     "expired_artifacts": sum(a["expired"] for a in artifacts),
 }}), flush=True)
