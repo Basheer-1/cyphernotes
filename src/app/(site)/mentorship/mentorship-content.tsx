@@ -7,8 +7,8 @@ import { mentorshipDashboard, updateMentorship, type View } from "@/lib/mentorsh
 const dateFormat = new Intl.DateTimeFormat("en-PK", {
   timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short",
 });
-const field = "rounded-xl border border-line bg-surface-solid p-2";
-const button = "rounded-xl border border-line px-4 py-2 font-semibold text-accent";
+const field = "rounded-xl glass-nested-corner border border-line bg-surface-solid p-2";
+const button = "rounded-xl glass-nested-corner border border-line px-4 py-2 font-semibold text-accent";
 
 function pathFor(view: View) {
   if (view === "admin") return "/admin/mentorship";
@@ -82,7 +82,7 @@ export async function MentorshipContent({ searchParams, admin = false }: { searc
       : "Your account does not have access to this dashboard."}</p> : <>
       {query.result === "saved" && <p role="status">Mentorship updated.</p>}
       {query.result === "failed" && <p role="alert">Could not save this change. Check the details or try another slot.</p>}
-      {view === "admin" && <section className="glass-panel space-y-3 p-5">
+      {view === "admin" && <section className="glass-panel glass-form-inset space-y-3">
         <h2 className="text-xl font-semibold">Mentorship topics</h2>
         <form action={change.bind(null, view, "add_topic", null)} className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1">Topic name<input name="topic" required maxLength={80} className={field} /></label>
@@ -90,7 +90,7 @@ export async function MentorshipContent({ searchParams, admin = false }: { searc
         </form>
         {topics.length ? <ul className="list-inside list-disc">{topics.map(topic => <li key={topic}>{topic}</li>)}</ul> : <p>No topics have been added.</p>}
       </section>}
-      {view === "admin" && <section className="glass-panel space-y-3 p-5">
+      {view === "admin" && <section className="glass-panel glass-form-inset space-y-3">
         <h2 className="text-xl font-semibold">Mentor roles</h2>
         <form action={change.bind(null, view, "grant", null)} className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1">Student ID<input name="student_id" required maxLength={80} className={field} /></label>
@@ -103,7 +103,7 @@ export async function MentorshipContent({ searchParams, admin = false }: { searc
       </section>}
       {view === "mentor" && !topics.length && <p>DSA needs to add a topic before you can publish availability.</p>}
       {view !== "student" && topics.length > 0 && (view === "mentor" || dashboard.mentors.length > 0) &&
-        <section className="glass-panel space-y-3 p-5">
+        <section className="glass-panel glass-form-inset space-y-3">
           <h2 className="text-xl font-semibold">Add availability</h2>
           <form action={change.bind(null, view, "add_slot", null)} className="flex flex-wrap items-end gap-3">
             {view === "admin" && <label className="grid gap-1">Mentor<select name="mentor" className={field}>
@@ -117,7 +117,7 @@ export async function MentorshipContent({ searchParams, admin = false }: { searc
             <button className={button}>Add slot</button>
           </form>
         </section>}
-      <section className="glass-panel space-y-3 p-5">
+      <section className="glass-panel glass-form-inset space-y-3">
         <h2 className="text-xl font-semibold">Available sessions</h2>
         {view === "student" && <form className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1">Topic<select name="topic" className={field} defaultValue={requestedTopic}>
@@ -138,7 +138,7 @@ export async function MentorshipContent({ searchParams, admin = false }: { searc
           </form>
         </article>)}
       </section>
-      <section className="glass-panel space-y-3 p-5">
+      <section className="glass-panel glass-form-inset space-y-3">
         <h2 className="text-xl font-semibold">{view === "student" ? "My sessions" : view === "mentor" ? "Assigned sessions" : "All sessions"}</h2>
         {!dashboard.sessions.length && <p>No sessions yet.</p>}
         {dashboard.sessions.map(session => {

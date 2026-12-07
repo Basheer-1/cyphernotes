@@ -64,14 +64,14 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
     <section aria-label="Choose announcements" className="grid gap-3 sm:grid-cols-2">
       <Link href={url(filters,{stream:"campus",page:""})}
         aria-current={stream==="campus"?"page":undefined}
-        className={`glass-panel block rounded-2xl border p-6 transition-colors hover:border-accent ${stream==="campus"?"border-accent":""}`}>
+        className={`glass-panel block p-6 transition-colors hover:border-accent ${stream==="campus"?"border-accent":""}`}>
         <div className="flex items-center justify-between"><span className="text-sm font-semibold text-accent">01 / Campus</span><span aria-hidden>↗</span></div>
         <h2 className="mt-3 font-heading text-2xl font-bold">Campus Announcements</h2>
         <p className="mt-2 text-sm leading-6 text-muted">Exam schedules, timetables, university notices, campus events and tech fests.</p>
       </Link>
       <Link href={url(filters,{stream:"opportunities",page:""})}
         aria-current={stream==="opportunities"?"page":undefined}
-        className={`glass-panel block rounded-2xl border p-6 transition-colors hover:border-accent ${stream==="opportunities"?"border-accent":""}`}>
+        className={`glass-panel block p-6 transition-colors hover:border-accent ${stream==="opportunities"?"border-accent":""}`}>
         <div className="flex items-center justify-between"><span className="text-sm font-semibold text-accent">02 / Beyond campus</span><span aria-hidden>↗</span></div>
         <h2 className="mt-3 font-heading text-2xl font-bold">Student Opportunities</h2>
         <p className="mt-2 text-sm leading-6 text-muted">Internships, scholarships, government programs, competitions and career opportunities.</p>

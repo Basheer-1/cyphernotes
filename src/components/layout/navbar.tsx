@@ -50,7 +50,7 @@ function NavbarContent({
     pathname.startsWith("/subject");
 
   const navLinkClass = (active: boolean) =>
-    `flex min-h-11 items-center rounded-full px-3
+    `flex min-h-11 items-center glass-nested-corner px-3
      text-sm font-medium transition-colors
      hover:bg-accent/10 hover:text-accent ${active ? "bg-accent/12 text-accent" : "text-foreground"}`;
 
@@ -104,7 +104,7 @@ function NavbarContent({
         aria-label="Main navigation"
         className="
           relative mx-auto flex min-h-16 w-full
-          items-center justify-between gap-3 px-3 sm:px-5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]
+          items-center justify-between gap-3 glass-nav-inset xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]
         "
       >
         {/* Brand wordmark */}
@@ -168,14 +168,14 @@ function NavbarContent({
                 id="desktop-browse-links"
                 className="absolute left-0 top-full w-52 pt-2"
               >
-                <div className="glass-popover rounded-xl p-2 shadow-xl">
+                <div className="glass-popover glass-inset">
                   {browseLinks.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
                       onClick={() => setBrowseOpen(false)}
                       className="
-                        flex min-h-11 items-center rounded-lg
+                        flex min-h-11 items-center glass-nested-corner
                         px-3 text-sm text-foreground
                         hover:bg-surface hover:text-accent
                       "
@@ -204,13 +204,13 @@ function NavbarContent({
 
         {/* Actions */}
         <div className="flex shrink-0 items-center justify-end gap-2">
-          {profile && <Link href="/notifications" aria-label={`Notifications${unreadNotifications ? ` (${unreadNotifications} unread)` : ""}`} title="Notifications" className="relative inline-flex h-11 min-w-11 items-center justify-center rounded-full border border-line bg-accent/5 text-foreground hover:bg-accent/10 hover:text-accent">
+          {profile && <Link href="/notifications" aria-label={`Notifications${unreadNotifications ? ` (${unreadNotifications} unread)` : ""}`} title="Notifications" className="relative inline-flex h-11 min-w-11 items-center justify-center glass-nested-corner border border-line bg-accent/5 text-foreground hover:bg-accent/10 hover:text-accent">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg>
             {unreadNotifications > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-accent-fill px-1.5 py-0.5 text-xs font-bold text-white">{Math.min(unreadNotifications,99)}</span>}
           </Link>}
           {profile ? <StudentProfile profile={profile} updatesEditor={updatesEditor} /> : <>
             <ThemeToggle />
-            <AuthDialog label="Sign in" enabled={loginEnabled} className="min-h-11 rounded-full border border-accent/35 bg-accent/10 px-4 text-sm font-semibold text-accent hover:bg-accent/15" />
+            <AuthDialog label="Sign in" enabled={loginEnabled} className="min-h-11 glass-nested-corner border border-accent/35 bg-accent/10 px-4 text-sm font-semibold text-accent hover:bg-accent/15" />
           </>}
 
           {/* Mobile navigation toggle */}
@@ -223,7 +223,7 @@ function NavbarContent({
             onClick={() => setMobileOpen(!mobileOpen)}
             className="
               flex h-11 w-11 items-center justify-center
-              rounded-full border border-line bg-accent/5
+              glass-nested-corner border border-line bg-accent/5
               text-foreground xl:hidden
             "
           >
@@ -241,7 +241,7 @@ function NavbarContent({
           ref={mobilePanelRef}
           className="
             absolute left-0 right-0 top-[calc(100%+0.65rem)] z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain
-            glass-mobile-menu rounded-[1.5rem] border border-line px-4 py-3 shadow-2xl xl:hidden
+            glass-mobile-menu glass-menu-inset xl:hidden
           "
         >
           <div className="mx-auto flex max-w-7xl flex-col">

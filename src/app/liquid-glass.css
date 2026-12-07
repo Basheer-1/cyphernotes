@@ -1,0 +1,90 @@
+/* Geometry values are unitless CSS pixels so interpolation works across engines. */
+:root {
+  --shape-small: 8;
+  --shape-control: 12;
+  --shape-field: 16;
+  --shape-card: 20;
+  --shape-raised: 24;
+  --shape-navigation: 33;
+  --glass-edge: 1;
+  --glass-fallback-lift: rgba(0, 0, 0, .25);
+  --glass-specular: rgba(230, 248, 255, .18);
+  --glass-scatter: rgba(133, 196, 237, .14);
+  --glass-reflection: rgba(190, 222, 255, .44);
+  --glass-rim-shadow: rgba(4, 15, 26, .48);
+}
+html.light {
+  --glass-fallback-lift: rgba(25, 65, 91, .16);
+  --glass-specular: rgba(255, 255, 255, .74);
+  --glass-scatter: rgba(153, 200, 229, .17);
+  --glass-reflection: rgba(255, 255, 255, .94);
+  --glass-rim-shadow: rgba(80, 133, 166, .24);
+}
+
+:where(.glass-navbar, .glass-panel, .glass-popover, .glass-dialog, .glass-mobile-menu) {
+  --glass-radius: var(--shape-card);
+  --glass-tint: var(--glass-surface);
+  --glass-sampling: 14px;
+  border: calc(var(--glass-edge) * 1px) solid transparent;
+  border-radius: calc(var(--glass-radius) * 1px);
+  background:
+    radial-gradient(ellipse at 9% -35%, var(--glass-specular), transparent 63%) padding-box,
+    radial-gradient(ellipse at 98% 118%, var(--glass-scatter), transparent 61%) padding-box,
+    linear-gradient(var(--glass-tint), var(--glass-tint)) padding-box,
+    linear-gradient(143deg, var(--glass-reflection), var(--glass-border) 36%,
+      var(--glass-rim-shadow) 68%, var(--glass-scatter)) border-box;
+  box-shadow:
+    0 18px 42px -26px var(--glass-fallback-lift),
+    inset 0 1px 0 var(--glass-specular),
+    inset 0 -1px 0 var(--glass-rim-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-sampling)) saturate(165%) contrast(1.03);
+  backdrop-filter: blur(var(--glass-sampling)) saturate(165%) contrast(1.03);
+}
+
+.glass-navbar {
+  --glass-radius: var(--shape-navigation);
+  --glass-tint: var(--glass-header);
+  --glass-sampling: 23px;
+  isolation: isolate;
+}
+.glass-popover, .glass-dialog, .glass-mobile-menu {
+  --glass-radius: var(--shape-raised);
+  --glass-tint: var(--glass-elevated);
+  --glass-sampling: 19px;
+}
+
+/* A group declares the inset from the inside of its rim. The child shares
+   the visible outer corner until it reaches half the outer radius. */
+.glass-inset {
+  --glass-gap: 8;
+  padding: calc(var(--glass-gap) * 1px);
+}
+.glass-nav-inset { --glass-gap: 10; padding-inline: calc(var(--glass-gap) * 1px); }
+.glass-form-inset { --glass-gap: 20; padding: calc(var(--glass-gap) * 1px); }
+.glass-menu-inset { --glass-gap: 12; padding: calc(var(--glass-gap) * 1px); }
+:is(.glass-nav-inset, .glass-inset, .glass-form-inset, .glass-menu-inset) .glass-nested-corner {
+  --corner-distance: calc(var(--glass-gap, 0) + var(--glass-edge));
+  --corner-floor: calc(var(--glass-radius) / 2);
+  --corner-concentric: max(var(--corner-floor), calc(var(--glass-radius) - var(--corner-distance)));
+  --corner-progress: clamp(0, calc((var(--corner-distance) - var(--corner-floor)) /
+    (var(--glass-radius) * 2 - var(--corner-floor))), 1);
+  --corner-ease: calc(var(--corner-progress) * var(--corner-progress) * (3 - 2 * var(--corner-progress)));
+  border-radius: calc(1px * (var(--corner-concentric) +
+    (var(--corner-natural, var(--shape-control)) - var(--corner-concentric)) * var(--corner-ease)));
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :is(.glass-navbar, .glass-panel, .glass-popover, .glass-dialog, .glass-mobile-menu) {
+    background: var(--surface-solid);
+    border-color: var(--glass-border);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print {
+  :is(.glass-navbar, .glass-panel, .glass-popover, .glass-dialog, .glass-mobile-menu) {
+    background: var(--surface-solid);
+    border-color: var(--border);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
