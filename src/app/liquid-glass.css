@@ -84,7 +84,7 @@ html.light {
     background: var(--surface-solid);
     border-color: var(--border);
     box-shadow: none;
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
