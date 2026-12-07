@@ -1,0 +1,18 @@
+name: Audit Actions privacy before public release
+on:
+  push:
+    branches: [audit/actions-public-privacy]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 scripts/audit-actions-privacy.py
