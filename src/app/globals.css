@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./liquid-glass.css";
 
 /*
  * CYPHERNOTES DESIGN SYSTEM
@@ -27,12 +28,10 @@
   --ambient-teal: rgba(31, 147, 151, 0.16);
   --ambient-sky: rgba(110, 143, 213, 0.13);
 
-  --radius-card: 20px;
   --glass-surface: rgba(30, 46, 63, 0.57);
   --glass-elevated: rgba(24, 37, 53, 0.83);
   --glass-header: rgba(17, 29, 44, 0.73);
   --glass-border: rgba(215, 235, 249, 0.22);
-  --glass-shadow: 0 24px 65px -35px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 /* Light theme overrides */
@@ -55,7 +54,6 @@ html.light {
   --glass-elevated: rgba(255, 255, 255, 0.87);
   --glass-header: rgba(247, 252, 255, 0.77);
   --glass-border: rgba(91, 137, 161, 0.28);
-  --glass-shadow: 0 24px 58px -35px rgba(32, 77, 108, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /*
@@ -74,6 +72,11 @@ html.light {
   --color-accent: var(--accent);
   --color-accent-fill: var(--accent-fill);
   --color-highlight: var(--highlight);
+
+  --radius-lg: calc(var(--shape-small) * 1px);
+  --radius-xl: calc(var(--shape-control) * 1px);
+  --radius-2xl: calc(var(--shape-field) * 1px);
+  --radius-3xl: calc(var(--shape-raised) * 1px);
 
   --font-body: var(--font-inter);
   --font-heading: var(--font-space-grotesk);
@@ -177,45 +180,6 @@ body > div {
   body::after { display: none; }
 }
 
-/* A restrained glass system: opaque-enough navigation for legibility,
- * translucent editorial cards over the existing SMIU artwork.
- * The named classes intentionally avoid touching secure viewer canvases. */
-.glass-navbar {
-  position: sticky;
-  top: 0.75rem;
-  isolation: isolate;
-  z-index: 50;
-  border: 1px solid var(--glass-border);
-  border-radius: 9999px;
-  background: var(--glass-header);
-  box-shadow:
-    0 18px 52px -27px rgba(0, 0, 0, 0.65),
-    0 0 42px -38px var(--accent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(28px) saturate(150%);
-  backdrop-filter: blur(28px) saturate(150%);
-}
-html.light .glass-navbar {
-  box-shadow:
-    0 18px 52px -27px rgba(25, 65, 91, 0.27),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
-}
-.glass-panel,
-.glass-popover,
-.glass-dialog {
-  background: var(--glass-surface);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  backdrop-filter: blur(22px) saturate(145%);
-}
-.glass-popover,
-.glass-dialog {
-  background: var(--glass-elevated);
-  -webkit-backdrop-filter: blur(26px) saturate(150%);
-  backdrop-filter: blur(26px) saturate(150%);
-}
 .glass-panel :where(.bg-surface-solid) {
   background: color-mix(in srgb, var(--surface-solid) 65%, transparent);
 }
@@ -237,27 +201,8 @@ html.light .glass-navbar {
 .glass-navbar :where(a, button) { -webkit-tap-highlight-color: transparent; }
 .glass-navbar :where(a, button):focus-visible { outline-offset: 2px; }
 
-/* Full-height overlays must remain readable on small touchscreens. */
-.glass-mobile-menu {
-  background: var(--glass-elevated);
-  -webkit-backdrop-filter: blur(20px) saturate(125%);
-  backdrop-filter: blur(20px) saturate(125%);
-}
-
-/* Accessibility and unsupported browsers: solid readable surfaces. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-navbar, .glass-panel, .glass-popover, .glass-dialog, .glass-mobile-menu {
-    background: var(--surface-solid);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass-navbar, .glass-panel, .glass-popover, .glass-dialog, .glass-mobile-menu {
-    background: var(--surface-solid);
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  .glass-panel :where(.bg-surface-solid, .bg-surface) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-panel :where(.bg-surface-solid, .bg-surface, input, select, textarea) {
     background: var(--surface-solid);
   }
 }
@@ -434,7 +379,7 @@ button:disabled {
   min-height: 44px;
   width: 100%;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: calc(var(--shape-control) * 1px);
   padding: 10px 14px;
   background: var(--surface-solid);
   color: var(--foreground);

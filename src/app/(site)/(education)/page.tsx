@@ -133,17 +133,17 @@ async function HomeContent() {
             action="/browse"
             method="get"
             role="search"
-            className="glass-panel flex flex-col gap-3 p-5 sm:flex-row"
+            className="glass-panel glass-form-inset flex flex-col gap-3 sm:flex-row"
           >
             <label htmlFor="home-search" className="sr-only">
               Search published notes
             </label>
             <SearchSuggestions kind="notes" id="home-search"
-              className="min-h-12 w-full min-w-0 rounded-xl border border-line bg-surface-solid px-4"
+              className="min-h-12 w-full min-w-0 glass-nested-corner border border-line bg-surface-solid px-4"
               placeholder="Search notes or course codes…" />
             <button
               type="submit"
-              className="min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white"
+              className="min-h-12 glass-nested-corner bg-accent-fill px-6 py-3 font-semibold text-white"
             >
               Search
             </button>
