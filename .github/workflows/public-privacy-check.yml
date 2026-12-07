@@ -1,12 +1,13 @@
 name: Audit Actions privacy before public release
 on:
-  push:
-    branches: [audit/actions-public-privacy]
+  pull_request:
+    branches: [main]
 permissions:
   actions: read
   contents: read
 jobs:
   scan:
+    if: github.head_ref == 'audit/actions-public-privacy' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
