@@ -51,27 +51,25 @@ async function Archive({searchParams}:{searchParams:Promise<Params>}) {
   const actor=await getUpdatesActor();
   const hasFilter=Boolean(q||stream||category||deadlineStatus||sort==="oldest");
   return <main className="mx-auto w-full max-w-7xl space-y-7 px-4 py-10 sm:px-6 sm:py-14">
-    <header className="glass-panel p-7 sm:p-12">
-      <p className="text-xs font-semibold uppercase tracking-widest text-accent">SMIU Notes · Student news desk</p>
+    <header className="px-1 pt-2 sm:px-0 sm:pt-4">
       <h1 className="mt-4 max-w-3xl font-heading text-4xl font-bold tracking-tight sm:text-5xl">Announcements</h1>
-      <p className="mt-4 max-w-2xl leading-7 text-muted">Missed a WhatsApp announcement? Discover campus news, upcoming deadlines, internships, scholarships and opportunities—even if you joined today.</p>
-      <div className="mt-6 flex flex-wrap gap-4">
-        <a href="#updates-feed" className="inline-flex min-h-11 items-center rounded-xl bg-accent-fill px-5 py-3 font-semibold text-white">Browse announcements</a>
-        {actor?.canEdit && <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-accent" href="/updates/manage">Manage announcements</Link>}
-      </div>
+      <p className="mt-4 max-w-2xl leading-7 text-muted">Campus notices, deadlines, internships and scholarships for SMIU students.</p>
+      {actor?.canEdit && <div className="mt-4">
+         <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-accent" href="/updates/manage">Manage announcements</Link>
+      </div>}
       <p className="mt-5 text-xs text-muted">Independent student-maintained archive, not an official SMIU news channel. Check original notices for time-sensitive decisions.</p>
     </header>
     <section aria-label="Choose announcements" className="grid gap-3 sm:grid-cols-2">
       <Link href={url(filters,{stream:"campus",page:""})}
         aria-current={stream==="campus"?"page":undefined}
-        className={`glass-panel block p-6 transition-colors hover:border-accent ${stream==="campus"?"border-accent":""}`}>
+        className={`block rounded-xl border border-line px-5 py-4 hover:border-accent ${stream==="campus"?"border-accent":""}`}>
         <div className="flex items-center justify-between"><span className="text-sm font-semibold text-accent">01 / Campus</span><span aria-hidden>↗</span></div>
         <h2 className="mt-3 font-heading text-2xl font-bold">Campus Announcements</h2>
         <p className="mt-2 text-sm leading-6 text-muted">Exam schedules, timetables, university notices, campus events and tech fests.</p>
       </Link>
       <Link href={url(filters,{stream:"opportunities",page:""})}
         aria-current={stream==="opportunities"?"page":undefined}
-        className={`glass-panel block p-6 transition-colors hover:border-accent ${stream==="opportunities"?"border-accent":""}`}>
+        className={`block rounded-xl border border-line px-5 py-4 hover:border-accent ${stream==="opportunities"?"border-accent":""}`}>
         <div className="flex items-center justify-between"><span className="text-sm font-semibold text-accent">02 / Beyond campus</span><span aria-hidden>↗</span></div>
         <h2 className="mt-3 font-heading text-2xl font-bold">Student Opportunities</h2>
         <p className="mt-2 text-sm leading-6 text-muted">Internships, scholarships, government programs, competitions and career opportunities.</p>
