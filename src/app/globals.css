@@ -14,6 +14,9 @@
 /* Default: dark theme */
 :root {
   color-scheme: dark;
+  --motion-quick: 120ms;
+  --motion-enter: 180ms;
+  --motion-ease-out: cubic-bezier(.2, .75, .25, 1);
 
   --background: #121d29;
   --surface: #263542;
@@ -130,20 +133,19 @@ body::after {
   inset: -28vh -30vw;
   z-index: 0;
   pointer-events: none;
-  will-change: transform;
   background-repeat: no-repeat;
 }
 body::before {
   background:
     radial-gradient(ellipse 44% 48% at 20% 25%, var(--ambient-blue), transparent 77%),
     radial-gradient(ellipse 42% 46% at 79% 74%, var(--ambient-teal), transparent 79%);
-  animation: smiu-ambient-drift 32s ease-in-out infinite alternate;
+
 }
 body::after {
   background:
     radial-gradient(ellipse 37% 42% at 76% 15%, var(--ambient-sky), transparent 78%),
     radial-gradient(ellipse 32% 37% at 24% 81%, var(--ambient-teal), transparent 80%);
-  animation: smiu-ambient-drift-reverse 39s ease-in-out infinite alternate;
+
 }
 body > div {
   position: relative;
@@ -152,20 +154,10 @@ body > div {
 .site-background {
   background: transparent;
 }
-@keyframes smiu-ambient-drift {
-  0% { transform: translate3d(-2.5%, -1.5%, 0) scale(1); }
-  50% { transform: translate3d(3%, 2%, 0) scale(1.04); }
-  100% { transform: translate3d(-1%, 4%, 0) scale(1.07); }
-}
-@keyframes smiu-ambient-drift-reverse {
-  0% { transform: translate3d(2%, 3%, 0) scale(1.04); }
-  50% { transform: translate3d(-3%, -2%, 0) scale(1); }
-  100% { transform: translate3d(3%, -3%, 0) scale(1.06); }
-}
 /* Keep animation inexpensive on mobile and user-preference safe. */
 @media (max-width: 640px), (update: slow) {
   body::after { display: none; }
-  body::before { animation-duration: 45s; will-change: auto; }
+  
 }
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
   body::before,
@@ -293,17 +285,17 @@ html.light .site-background::before {
 }
 
 /* Accessible micro-interactions; avoid costly continuous animation. */
-@keyframes cn-menu-enter { from {opacity:0; transform:translateY(-7px) scale(.99)} to {opacity:1; transform:none} }
-#mobile-navigation { animation: cn-menu-enter 170ms ease-out both; }
+@keyframes cn-menu-enter { from {opacity:0; transform:translateY(-4px)} to {opacity:1; transform:none} }
+#mobile-navigation { animation: cn-menu-enter var(--motion-enter) var(--motion-ease-out) both; }
 @media (prefers-reduced-motion:reduce), (update:slow) { #mobile-navigation {animation:none;} }
 @keyframes cn-disclosure-enter { from {opacity:0;transform:translateY(-5px)} to {opacity:1;transform:none} }
-.contact-disclosure[open] > :not(summary) { animation: cn-disclosure-enter 160ms ease-out both; }
+.contact-disclosure[open] > :not(summary) { animation: cn-disclosure-enter var(--motion-quick) var(--motion-ease-out) both; }
 @media (prefers-reduced-motion:reduce), (update:slow) { .contact-disclosure[open] > :not(summary) {animation:none;} }
 /* Lightweight interactions: no continuous blur, parallax or animation dependency. */
 @keyframes vip-enter {
   from {
     opacity: 0;
-    transform: translateY(9px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -312,20 +304,20 @@ html.light .site-background::before {
 }
 .page-enter,
 .directory-results {
-  animation: vip-enter 220ms ease-out both;
+  animation: vip-enter var(--motion-enter) var(--motion-ease-out) both;
 }
 .reveal-visible {
-  animation: vip-enter 280ms ease-out both;
+  animation: vip-enter var(--motion-enter) var(--motion-ease-out) both;
 }
 .rank-row {
-  animation: vip-enter 200ms ease-out both;
+  animation: vip-enter var(--motion-enter) var(--motion-ease-out) both;
 }
 .profile-disclosure {
   opacity: 1;
   transform: translateY(0);
   transition:
-    opacity 160ms ease-out,
-    transform 160ms ease-out,
+    opacity var(--motion-quick) var(--motion-ease-out),
+    transform var(--motion-quick) var(--motion-ease-out),
     display 160ms allow-discrete;
 }
 .profile-disclosure[hidden] {
@@ -341,19 +333,14 @@ html.light .site-background::before {
 }
 .interactive-card {
   transition:
-    transform 180ms ease-out,
-    box-shadow 180ms ease-out,
-    border-color 180ms ease-out;
+    border-color var(--motion-quick) var(--motion-ease-out);
 }
 .interactive-card:focus-within {
   border-color: var(--accent);
 }
 @media (hover: hover) {
   .interactive-card:hover {
-    transform: translateY(-3px);
     border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-    box-shadow: 0 12px 28px -18px
-      color-mix(in srgb, var(--accent) 45%, transparent);
   }
 }
 button,
@@ -362,14 +349,12 @@ input,
 select,
 textarea {
   transition:
-    background-color 160ms,
-    color 160ms,
-    border-color 160ms,
-    box-shadow 160ms;
+    background-color var(--motion-quick),
+    color var(--motion-quick),
+    border-color var(--motion-quick),
+    box-shadow var(--motion-quick);
 }
-button:active:not(:disabled) {
-  transform: translateY(1px);
-}
+
 button:disabled {
   cursor: wait;
   opacity: 0.65;

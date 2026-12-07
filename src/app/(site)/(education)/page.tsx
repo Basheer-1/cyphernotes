@@ -100,67 +100,41 @@ async function HomeContent() {
           </div>
         </section>
       )}
-      <Reveal>
-        <section className="mx-auto max-w-3xl text-center">
-          <div className="glass-panel px-6 py-14 sm:px-12 sm:py-20">
-            <p className="mb-5 text-sm font-medium tracking-widest text-accent uppercase">
-              {siteConfig.name}
-            </p>
-
-            <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Your Notes, <span className="text-accent">Simply</span> Organized.
-            </h1>
-
-            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Find the notes you need for your SMIU courses, all in one place.
-            </p>
-
-            <div className="mt-10">
-              <Link
-                href="/browse"
-                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-fill px-7 py-3 text-sm font-semibold text-white shadow-sm transition-[transform,box-shadow,background-color] duration-200 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] hover:shadow-[0_12px_26px_-12px_var(--accent-fill)] focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                Browse notes
-                <span aria-hidden="true" className="inline-block transition-transform duration-200 motion-safe:group-hover:translate-x-1">→</span>
-              </Link>
-            </div>
-          </div>
-        </section>
-      </Reveal>
-      <Reveal>
-        <section aria-label="Find notes" className="mx-auto mt-10 max-w-3xl">
+      <section aria-labelledby="home-heading" className="glass-panel mx-auto max-w-5xl px-6 py-9 sm:px-10 sm:py-12">
+        <h1 id="home-heading" className="max-w-[18ch] text-balance font-heading text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+          Course notes for SMIU students
+        </h1>
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
+          Search by course code or browse notes by department, semester, lecturer, or subject.
+        </p>
           <form
             action="/browse"
             method="get"
             role="search"
-            className="glass-panel glass-form-inset flex flex-col gap-3 sm:flex-row"
+            className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row"
           >
             <label htmlFor="home-search" className="sr-only">
               Search published notes
             </label>
             <SearchSuggestions kind="notes" id="home-search"
-              className="min-h-12 w-full min-w-0 glass-nested-corner border border-line bg-surface-solid px-4"
+              className="min-h-12 w-full min-w-0 rounded-xl border border-line bg-surface-solid px-4"
               placeholder="Search notes or course codes…" />
             <button
               type="submit"
-              className="min-h-12 glass-nested-corner bg-accent-fill px-6 py-3 font-semibold text-white"
+              className="min-h-12 rounded-xl bg-accent-fill px-6 py-3 font-semibold text-white"
             >
               Search
             </button>
           </form>
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            {siteConfig.browseLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="glass-panel interactive-card p-5 text-center font-semibold hover:text-accent"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </section>
-      </Reveal>
+        <nav aria-label="Browse notes" className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
+          <Link href="/browse" className="inline-flex min-h-11 items-center font-semibold text-accent">Browse all notes →</Link>
+          {siteConfig.browseLinks.map((link) => (
+            <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center text-sm text-muted hover:text-accent">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      </section>
       <Reveal>
         <section aria-labelledby="latest-heading" className="mt-16">
           <div className="mb-6 flex items-center justify-between gap-4">
