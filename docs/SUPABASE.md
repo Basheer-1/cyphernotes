@@ -1,8 +1,8 @@
 # Supabase database and Storage foundation
 
-## Current handoff schema
+## Original foundation schema
 
-The current schema includes eight public application tables: `staff_members`,
+The original foundation included eight public application tables: `staff_members`,
 `departments`, `subjects`, `notes`, `note_files`, `note_renders`, `note_pages` and
 `contact_messages`. Both private counter tables (`contact_rate_limits` and
 `viewer_rate_limits`) also have RLS. Ten migrations apply in order; the final
@@ -37,7 +37,9 @@ Published notes and their PDFs are immutable to contributors. Admins can unpubli
 a note before replacement. No Storage UPDATE policy means no upsert. UUID paths
 and metadata separation prevent anonymous enumeration of storage paths.
 
-## Apply in a fresh development project
+## Original foundation setup
+
+For an independent deployment today, use the [current handover and fork guide](HANDOVER-AND-FORK.md) and review the full [migration directory](../supabase/migrations/). The SQL and role setup below describe the original foundation.
 
 1. Create a free Supabase development project in your own account. Disable public
    signups and anonymous Auth sign-ins; invite only approved staff. No visitors

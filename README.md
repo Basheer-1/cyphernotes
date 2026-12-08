@@ -6,6 +6,8 @@
 
 ## Start here: new maintainer / contributor handover
 
+For all three repositories, start with the [handover and independent fork guide](docs/HANDOVER-AND-FORK.md). It covers service ownership, separate infrastructure, and end-to-end verification.
+
 This README is the **entry point for somebody taking over the project**. Read the architecture and security boundaries before changing code. The older `docs/` files contain valuable implementation and milestone evidence, but some were written before the public launch and still refer to **CypherNotes**, the former brand, or a **closed launch gate**. Treat historical dates, milestone statuses, old endpoints, storage-primary descriptions, and pricing as **historical**, not confirmation of today's production configuration.
 
 **Suggested first-day checklist:**
